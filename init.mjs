@@ -19,7 +19,17 @@ const TOKENS = { name: "{{TEN_DU_AN}}", slug: "{{SLUG}}", slugSnake: "{{SLUG_SNA
 /** Tên file chứa chuỗi này được đổi thành tên mã khi chép (ví dụ deploy/__SLUG__.service). */
 const SLUG_IN_PATH = "__SLUG__";
 /** Thư mục và file chỉ dùng để phát triển template, xóa khi dựng tại chỗ. */
-const TEMPLATE_ONLY = ["core", "stacks", "tools", "init.mjs", "TEMPLATE.md", ".github/workflows/template.yml"];
+const TEMPLATE_ONLY = [
+  "core",
+  "stacks",
+  "tools",
+  "init.mjs",
+  "update.mjs",
+  "TEMPLATE.md",
+  ".github/workflows/template.yml",
+];
+/** Dự án ghi lại đã dựng từ phiên bản template nào, để update.mjs biết gốc khi gộp ba bên. */
+export const TEMPLATE_META_FILE = ".template.json";
 const STACK_MARKERS = { docs: "<!-- STACK:DOCS -->", rules: "<!-- STACK:RULES -->" };
 const STACK_SECTIONS = { docs: "<!-- DOCS -->", rules: "<!-- RULES -->" };
 /**
@@ -30,7 +40,7 @@ const APPENDED_FILES = [
   { fragment: "dependabot.yml", destination: ".github/dependabot.yml", indent: "  " },
   { fragment: "gitignore", destination: ".gitignore", indent: "" },
 ];
-class InitError extends Error {}
+export class InitError extends Error {}
 const fail = (message) => {
   throw new InitError(message);
 };
@@ -39,7 +49,7 @@ const fail = (message) => {
 function slugify(text) {
   return text
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[đĐ]/g, "d")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -55,7 +65,7 @@ function listStacks() {
 }
 
 /** Mọi file (đường dẫn tương đối) trong một thư mục, kể cả file ẩn. Thư mục không có thì rỗng: files/, docs/ của stack là tùy chọn. */
-function walk(dir, prefix = "") {
+export function walk(dir, prefix = "") {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((name) => {
     const relative = path.join(prefix, name);
@@ -69,7 +79,7 @@ const PROJECT_NOTES_HEADING = "## Ghi chú riêng của dự án (có từ trư�
 const normalizeIgnoreLine = (line) => line.trim().replace(/^\/|\/$/g, "");
 
 /** Nối các dòng của `incoming` mà `existing` chưa có (gitignore, gitattributes): giữ nguyên dòng cũ và thứ tự. */
-function appendMissingLines(existing, incoming) {
+export function appendMissingLines(existing, incoming) {
   const present = new Set(existing.split(/\r?\n/).map(normalizeIgnoreLine));
   const missing = incoming.split(/\r?\n/).filter((line) => line.trim() && !present.has(normalizeIgnoreLine(line)));
   // Chỉ còn thiếu comment (tiêu đề nhóm) thì thôi: nối vào chỉ để lại một tiêu đề rỗng.
@@ -204,6 +214,34 @@ function enableGitHooks(target) {
   return true;
 }
 
+const toPosix = (file) => file.replaceAll("\\", "/");
+const git = (args) =>
+  execFileSync("git", args, { cwd: TEMPLATE_ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+/**
+ * Phiên bản template đang dùng: commit và cây thư mục (tree). Repo tạo bằng "Use this template" có commit khác hẳn
+ * template nhưng cùng tree, nên update.mjs tìm lại được commit gốc theo tree. `ownFiles`: file của dự án có từ trước
+ * (init bỏ qua), update không bao giờ gộp vào.
+ */
+function writeTemplateMeta({ target, stack, name, slug, ownFiles }) {
+  let version = null;
+  let tree = null;
+  try {
+    version = git(["rev-parse", "HEAD"]);
+    tree = git(["rev-parse", "HEAD^{tree}"]);
+    if (git(["status", "--porcelain"]))
+      console.log("! Template có thay đổi chưa commit: update sau này sẽ lấy gốc là commit HEAD.");
+  } catch {
+    console.log("! Template không phải repo git: không ghi được phiên bản, update phải truyền --from.");
+  }
+  const meta = { version, tree, stack, name, slug, ownFiles };
+  writeFileSync(
+    path.join(target, TEMPLATE_META_FILE),
+    `${JSON.stringify(meta, null, 2)}
+`,
+  );
+}
+
 function removeTemplateFiles() {
   for (const entry of TEMPLATE_ONLY) {
     rmSync(path.join(TEMPLATE_ROOT, entry), { recursive: true, force: true });
@@ -244,6 +282,13 @@ function init({ stack, name, slug: slugOption, target, force }) {
     files: [...written, "AGENTS.md", "README.md"],
     values: { name, slug, slugSnake: slug.replaceAll("-", "_") },
   });
+  writeTemplateMeta({
+    target,
+    stack,
+    name,
+    slug,
+    ownFiles: skipped.map((file) => toPosix(path.relative(target, path.resolve(file)))),
+  });
   const hooksOn = enableGitHooks(target);
   if (inPlace) removeTemplateFiles();
 
@@ -260,31 +305,36 @@ function init({ stack, name, slug: slugOption, target, force }) {
   console.log(`Tiếp theo: ${steps.join("  →  ")}`);
 }
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    name: { type: "string" },
-    slug: { type: "string" },
-    target: { type: "string", default: TEMPLATE_ROOT },
-    force: { type: "boolean", default: false },
-    list: { type: "boolean", default: false },
-  },
-});
+function main() {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      name: { type: "string" },
+      slug: { type: "string" },
+      target: { type: "string", default: TEMPLATE_ROOT },
+      force: { type: "boolean", default: false },
+      list: { type: "boolean", default: false },
+    },
+  });
 
-try {
-  if (values.list) {
-    console.log(listStacks().join("\n"));
-  } else {
-    init({
-      stack: positionals[0],
-      name: values.name,
-      slug: values.slug,
-      target: path.resolve(values.target),
-      force: values.force,
-    });
+  try {
+    if (values.list) {
+      console.log(listStacks().join("\n"));
+    } else {
+      init({
+        stack: positionals[0],
+        name: values.name,
+        slug: values.slug,
+        target: path.resolve(values.target),
+        force: values.force,
+      });
+    }
+  } catch (error) {
+    if (!(error instanceof InitError)) throw error;
+    console.error(`✗ ${error.message}`);
+    process.exit(1);
   }
-} catch (error) {
-  if (!(error instanceof InitError)) throw error;
-  console.error(`✗ ${error.message}`);
-  process.exit(1);
 }
+
+// Chỉ chạy CLI khi gọi trực tiếp; update.mjs import các hàm ở trên.
+if (import.meta.main) main();

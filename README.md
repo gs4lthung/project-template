@@ -85,5 +85,17 @@ Crate Rust trong khung chưa được kiểm: dự án đã dựng có Dependabo
 
 ## Cập nhật bộ quy chuẩn
 
-Sửa ở repo này, rồi với dự án đã dựng: chạy lại `init.mjs … --target <dự án> --force` trên một nhánh riêng và xem
-diff để lấy phần muốn cập nhật (docs, hook, script). Phần đã tùy biến ở dự án thì giữ lại khi gộp.
+Sửa ở repo này, rồi với từng dự án đã dựng (trên một nhánh riêng, dự án đã commit sạch):
+
+```bash
+node ../project-template/update.mjs --target .
+```
+
+init ghi `.template.json` (phiên bản template, stack, tên, file của dự án có từ trước). update dựng template ở phiên
+bản cũ và phiên bản hiện tại vào thư mục tạm rồi gộp ba bên từng file bằng `git merge-file`: file dự án chưa sửa thì
+nhận bản mới, đã sửa thì gộp (đụng cùng chỗ thì để dấu `<<<<<<<` và báo), file mới thì thêm. Không đụng README và
+`ownFiles`. Sau đó: `git diff` → sửa xung đột → format → check → commit.
+
+- Repo tạo bằng "Use this template" có commit khác template nhưng cùng tree: update tự tìm commit gốc theo tree.
+- Dự án dựng trước khi có `.template.json`: tạo tay file này (`stack`, `name`, `slug`, `ownFiles`) rồi chạy với
+  `--from <commit template gần ngày áp>`.
