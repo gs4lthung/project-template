@@ -1,8 +1,8 @@
 # Build: compile a release binary in the full Rust image (dependencies cached in their own layer).
 FROM rust:1-slim AS build
 WORKDIR /src
-COPY Cargo.toml Cargo.lock ./
-RUN mkdir src && echo "fn main() {}" > src/main.rs && touch src/lib.rs \
+COPY Cargo.toml Cargo.lock build.rs ./
+RUN mkdir src migrations && echo "fn main() {}" > src/main.rs && touch src/lib.rs \
     && cargo build --release --locked && rm -rf src
 COPY src ./src
 COPY migrations ./migrations

@@ -73,6 +73,7 @@ Thứ tự trong `main.rs`:
 | `CorsLayer`                 | Trả lời preflight trước khi tốn công xử lý                                                                                                                         |
 | `CompressionLayer`          | Nén phản hồi                                                                                                                                                       |
 | `map_response(json_errors)` | Lỗi sinh ngoài handler (404 route, 405, 408, 413, JSON sai dạng) thành `{"error"}`. Đặt ngoài `TimeoutLayer` để bắt được 408                                       |
+| `CatchPanicLayer`           | Handler panic thì trả 500 cho riêng request đó, nội dung panic chỉ vào log. Cần `panic` mặc định (unwind) ở `[profile.release]`, không `abort`                     |
 | `TimeoutLayer` (408)        | Cắt request chạy quá `REQUEST_TIMEOUT_SECS`                                                                                                                        |
 | `RequestBodyLimitLayer`     | Từ chối body quá `BODY_LIMIT_BYTES` trước khi handler đọc                                                                                                          |
 
