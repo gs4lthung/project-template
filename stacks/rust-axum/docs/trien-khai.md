@@ -23,14 +23,14 @@ curl http://127.0.0.1:8080/health
 - `HEALTHCHECK` gọi `/health` mỗi 30 giây.
 - **`docker-compose.yml`:**
 
-| Khóa                       | Giá trị trong mẫu         | Vì sao                                                         |
-| -------------------------- | ------------------------- | -------------------------------------------------------------- |
-| `ports`                    | `127.0.0.1:8080:8080`     | Cổng chỉ mở trên máy, không ra Internet (Docker tự mở firewall nếu bỏ `127.0.0.1`) |
-| `environment.HOST`         | `0.0.0.0`                 | Trong container phải nghe mọi giao diện để cổng map vào được   |
-| `env_file`                 | `.env`                    | Secret và cấu hình, không nằm trong image                      |
-| `volumes`                  | `./data:/app/data`        | File SQLite nằm trên máy chủ, sống qua mỗi lần build lại       |
-| `mem_limit`, `cpus`        | `256m`, `1.0`             | Chặn tiến trình hỏng chiếm hết VPS                             |
-| `restart`                  | `unless-stopped`          | Tự bật lại sau lỗi hoặc khởi động lại máy                       |
+| Khóa                | Giá trị trong mẫu     | Vì sao                                                                             |
+| ------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `ports`             | `127.0.0.1:8080:8080` | Cổng chỉ mở trên máy, không ra Internet (Docker tự mở firewall nếu bỏ `127.0.0.1`) |
+| `environment.HOST`  | `0.0.0.0`             | Trong container phải nghe mọi giao diện để cổng map vào được                       |
+| `env_file`          | `.env`                | Secret và cấu hình, không nằm trong image                                          |
+| `volumes`           | `./data:/app/data`    | File SQLite nằm trên máy chủ, sống qua mỗi lần build lại                           |
+| `mem_limit`, `cpus` | `256m`, `1.0`         | Chặn tiến trình hỏng chiếm hết VPS                                                 |
+| `restart`           | `unless-stopped`      | Tự bật lại sau lỗi hoặc khởi động lại máy                                          |
 
 - Cập nhật: `git pull && docker compose up -d --build`. Migration chạy khi server khởi động.
 - `.dockerignore` loại `target`, `data`, `.env`, `.git`: build nhanh hơn và không đưa secret vào image.
@@ -43,14 +43,14 @@ curl http://127.0.0.1:8080/health
 
 Các dòng quan trọng trong file service:
 
-| Dòng                                         | Vì sao                                              |
-| -------------------------------------------- | --------------------------------------------------- |
-| `User=`, `Group=`                            | Không chạy bằng root                                |
-| `EnvironmentFile=/opt/<app>/.env`            | Biến môi trường và secret                           |
-| `Restart=on-failure`, `RestartSec=3`         | Tự bật lại khi tiến trình chết (kể cả panic)        |
-| `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp` | Thu hẹp quyền của tiến trình |
-| `ReadWritePaths=/opt/<app>/data`             | Chỉ ghi được vào thư mục dữ liệu                    |
-| `MemoryMax=256M`                             | Giới hạn RAM                                        |
+| Dòng                                                                   | Vì sao                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------- |
+| `User=`, `Group=`                                                      | Không chạy bằng root                         |
+| `EnvironmentFile=/opt/<app>/.env`                                      | Biến môi trường và secret                    |
+| `Restart=on-failure`, `RestartSec=3`                                   | Tự bật lại khi tiến trình chết (kể cả panic) |
+| `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp` | Thu hẹp quyền của tiến trình                 |
+| `ReadWritePaths=/opt/<app>/data`                                       | Chỉ ghi được vào thư mục dữ liệu             |
+| `MemoryMax=256M`                                                       | Giới hạn RAM                                 |
 
 - Xem log: `journalctl -u <app> -f`.
 

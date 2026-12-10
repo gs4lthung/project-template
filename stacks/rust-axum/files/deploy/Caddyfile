@@ -1,5 +1,10 @@
 # Reverse proxy with automatic HTTPS (Let's Encrypt). Replace the domain with the real one.
 api.example.com {
 	encode zstd gzip
+	# HSTS only makes sense over HTTPS, so it lives here; the app sets nosniff, Referrer-Policy and Cache-Control.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
 	reverse_proxy 127.0.0.1:8080
 }

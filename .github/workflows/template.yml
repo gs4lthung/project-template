@@ -37,3 +37,17 @@ jobs:
           toolchain: stable
           components: rustfmt, clippy
       - run: node tools/test-stack.mjs ${{ matrix.stack }}
+
+  versions:
+    # Phiên bản trong khung (action ghim SHA, gói npm) có cũ không. Dependabot không quét được stacks/*/files.
+    # Chỉ chạy theo lịch/bấm tay: cũ thì đỏ để báo, không chặn PR không liên quan. Sửa: node tools/update-versions.mjs
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node tools/update-versions.mjs --check
+        env:
+          GH_TOKEN: ${{ github.token }}

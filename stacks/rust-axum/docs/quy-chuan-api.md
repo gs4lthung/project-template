@@ -42,13 +42,13 @@ Mọi lỗi trả JSON cùng một dạng:
 { "error": "không tìm thấy đơn hàng" }
 ```
 
-| Biến thể `AppError` | HTTP | Thông điệp cho client                         | Log                  |
-| ------------------- | ---- | --------------------------------------------- | -------------------- |
-| `BadRequest(msg)`   | 400  | `msg` (nói rõ ô nào sai, không lộ chi tiết kỹ thuật) | Không cần      |
-| `Unauthorized`      | 401  | Chung chung                                   | Không cần            |
-| `NotFound`          | 404  | Chung chung. Không có quyền xem cũng trả 404, để không lộ bản ghi tồn tại | Không cần |
-| `Conflict(msg)`     | 409  | `msg` (ví dụ trạng thái đã đổi, trùng)        | Không cần            |
-| `Database(_)` và lỗi hệ thống khác | 500 | `"internal error"`             | `tracing::error!` kèm nguyên nhân |
+| Biến thể `AppError`                | HTTP | Thông điệp cho client                                                     | Log                               |
+| ---------------------------------- | ---- | ------------------------------------------------------------------------- | --------------------------------- |
+| `BadRequest(msg)`                  | 400  | `msg` (nói rõ ô nào sai, không lộ chi tiết kỹ thuật)                      | Không cần                         |
+| `Unauthorized`                     | 401  | Chung chung                                                               | Không cần                         |
+| `NotFound`                         | 404  | Chung chung. Không có quyền xem cũng trả 404, để không lộ bản ghi tồn tại | Không cần                         |
+| `Conflict(msg)`                    | 409  | `msg` (ví dụ trạng thái đã đổi, trùng)                                    | Không cần                         |
+| `Database(_)` và lỗi hệ thống khác | 500  | `"internal error"`                                                        | `tracing::error!` kèm nguyên nhân |
 
 - Thêm loại lỗi mới: thêm biến thể vào `AppError` và một dòng vào `match` trong `into_response`, kèm test mã trạng thái.
 - Lỗi do extractor của Axum (JSON sai dạng, thiếu `Content-Type`, path sai kiểu) mặc định trả chữ thuần. Muốn mọi lỗi đều là `{"error"}` thì bọc extractor (ví dụ tự viết `ValidJson<T>` dùng `JsonRejection` rồi đổi sang `AppError::BadRequest`).

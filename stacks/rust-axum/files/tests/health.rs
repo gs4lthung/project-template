@@ -43,14 +43,76 @@ async fn health_is_ok() {
     assert_eq!(body["status"], "ok");
 }
 
+async fn json_body(res: axum::response::Response) -> serde_json::Value {
+    serde_json::from_slice(&res.into_body().collect().await.unwrap().to_bytes()).unwrap()
+}
+
 #[tokio::test]
-async fn unknown_route_is_404() {
+async fn unknown_route_is_404_json() {
     let res = test_app()
         .await
         .oneshot(Request::get("/khong-co").body(Body::empty()).unwrap())
         .await
         .unwrap();
     assert_eq!(res.status(), StatusCode::NOT_FOUND);
+    assert_eq!(res.headers()["content-type"], "application/json");
+    assert_eq!(json_body(res).await["error"], "not found");
+}
+
+#[tokio::test]
+async fn wrong_method_is_405_json() {
+    let res = test_app()
+        .await
+        .oneshot(Request::delete("/health").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::METHOD_NOT_ALLOWED);
+    assert_eq!(json_body(res).await["error"], "method not allowed");
+}
+
+#[tokio::test]
+async fn oversized_body_is_413_json() {
+    let too_big = vec![b'x'; 65_537];
+    let res = test_app()
+        .await
+        .oneshot(
+            Request::post("/health")
+                .header("content-length", too_big.len())
+                .body(Body::from(too_big))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(json_body(res).await["error"], "payload too large");
+}
+
+#[tokio::test]
+async fn security_headers_are_set() {
+    let res = test_app()
+        .await
+        .oneshot(Request::get("/health").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let headers = res.headers();
+    assert_eq!(headers["x-content-type-options"], "nosniff");
+    assert_eq!(headers["referrer-policy"], "no-referrer");
+    assert_eq!(headers["cache-control"], "no-store");
+}
+
+#[tokio::test]
+async fn client_request_id_is_echoed() {
+    let res = test_app()
+        .await
+        .oneshot(
+            Request::get("/health")
+                .header("x-request-id", "abc-123")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(res.headers()["x-request-id"], "abc-123");
 }
 
 #[tokio::test]

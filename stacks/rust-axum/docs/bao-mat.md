@@ -22,11 +22,11 @@
 - CORS chỉ liệt kê domain thật (`CORS_ORIGINS`), không `Any`, không phản chiếu `Origin`. Bật `allow_credentials` chỉ khi dùng cookie, và khi đó tuyệt đối không mở rộng danh sách origin.
 - API trả JSON nên header bảo mật tối thiểu (đặt ở Caddy hoặc bằng `SetResponseHeaderLayer` của tower-http):
 
-| Header                      | Giá trị                               |
-| --------------------------- | ------------------------------------- |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
-| `X-Content-Type-Options`    | `nosniff`                             |
-| `Referrer-Policy`           | `no-referrer`                         |
+| Header                      | Giá trị                                  |
+| --------------------------- | ---------------------------------------- |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`    |
+| `X-Content-Type-Options`    | `nosniff`                                |
+| `Referrer-Policy`           | `no-referrer`                            |
 | `Cache-Control`             | `no-store` cho phản hồi có dữ liệu riêng |
 
 - Ẩn thông tin phiên bản không cần thiết: `/health` chỉ trả `status` và `version` của ứng dụng, không trả thông tin máy chủ, đường dẫn, biến môi trường.

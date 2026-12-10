@@ -13,15 +13,15 @@
 
 Cấu hình trong `src/db.rs`:
 
-| Tùy chọn                         | Giá trị trong mẫu | Vì sao                                                                 |
-| -------------------------------- | ----------------- | ---------------------------------------------------------------------- |
-| `journal_mode(Wal)`              | WAL               | Người đọc không bị chặn khi có người đang ghi                          |
-| `synchronous(Normal)`            | NORMAL            | An toàn khi dùng WAL và nhanh hơn `FULL` nhiều; mất điện có thể mất giao dịch cuối, không hỏng file |
-| `foreign_keys(true)`             | bật               | SQLite **mặc định tắt** khóa ngoại, phải bật ở mỗi kết nối             |
-| `busy_timeout`                   | 5 giây            | Chờ người ghi khác xong thay vì báo `database is locked` ngay          |
-| `create_if_missing(true)`        | bật               | Tạo file khi chạy lần đầu (thư mục chứa file được tạo trong `connect`) |
-| `max_connections`                | 5                 | Chỉ một người ghi; nhiều kết nối không nhanh hơn mà tốn RAM            |
-| `acquire_timeout`                | 5 giây            | Pool cạn thì lỗi rõ ràng thay vì treo                                  |
+| Tùy chọn                  | Giá trị trong mẫu | Vì sao                                                                                              |
+| ------------------------- | ----------------- | --------------------------------------------------------------------------------------------------- |
+| `journal_mode(Wal)`       | WAL               | Người đọc không bị chặn khi có người đang ghi                                                       |
+| `synchronous(Normal)`     | NORMAL            | An toàn khi dùng WAL và nhanh hơn `FULL` nhiều; mất điện có thể mất giao dịch cuối, không hỏng file |
+| `foreign_keys(true)`      | bật               | SQLite **mặc định tắt** khóa ngoại, phải bật ở mỗi kết nối                                          |
+| `busy_timeout`            | 5 giây            | Chờ người ghi khác xong thay vì báo `database is locked` ngay                                       |
+| `create_if_missing(true)` | bật               | Tạo file khi chạy lần đầu (thư mục chứa file được tạo trong `connect`)                              |
+| `max_connections`         | 5                 | Chỉ một người ghi; nhiều kết nối không nhanh hơn mà tốn RAM                                         |
+| `acquire_timeout`         | 5 giây            | Pool cạn thì lỗi rõ ràng thay vì treo                                                               |
 
 - Đóng pool khi tắt (`pool.close().await`) để checkpoint WAL vào file chính.
 - File `*.db`, `*.db-wal`, `*.db-shm` nằm trong thư mục `data/`, đã gitignore. **Không** chép riêng file `.db` khi còn `.db-wal` (xem mục 6).
@@ -36,20 +36,20 @@ Cấu hình trong `src/db.rs`:
 
 ## 4. Đặt tên và kiểu dữ liệu
 
-| Thành phần   | Quy ước                                    | Ví dụ                                  |
-| ------------ | ------------------------------------------ | -------------------------------------- |
-| Bảng         | `snake_case`, số nhiều                     | `orders`, `leads`                      |
-| Cột          | `snake_case`                               | `created_at`, `total_amount`           |
-| Khóa chính   | `id INTEGER PRIMARY KEY`                   | Trong Rust bọc newtype `OrderId(i64)`  |
-| Khóa ngoại   | `<bảng số ít>_id`, có index, có `ON DELETE` rõ ràng | `order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE` |
-| Index        | `<bảng>_<cột>_idx`                         | `orders_status_created_at_idx`         |
+| Thành phần | Quy ước                                             | Ví dụ                                                               |
+| ---------- | --------------------------------------------------- | ------------------------------------------------------------------- |
+| Bảng       | `snake_case`, số nhiều                              | `orders`, `leads`                                                   |
+| Cột        | `snake_case`                                        | `created_at`, `total_amount`                                        |
+| Khóa chính | `id INTEGER PRIMARY KEY`                            | Trong Rust bọc newtype `OrderId(i64)`                               |
+| Khóa ngoại | `<bảng số ít>_id`, có index, có `ON DELETE` rõ ràng | `order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE` |
+| Index      | `<bảng>_<cột>_idx`                                  | `orders_status_created_at_idx`                                      |
 
-| Loại dữ liệu | Kiểu SQLite                 | Kiểu Rust                    | Ghi chú                                              |
-| ------------ | --------------------------- | ---------------------------- | ---------------------------------------------------- |
-| Tiền         | `INTEGER`                   | `Money(i64)`                 | Đồng (đơn vị nhỏ nhất). Không `REAL`                 |
-| Trạng thái   | `TEXT` + `CHECK (status IN (...))` | `enum` + `sqlx::Type`  |                                                      |
-| Thời gian    | `TEXT` (ISO 8601, UTC) hoặc `INTEGER` (Unix giây) | Thống nhất một kiểu cho cả DB | SQLite không có kiểu thời gian riêng   |
-| Đúng/sai     | `INTEGER` + `CHECK (x IN (0, 1))` | `bool`                 |                                                      |
+| Loại dữ liệu | Kiểu SQLite                                       | Kiểu Rust                     | Ghi chú                              |
+| ------------ | ------------------------------------------------- | ----------------------------- | ------------------------------------ |
+| Tiền         | `INTEGER`                                         | `Money(i64)`                  | Đồng (đơn vị nhỏ nhất). Không `REAL` |
+| Trạng thái   | `TEXT` + `CHECK (status IN (...))`                | `enum` + `sqlx::Type`         |                                      |
+| Thời gian    | `TEXT` (ISO 8601, UTC) hoặc `INTEGER` (Unix giây) | Thống nhất một kiểu cho cả DB | SQLite không có kiểu thời gian riêng |
+| Đúng/sai     | `INTEGER` + `CHECK (x IN (0, 1))`                 | `bool`                        |                                      |
 
 - Bảng mới nên khai báo `STRICT` để SQLite từ chối giá trị sai kiểu (SQLite mặc định nhận gần như mọi kiểu vào mọi cột).
 

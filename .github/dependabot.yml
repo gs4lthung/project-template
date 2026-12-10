@@ -1,0 +1,16 @@
+# Chỉ cho workflow ở gốc repo template (.github/workflows). Phiên bản trong khung của stack (stacks/*/files) do
+# tools/update-versions.mjs lo: Dependabot không quét thư mục đó. Dựng dự án tại chỗ thì file này bị thay bằng
+# core/.github/dependabot.yml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Ho_Chi_Minh
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      github-actions:
+        patterns: ["*"]

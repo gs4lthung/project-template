@@ -22,12 +22,12 @@ expect_used = "warn"
 
 ## 2. Đặt tên
 
-| Thành phần                    | Quy ước                  | Ví dụ                         |
-| ----------------------------- | ------------------------ | ----------------------------- |
-| Module, file, hàm, biến       | `snake_case`             | `routes/orders.rs`, `create_order` |
-| Kiểu, trait, biến thể enum    | `UpperCamelCase`         | `OrderStatus::Paid`           |
-| Hằng số                       | `UPPER_SNAKE_CASE`       | `MAX_ITEMS_PER_ORDER`         |
-| Trường JSON                   | theo hợp đồng API (`quy-chuan-api.md`), đổi bằng `#[serde(rename_all = ...)]` | |
+| Thành phần                 | Quy ước                                                                       | Ví dụ                              |
+| -------------------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
+| Module, file, hàm, biến    | `snake_case`                                                                  | `routes/orders.rs`, `create_order` |
+| Kiểu, trait, biến thể enum | `UpperCamelCase`                                                              | `OrderStatus::Paid`                |
+| Hằng số                    | `UPPER_SNAKE_CASE`                                                            | `MAX_ITEMS_PER_ORDER`              |
+| Trường JSON                | theo hợp đồng API (`quy-chuan-api.md`), đổi bằng `#[serde(rename_all = ...)]` |                                    |
 
 File Rust dùng `snake_case` (bắt buộc của ngôn ngữ), thay cho `kebab-case` ở lõi.
 

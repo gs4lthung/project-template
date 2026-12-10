@@ -72,6 +72,17 @@ CI của repo này (`.github/workflows/template.yml`) chạy lệnh trên cho m�
 (phụ thuộc trôi phiên bản dù template không đổi). Thêm stack mới thì thêm vào ma trận của workflow. Stack chỉ áp lên
 dự án có sẵn thì khai báo cách tạo app trống trong `SCAFFOLDS` của script.
 
+## Giữ phiên bản mới
+
+```bash
+node tools/update-versions.mjs --check   # liệt kê action (SHA) và gói npm cũ trong khung của mọi stack
+node tools/update-versions.mjs           # nâng trong cùng major (dải ~ chỉ nâng bản vá), rồi chạy test-stack
+```
+
+Dependabot không làm được việc này: nó chỉ quét `.github/workflows` ở gốc, và `Cargo.toml` của khung có token. CI
+chạy `--check` hằng tuần; đỏ nghĩa là có bản mới, chạy lệnh nâng ở máy rồi đẩy. Bản major mới chỉ được liệt kê.
+Crate Rust trong khung chưa được kiểm: dự án đã dựng có Dependabot cargo riêng.
+
 ## Cập nhật bộ quy chuẩn
 
 Sửa ở repo này, rồi với dự án đã dựng: chạy lại `init.mjs … --target <dự án> --force` trên một nhánh riêng và xem

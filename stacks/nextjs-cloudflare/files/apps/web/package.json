@@ -15,11 +15,11 @@
     "@app/core": "workspace:*",
     "@app/db": "workspace:*",
     "@app/theme": "workspace:*",
-    "@vinext/cloudflare": "^1.5.0",
+    "@vinext/cloudflare": "^1.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-server-dom-webpack": "^19.3.1",
-    "vinext": "^1.4.7"
+    "vinext": "^1.4.8"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.0-rc.9",
@@ -32,6 +32,6 @@
     "cf": "1.0.0-rc.7",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   }
 }
