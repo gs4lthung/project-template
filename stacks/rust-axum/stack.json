@@ -1,0 +1,13 @@
+{
+  "name": "rust-axum",
+  "description": "Rust + Axum + SQLx (SQLite), test gọi thẳng router, deploy Docker Compose hoặc systemd + Caddy",
+  "commands": {
+    "install": "cargo fetch && node scripts/hooks/setup.mjs",
+    "dev": "cargo run",
+    "format": "node scripts/cargo.mjs fmt",
+    "check": "node scripts/cargo.mjs fmt --check && node scripts/cargo.mjs clippy --all-targets --locked -- -D warnings && node scripts/cargo.mjs test --locked",
+    "preCommit": "node scripts/cargo.mjs fmt --check"
+  },
+  "fileHooks": [{ "match": "\\.rs$", "run": ["rustfmt", "--edition", "2024", "{file}"] }],
+  "ignoreSegments": ["target", "data"]
+}

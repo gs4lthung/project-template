@@ -37,20 +37,52 @@ function listStacks() {
   );
 }
 
-/** Mọi file (đường dẫn tương đối) trong một thư mục, kể cả file ẩn. */
+/** Mọi file (đường dẫn tương đối) trong một thư mục, kể cả file ẩn. Thư mục không có thì rỗng: files/, docs/ của stack là tùy chọn. */
 function walk(dir, prefix = "") {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((name) => {
     const relative = path.join(prefix, name);
     return statSync(path.join(dir, name)).isDirectory() ? walk(path.join(dir, name), relative) : [relative];
   });
 }
 
-/** Chép từng file; file đã có ở đích thì bỏ qua (ghi vào skipped) trừ khi force. */
+const PROJECT_NOTES_HEADING = "## Ghi chú riêng của dự án (có từ trước khi áp quy chuẩn)";
+
+/** "/node_modules", "node_modules/" và "node_modules" cùng nghĩa với thư mục ở gốc: so sánh sau khi bỏ "/" hai đầu. */
+const normalizeIgnoreLine = (line) => line.trim().replace(/^\/|\/$/g, "");
+
+/** Nối các dòng của `incoming` mà `existing` chưa có (gitignore, gitattributes): giữ nguyên dòng cũ và thứ tự. */
+function appendMissingLines(existing, incoming) {
+  const present = new Set(existing.split(/\r?\n/).map(normalizeIgnoreLine));
+  const missing = incoming.split(/\r?\n/).filter((line) => line.trim() && !present.has(normalizeIgnoreLine(line)));
+  // Chỉ còn thiếu comment (tiêu đề nhóm) thì thôi: nối vào chỉ để lại một tiêu đề rỗng.
+  const hasRealLine = missing.some((line) => !line.trim().startsWith("#"));
+  return hasRealLine ? `${existing.trimEnd()}\n\n${missing.join("\n")}\n` : existing;
+}
+
+/**
+ * File đã có ở dự án đích nhưng gộp được thay vì bỏ qua. AGENTS.md: quy chuẩn đứng đầu, nội dung cũ giữ nguyên ở
+ * cuối (có thể là khối do công cụ tự sinh, ví dụ của `next dev`, xóa đi thì công cụ lại thêm vào).
+ */
+const MERGERS = {
+  "AGENTS.md": (existing, incoming) =>
+    existing.includes(PROJECT_NOTES_HEADING) ? existing : `${incoming.trimEnd()}\n\n${PROJECT_NOTES_HEADING}\n\n${existing.trim()}\n`,
+  ".gitignore": appendMissingLines,
+  ".gitattributes": appendMissingLines,
+};
+
+/** Chép từng file; file đã có ở đích thì gộp (nếu có cách gộp) hoặc bỏ qua (ghi vào skipped), trừ khi force. */
 function copyTree({ from, to, force, skipped }) {
   for (const relative of walk(from)) {
     const destination = path.join(to, relative);
     if (existsSync(destination) && !force) {
-      skipped.push(path.relative(process.cwd(), destination));
+      const merge = MERGERS[relative];
+      if (merge) {
+        const incoming = readFileSync(path.join(from, relative), "utf8");
+        writeFileSync(destination, merge(readFileSync(destination, "utf8"), incoming));
+      } else {
+        skipped.push(path.relative(process.cwd(), destination));
+      }
       continue;
     }
     mkdirSync(path.dirname(destination), { recursive: true });
@@ -87,11 +119,37 @@ function appendStackFragments({ target, stackDir }) {
     const source = path.join(stackDir, fragment);
     if (!existsSync(source)) continue;
     const file = path.join(target, destination);
-    const current = existsSync(file) ? readFileSync(file, "utf8").trimEnd() + "\n\n" : "";
     const lines = readFileSync(source, "utf8").trimEnd().split("\n");
     const indented = lines.map((line) => (line ? indent + line : line)).join("\n");
-    writeFileSync(file, `${current}${indented}\n`);
+    if (!existsSync(file)) {
+      writeFileSync(file, `${indented}\n`);
+      continue;
+    }
+    const current = readFileSync(file, "utf8");
+    // gitignore: chỉ nối dòng còn thiếu (dự án có sẵn thường đã có node_modules/…). dependabot: nối cả khối một lần.
+    if (fragment === "gitignore") writeFileSync(file, appendMissingLines(current, indented));
+    else if (!current.includes(indented.trim())) writeFileSync(file, `${current.trimEnd()}\n\n${indented}\n`);
   }
+}
+
+/**
+ * Thêm scripts/devDependencies mà stack cần (stack.json → packageJson) vào package.json có sẵn. Khóa đã có mà khác giá
+ * trị thì không đổi (dự án có thể có lý do riêng), trả về để in ra cho người dùng gộp tay.
+ */
+function mergePackageJson({ target, wanted }) {
+  const file = path.join(target, "package.json");
+  if (!wanted || !existsSync(file)) return [];
+  const pkg = JSON.parse(readFileSync(file, "utf8"));
+  const conflicts = [];
+  for (const [section, entries] of Object.entries(wanted)) {
+    pkg[section] ??= {};
+    for (const [key, value] of Object.entries(entries)) {
+      if (!(key in pkg[section])) pkg[section][key] = value;
+      else if (pkg[section][key] !== value) conflicts.push(`${section}.${key}: đang "${pkg[section][key]}", chuẩn "${value}"`);
+    }
+  }
+  writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+  return conflicts;
 }
 
 function fillProjectName({ target, files, name }) {
@@ -131,15 +189,20 @@ function init({ stack, name, target, force }) {
   cpSync(path.join(stackDir, "stack.json"), path.join(target, "stack.json"));
   mergeAgents({ target, stackDir });
   appendStackFragments({ target, stackDir });
+  const stackConfig = JSON.parse(readFileSync(path.join(stackDir, "stack.json"), "utf8"));
+  const packageConflicts = mergePackageJson({ target, wanted: stackConfig.packageJson });
 
   const written = [...walk(CORE_DIR), ...walk(path.join(stackDir, "files")), "AGENTS.md", "README.md"];
   fillProjectName({ target, files: written, name });
   const hooksOn = enableGitHooks(target);
   if (inPlace) removeTemplateFiles();
 
-  const commands = JSON.parse(readFileSync(path.join(target, "stack.json"), "utf8")).commands;
+  const { commands } = stackConfig;
   console.log(`✓ Đã dựng "${name}" với stack ${stack} tại ${target}`);
   if (skipped.length) console.log(`! Bỏ qua ${skipped.length} file đã có (gộp tay):\n  ${skipped.join("\n  ")}`);
+  if (packageConflicts.length) {
+    console.log(`! package.json khác chuẩn ở ${packageConflicts.length} chỗ (gộp tay):\n  ${packageConflicts.join("\n  ")}`);
+  }
   if (!hooksOn) console.log("! Chưa phải repo git: sau git init, chạy git config core.hooksPath .githooks");
   // Format một lần sau khi cài: AGENTS.md vừa được ghép thêm hàng của stack nên bảng chưa thẳng hàng.
   const steps = [commands.install, commands.format, commands.check, "commit đầu tiên"].filter(Boolean);

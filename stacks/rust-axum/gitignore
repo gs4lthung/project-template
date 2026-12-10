@@ -1,0 +1,6 @@
+# Stack rust-axum
+/target
+/data
+*.db
+*.db-shm
+*.db-wal

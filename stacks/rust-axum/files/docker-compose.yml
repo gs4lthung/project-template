@@ -1,0 +1,19 @@
+# Production on the VPS: `docker compose up -d --build`.
+# The API listens on 127.0.0.1 only; Nginx/Caddy on the host terminates HTTPS and proxies to it.
+services:
+  api:
+    build: .
+    image: app-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DATABASE_URL: sqlite:///app/data/app.db
+    volumes:
+      # The SQLite file lives on the host so it survives rebuilds and can be backed up.
+      - ./data:/app/data
+    # Keep a small VPS safe from a runaway process.
+    mem_limit: 256m
+    cpus: 1.0

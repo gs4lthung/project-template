@@ -1,0 +1,5 @@
+# Reverse proxy with automatic HTTPS (Let's Encrypt). Replace the domain with the real one.
+api.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}

@@ -1,0 +1,40 @@
+{
+  "name": "nextjs-npm",
+  "description": "Một app Next.js (App Router) dùng npm, TypeScript strict, Tailwind, Prettier, ESLint kiểu chặt, Vitest, Playwright",
+  "commands": {
+    "install": "npm install",
+    "dev": "npm run dev",
+    "format": "npm run format",
+    "check": "npm run check",
+    "e2e": "npm run e2e",
+    "preCommit": "npx lint-staged"
+  },
+  "fileHooks": [
+    {
+      "match": "\\.(ts|tsx|js|mjs|json|css|md|ya?ml)$",
+      "run": ["npx", "prettier", "--write", "--log-level", "warn", "{file}"]
+    },
+    { "match": "\\.(ts|tsx|js|mjs)$", "run": ["npx", "eslint", "--fix", "{file}"], "blocking": true }
+  ],
+  "ignoreSegments": [".next", "out", "build", "public"],
+  "packageJson": {
+    "scripts": {
+      "format": "prettier --write .",
+      "format:check": "prettier --check .",
+      "lint": "eslint",
+      "typecheck": "next typegen && tsc --noEmit",
+      "test": "vitest run",
+      "check": "npm run format:check && npm run typecheck && npm run lint && npm run test",
+      "e2e": "playwright test"
+    },
+    "devDependencies": {
+      "@playwright/test": "^1.65.2",
+      "eslint-config-prettier": "^10.2.0",
+      "lint-staged": "^17.7.0",
+      "prettier": "^3.10.2",
+      "prettier-plugin-tailwindcss": "^0.8.1",
+      "typescript-eslint": "^8.75.0",
+      "vitest": "^5.1.2"
+    }
+  }
+}

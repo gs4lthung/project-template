@@ -9,9 +9,11 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
 
 ## Stack có sẵn
 
-| Stack               | Công nghệ                                                                                                                    |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `nextjs-cloudflare` | Next.js (vinext) trên Cloudflare Workers, pnpm monorepo, TypeScript strict, Tailwind, Drizzle + Postgres, Vitest, Playwright |
+| Stack               | Công nghệ                                                                                                                                                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nextjs-cloudflare` | Next.js (vinext) trên Cloudflare Workers, pnpm monorepo, TypeScript strict, Tailwind, Drizzle + Postgres, Vitest, Playwright                                                                                            |
+| `nextjs-npm`        | Một app Next.js (App Router), npm, TypeScript strict, Tailwind, Prettier, ESLint `strictTypeChecked`, Vitest, Playwright trên bản build. **Áp lên app có sẵn** (dự án mới: chạy `create-next-app` trước rồi `--target`) |
+| `rust-axum`         | Rust + Axum + SQLx (SQLite), clippy `-D warnings`, test gọi thẳng router, Docker; máy Windows thiếu MSVC thì cargo tự chạy trong Docker                                                                                 |
 
 Thêm stack khác (Python, Go…): xem `stacks/_mau/README.md`. Lõi không phải sửa.
 
@@ -34,7 +36,15 @@ node init.mjs nextjs-cloudflare --name "Tên dự án" --target ../du-an-cu
 ```
 
 File đã có ở dự án đích **không bị ghi đè** (thêm `--force` để ghi đè). init in danh sách file bị bỏ qua để gộp tay,
-thường là `package.json`, `.gitignore`, `eslint.config.js`. Docs, hook, script, CI của lõi được thêm vào.
+thường là `README.md`, cấu hình lint, CI. Tự gộp, không cần tay:
+
+- `AGENTS.md`: quy chuẩn đứng đầu, nội dung cũ giữ ở cuối (mục "Ghi chú riêng của dự án").
+- `.gitignore`, `.gitattributes`: chỉ thêm dòng còn thiếu (`/node_modules` và `node_modules/` coi là một).
+- `package.json` (stack Node có `packageJson` trong `stack.json`): thêm scripts/devDependencies còn thiếu; khóa đã có
+  mà khác chuẩn thì in ra để gộp tay.
+
+Sau đó: format toàn bộ trong **một commit riêng** và ghi hash vào `.git-blame-ignore-revs`; xóa thư mục tự sinh
+(`.next`, `target`…) rồi chạy `commands.check` như máy mới clone trước khi đẩy.
 
 ## Cách hoạt động
 
