@@ -1,0 +1,2 @@
+# Sao chép thành .dev.vars (không commit). Secret thật trên Cloudflare đặt bằng `wrangler secret put <TÊN>`.
+# Khai báo mỗi secret ở cloudflare.config.ts bằng bindings.secret() rồi thêm dòng mẫu vào đây.

@@ -1,0 +1,10 @@
+# Stack nextjs-cloudflare
+node_modules/
+dist/
+.dev.vars*
+!.dev.vars.example
+.cloudflare/
+.wrangler/
+.screenshots/
+playwright-report/
+*.tsbuildinfo

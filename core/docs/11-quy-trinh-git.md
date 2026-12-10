@@ -1,0 +1,78 @@
+# Quy trình Git và nhánh
+
+## 1. Các nhánh
+
+```
+main      ← production. Chỉ nhận PR từ staging. Mỗi lần gộp = một lần phát hành.
+  ▲
+staging   ← bản thử nghiệm. Nhận PR từ các nhánh tính năng. Luôn chạy được.
+  ▲
+feat/…  fix/…  chore/…  docs/…  refactor/…   ← mỗi tính năng hoặc lỗi một nhánh riêng, tách từ staging
+```
+
+| Nhánh        | Ai được đẩy                         | CI            | Deploy (khi đã bật)                   |
+| ------------ | ----------------------------------- | ------------- | ------------------------------------- |
+| `main`       | Không ai đẩy thẳng; chỉ gộp PR      | Có            | Production                            |
+| `staging`    | Không ai đẩy thẳng; chỉ gộp PR      | Có            | Staging (môi trường và dữ liệu riêng) |
+| `feat/…` v.v | Người làm tính năng (người hoặc AI) | Có, khi mở PR | Không                                 |
+
+## 2. Làm một tính năng
+
+```bash
+node scripts/git-flow.mjs start feat ten-tinh-nang   # tạo feat/ten-tinh-nang từ staging mới nhất
+# … sửa code, chạy commands.check (và commands.e2e nếu có) trong stack.json …
+git add <đường dẫn> && git commit -m "feat(<phạm vi>): <mô tả> (YC-001)"
+node scripts/git-flow.mjs ship                       # đẩy nhánh lên GitHub và mở PR vào staging
+```
+
+- Một nhánh chỉ làm **một** yêu cầu trong [nhật ký yêu cầu](./10-nhat-ky-yeu-cau.md). Ghi tên nhánh vào cột "Nhánh".
+- Tên nhánh tiếng Việt không dấu, `kebab-case`. Script tự bỏ dấu: `node scripts/git-flow.mjs start fix "Lỗi lọc khu vực"` → `fix/loi-loc-khu-vuc`.
+- PR chỉ được gộp khi CI xanh. Gộp kiểu **squash** để mỗi yêu cầu là một commit trên staging.
+- **Ngoại lệ: chuỗi PR xếp chồng** (nhánh sau tách từ nhánh trước). Gộp theo thứ tự từ dưới lên, kiểu **merge commit**: đổi base của PR kế tiếp sang `staging` (`gh pr edit <số> --base staging`) rồi `gh pr merge <số> --merge`. Squash từng PR sẽ khiến PR sau mang lại commit của PR trước, dễ xung đột. Gộp xong nên hủy các lượt CI cũ trên `staging`, chỉ giữ lượt của lần gộp cuối. Tránh để chuỗi dài: gộp sau vài PR.
+- Xóa nhánh sau khi gộp (bật "Automatically delete head branches" trên GitHub).
+
+## 3. Phát hành
+
+```bash
+node scripts/git-flow.mjs release   # mở PR staging → main
+```
+
+Kiểm tra trên staging trước, rồi gộp PR (kiểu **merge commit**, không squash, để staging và main không lệch lịch sử).
+
+## 4. Commit
+
+Dạng `<loại>(<phạm vi>): <mô tả tiếng Việt>`, thêm mã yêu cầu nếu có:
+
+```
+feat(<phạm vi>): <tính năng mới> (YC-012)
+fix(<phạm vi>): <lỗi đã sửa>
+docs: cập nhật quy trình git
+```
+
+Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên module hoặc ứng dụng bị ảnh hưởng (ví dụ `core`, `db`, `ci`).
+
+## 5. Quy tắc cho AI agent
+
+- **Tự động hoàn tất**: làm xong một thay đổi đạt "định nghĩa xong" (`AGENTS.md`) thì agent **tự** commit, `node scripts/git-flow.mjs ship` (đẩy nhánh, mở hoặc cập nhật PR vào `staging`), theo dõi CI, rồi rà soát thiếu sót của dự án và đề xuất cải tiến. Không cần chờ người dùng bảo. Với Claude Code: skill `hoan-tat` (`.claude/skills/hoan-tat/SKILL.md`).
+- Làm việc luôn trên nhánh riêng tạo bằng `node scripts/git-flow.mjs start`. `main` và `staging` chỉ nhận PR; `ship` chặn đẩy thẳng.
+- **Hook `pre-push`** (`.githooks/pre-push`) từ chối mọi `git push` lên `main` hoặc `staging`, kể cả lệnh xóa nhánh. Repo private trên GitHub Free không có branch protection hay rulesets (API trả 403 "Upgrade to GitHub Pro"), nên hook là lớp chặn duy nhất, và **chỉ có tác dụng trên máy đã cài hook** (chạy `commands.install`). Muốn bảo vệ thật trên server thì phải nâng gói GitHub.
+- Gộp PR và phát hành (`release`) là quyền của chủ dự án: agent chỉ báo link PR và trạng thái CI.
+- Trước khi commit: `commands.check` xanh, và `commands.e2e` xanh nếu có sửa giao diện.
+- **PR của Dependabot:**
+  - Duyệt như PR thường (CI xanh, đọc changelog với bản major).
+  - PR đỏ vì lockfile lệch (Dependabot không sinh đúng lockfile): **không gộp**. Gom các bản nâng vào một nhánh của mình, cài lại, kiểm thử, mở PR như thường; PR của Dependabot tự đóng khi `staging` đã có phiên bản mới (`docs/09` D1).
+  - PR vá bảo mật nhắm `main` (nhánh mặc định): vá lại trên nhánh tách từ `staging`, để PR của Dependabot tự đóng khi phát hành.
+  - Cấu hình Dependabot gom cùng một gói ở mọi thư mục vào một PR, để không có nhiều PR lệch nhau cho cùng một gói.
+
+## 6. Thiết lập một lần trên GitHub
+
+1. Tạo repo riêng tư trên GitHub, rồi: `git remote add origin <url>` → `git push -u origin main staging`.
+2. Nếu gói GitHub có branch protection: **Settings → Branches → Add rule** cho `main` và `staging`: bắt buộc qua PR, bắt buộc các job CI xanh, không cho đẩy thẳng. Gói Free với repo private thì dựa vào hook `pre-push` (mục 5).
+3. **Settings → General**: bật "Automatically delete head branches", chỉ để "Squash merge" và "Merge commit".
+4. Bật Dependabot alerts và security updates.
+
+## 7. CI
+
+- Mọi PR và mỗi lần push chạy `commands.check` và build; E2E nếu dự án có.
+- **Quét secret bằng gitleaks**: job riêng trong CI quét toàn bộ lịch sử git trên mỗi PR và mỗi lần push. GitHub secret scanning cần gói trả phí cho repo private, nên gitleaks là lớp quét chính.
+- Deploy tự động (khi bật): đẩy lên `staging` → chạy migration rồi deploy staging; đẩy lên `main` → deploy production. Token deploy để trong GitHub Secrets, không bao giờ trong code. Chi tiết theo stack.

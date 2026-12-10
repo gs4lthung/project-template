@@ -1,0 +1,169 @@
+// Dựng dự án từ template: lõi (core/) + một stack (stacks/<tên>/). Xem README.md.
+//
+//   node init.mjs <stack> --name "Tên dự án"                    dựng ngay tại repo này (repo vừa tạo từ template)
+//   node init.mjs <stack> --name "Tên dự án" --target <thư mục>  áp quy chuẩn lên một dự án có sẵn
+//   node init.mjs --list                                         liệt kê các stack
+//
+// Áp lên dự án có sẵn thì KHÔNG ghi đè file đã có (trừ khi thêm --force): in danh sách file bị bỏ qua để tự gộp tay.
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { parseArgs } from "node:util";
+
+const TEMPLATE_ROOT = import.meta.dirname;
+const CORE_DIR = path.join(TEMPLATE_ROOT, "core");
+const STACKS_DIR = path.join(TEMPLATE_ROOT, "stacks");
+const PROJECT_NAME_TOKEN = "{{TEN_DU_AN}}";
+const STACK_MARKERS = { docs: "<!-- STACK:DOCS -->", rules: "<!-- STACK:RULES -->" };
+const STACK_SECTIONS = { docs: "<!-- DOCS -->", rules: "<!-- RULES -->" };
+/**
+ * File của stack được ghép vào file của lõi thay vì chép đè. `indent`: mảnh dependabot viết ở cột 0 (để formatter
+ * không đẩy lệch), khi ghép phải nằm dưới khóa `updates:` của lõi nên thụt vào 2 dấu cách.
+ */
+const APPENDED_FILES = [
+  { fragment: "dependabot.yml", destination: ".github/dependabot.yml", indent: "  " },
+  { fragment: "gitignore", destination: ".gitignore", indent: "" },
+];
+const TEXT_EXTENSIONS = /\.(md|json|ya?ml|ts|tsx|mjs|js|css|toml|txt)$/;
+
+class InitError extends Error {}
+const fail = (message) => {
+  throw new InitError(message);
+};
+
+function listStacks() {
+  return readdirSync(STACKS_DIR).filter(
+    (name) => !name.startsWith("_") && existsSync(path.join(STACKS_DIR, name, "stack.json")),
+  );
+}
+
+/** Mọi file (đường dẫn tương đối) trong một thư mục, kể cả file ẩn. */
+function walk(dir, prefix = "") {
+  return readdirSync(dir).flatMap((name) => {
+    const relative = path.join(prefix, name);
+    return statSync(path.join(dir, name)).isDirectory() ? walk(path.join(dir, name), relative) : [relative];
+  });
+}
+
+/** Chép từng file; file đã có ở đích thì bỏ qua (ghi vào skipped) trừ khi force. */
+function copyTree({ from, to, force, skipped }) {
+  for (const relative of walk(from)) {
+    const destination = path.join(to, relative);
+    if (existsSync(destination) && !force) {
+      skipped.push(path.relative(process.cwd(), destination));
+      continue;
+    }
+    mkdirSync(path.dirname(destination), { recursive: true });
+    cpSync(path.join(from, relative), destination);
+  }
+}
+
+/** Tách AGENTS.stack.md thành phần DOCS (hàng bảng) và RULES (quy tắc). */
+function readStackAgents(stackDir) {
+  const text = readFileSync(path.join(stackDir, "AGENTS.stack.md"), "utf8");
+  const docsAt = text.indexOf(STACK_SECTIONS.docs);
+  const rulesAt = text.indexOf(STACK_SECTIONS.rules);
+  if (docsAt < 0 || rulesAt < docsAt) fail("AGENTS.stack.md phải có <!-- DOCS --> rồi tới <!-- RULES -->.");
+  return {
+    docs: text.slice(docsAt + STACK_SECTIONS.docs.length, rulesAt).trim(),
+    rules: text.slice(rulesAt + STACK_SECTIONS.rules.length).trim(),
+  };
+}
+
+function mergeAgents({ target, stackDir }) {
+  const file = path.join(target, "AGENTS.md");
+  if (!existsSync(file)) return;
+  const sections = readStackAgents(stackDir);
+  // Hàng của stack phải dính liền hàng cuối bảng của lõi: formatter hay chèn dòng trống trước comment, còn một dòng
+  // trống ở giữa thì markdown tách thành bảng thứ hai không có tiêu đề.
+  const merged = readFileSync(file, "utf8")
+    .replace(new RegExp(`\\n\\s*${STACK_MARKERS.docs}`), `\n${sections.docs}`)
+    .replace(STACK_MARKERS.rules, sections.rules);
+  writeFileSync(file, merged);
+}
+
+function appendStackFragments({ target, stackDir }) {
+  for (const { fragment, destination, indent } of APPENDED_FILES) {
+    const source = path.join(stackDir, fragment);
+    if (!existsSync(source)) continue;
+    const file = path.join(target, destination);
+    const current = existsSync(file) ? readFileSync(file, "utf8").trimEnd() + "\n\n" : "";
+    const lines = readFileSync(source, "utf8").trimEnd().split("\n");
+    const indented = lines.map((line) => (line ? indent + line : line)).join("\n");
+    writeFileSync(file, `${current}${indented}\n`);
+  }
+}
+
+function fillProjectName({ target, files, name }) {
+  for (const relative of files) {
+    const file = path.join(target, relative);
+    if (!TEXT_EXTENSIONS.test(file) || !existsSync(file)) continue;
+    const text = readFileSync(file, "utf8");
+    if (text.includes(PROJECT_NAME_TOKEN)) writeFileSync(file, text.replaceAll(PROJECT_NAME_TOKEN, name));
+  }
+}
+
+/** Bật hook git của lõi (.githooks): không phụ thuộc husky nên stack nào cũng dùng được. */
+function enableGitHooks(target) {
+  if (!existsSync(path.join(target, ".git"))) return false;
+  execFileSync("git", ["config", "core.hooksPath", ".githooks"], { cwd: target });
+  return true;
+}
+
+function removeTemplateFiles() {
+  for (const entry of ["core", "stacks", "init.mjs", "TEMPLATE.md"]) {
+    rmSync(path.join(TEMPLATE_ROOT, entry), { recursive: true, force: true });
+  }
+}
+
+function init({ stack, name, target, force }) {
+  if (!listStacks().includes(stack)) fail(`Không có stack "${stack}". Có: ${listStacks().join(", ")}`);
+  if (!name) fail('Thiếu --name "Tên dự án".');
+  const inPlace = path.resolve(target) === TEMPLATE_ROOT;
+  if (existsSync(path.join(target, "stack.json")) && !force) fail(`${target} đã có stack.json (đã init rồi).`);
+
+  const stackDir = path.join(STACKS_DIR, stack);
+  const skipped = [];
+  // Dựng tại chỗ: README của template bị thay bằng README của dự án, nên luôn ghi đè.
+  copyTree({ from: CORE_DIR, to: target, force: force || inPlace, skipped });
+  copyTree({ from: path.join(stackDir, "files"), to: target, force: force || inPlace, skipped });
+  copyTree({ from: path.join(stackDir, "docs"), to: path.join(target, "docs", "stack"), force, skipped });
+  cpSync(path.join(stackDir, "stack.json"), path.join(target, "stack.json"));
+  mergeAgents({ target, stackDir });
+  appendStackFragments({ target, stackDir });
+
+  const written = [...walk(CORE_DIR), ...walk(path.join(stackDir, "files")), "AGENTS.md", "README.md"];
+  fillProjectName({ target, files: written, name });
+  const hooksOn = enableGitHooks(target);
+  if (inPlace) removeTemplateFiles();
+
+  const commands = JSON.parse(readFileSync(path.join(target, "stack.json"), "utf8")).commands;
+  console.log(`✓ Đã dựng "${name}" với stack ${stack} tại ${target}`);
+  if (skipped.length) console.log(`! Bỏ qua ${skipped.length} file đã có (gộp tay):\n  ${skipped.join("\n  ")}`);
+  if (!hooksOn) console.log("! Chưa phải repo git: sau git init, chạy git config core.hooksPath .githooks");
+  // Format một lần sau khi cài: AGENTS.md vừa được ghép thêm hàng của stack nên bảng chưa thẳng hàng.
+  const steps = [commands.install, commands.format, commands.check, "commit đầu tiên"].filter(Boolean);
+  console.log(`Tiếp theo: ${steps.join("  →  ")}`);
+}
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: {
+    name: { type: "string" },
+    target: { type: "string", default: TEMPLATE_ROOT },
+    force: { type: "boolean", default: false },
+    list: { type: "boolean", default: false },
+  },
+});
+
+try {
+  if (values.list) {
+    console.log(listStacks().join("\n"));
+  } else {
+    init({ stack: positionals[0], name: values.name, target: path.resolve(values.target), force: values.force });
+  }
+} catch (error) {
+  if (!(error instanceof InitError)) throw error;
+  console.error(`✗ ${error.message}`);
+  process.exit(1);
+}

@@ -1,0 +1,32 @@
+/* Token màu và chữ dùng chung cho các app. Import sau "tailwindcss" trong globals.css của app.
+   Thêm màu mới: khai báo biến ở :root, rồi đăng ký --color-<tên> trong @theme inline, nếu không class Tailwind sẽ
+   lặng lẽ không có tác dụng. Component chỉ dùng token (bg-brand, text-ink-muted…); ESLint chặn màu thô. */
+
+:root {
+  --brand: #1d4ed8;
+  --brand-strong: #1e3a8a;
+  --brand-tint: #e0e7ff;
+  --on-brand: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f4f6f9;
+  --ink: #0f172a;
+  --ink-muted: #475569;
+  --border-line: #dbe1e8;
+  --success: #15803d;
+  --danger: #b91c1c;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-tint: var(--brand-tint);
+  --color-on-brand: var(--on-brand);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-border-line: var(--border-line);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+}

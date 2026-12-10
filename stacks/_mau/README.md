@@ -1,0 +1,33 @@
+# Thêm một stack mới
+
+Stack là phần riêng của một công nghệ (ví dụ Python + FastAPI, Go, .NET, React Native). Lõi (`core/`) không đổi;
+mọi thứ riêng của công nghệ nằm trong `stacks/<tên-stack>/`. Thư mục bắt đầu bằng `_` (như thư mục này) không được
+`init.mjs` liệt kê.
+
+## Cách làm
+
+1. Chép thư mục này thành `stacks/<tên-stack>/` (chữ thường, gạch nối).
+2. Điền từng file theo bảng dưới.
+3. Thử: `node init.mjs <tên-stack> --name "Thử" --target ../thu-stack`, rồi trong `../thu-stack` chạy
+   `commands.install` và `commands.check`. Phải xanh trên dự án vừa dựng, chưa sửa gì.
+4. Viết thêm hàng vào bảng stack ở `README.md` của template.
+
+## Hợp đồng của một stack
+
+| File              | Bắt buộc | Nội dung                                                                                                                                                               |
+| ----------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stack.json`      | Có       | Tên, mô tả, `commands` (`install`, `check` bắt buộc; `dev`, `format`, `e2e`, `preCommit` nếu có), `fileHooks`, `ignoreSegments`. Xem mẫu bên cạnh.                               |
+| `AGENTS.stack.md` | Có       | Hai phần: `<!-- DOCS -->` (hàng bảng trỏ tới `docs/stack/*.md`) rồi `<!-- RULES -->` (lệnh, cấu trúc thư mục, quy tắc riêng của công nghệ). init chèn vào `AGENTS.md`. |
+| `docs/*.md`       | Nên có   | Quy chuẩn riêng của công nghệ: kiến trúc, ngôn ngữ, frontend/database nếu có, hiệu năng, bảo mật triển khai, `loi-thuong-gap.md`. init chép vào `docs/stack/`.         |
+| `files/`          | Có       | Khung dự án chạy được: cấu hình linter/formatter, công cụ test, CI (`.github/workflows/ci.yml`), một ví dụ logic thuần có test. Chép nguyên vào gốc dự án.             |
+| `dependabot.yml`  | Nên có   | Mục `updates` của hệ sinh thái (pip, gomod, nuget…), viết ở cột 0 (init tự thụt vào dưới `updates:`), nối vào `.github/dependabot.yml`.                                                             |
+| `gitignore`       | Nên có   | Dòng gitignore riêng (thư mục build, môi trường ảo…), nối vào `.gitignore`.                                                                                            |
+
+## Quy tắc khi viết stack
+
+- `commands.check` phải gồm đủ: kiểm định dạng, lint, kiểm kiểu (nếu ngôn ngữ có), test. Đây là cổng "xong" của mọi việc.
+- `fileHooks` chạy lên **một file** vừa sửa, nhanh (dưới vài giây). Hook chặn (`blocking: true`) chỉ dành cho lỗi
+  phải sửa ngay (lint). `{file}` là đường dẫn tương đối từ gốc.
+- Lệnh cài đặt nên bật hook git: gọi `node scripts/hooks/setup.mjs` (hoặc `git config core.hooksPath .githooks`).
+- Lõi cần Node để chạy script (`scripts/`, hook). Stack không dùng Node vẫn phải có Node trên máy và CI.
+- Không lặp lại quy tắc chung đã có ở lõi (nhật ký yêu cầu, git, đặt tên, hàm, bảo mật nguyên tắc); chỉ nói phần riêng.

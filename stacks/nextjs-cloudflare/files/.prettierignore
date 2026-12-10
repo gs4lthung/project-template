@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/drizzle/meta/
+**/.cloudflare/
+**/dist/
+**/.vinext/
+**/.next/
+# File kiểu do dev server tự sinh lại mỗi lần chạy (git cũng bỏ qua)
+**/next-env.d.ts

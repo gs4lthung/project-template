@@ -1,0 +1,49 @@
+{
+  "name": "app",
+  "private": true,
+  "packageManager": "pnpm@12.5.1",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @app/db generate",
+    "db:migrate": "pnpm --filter @app/db migrate",
+    "test": "pnpm -r --if-present test",
+    "typegen": "pnpm -r --if-present typegen",
+    "typecheck": "pnpm -r --if-present typecheck && tsc -p e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "check": "pnpm format:check && pnpm typegen && pnpm lint && pnpm typecheck && pnpm test",
+    "e2e": "playwright test -c e2e",
+    "prepare": "node scripts/hooks/setup.mjs",
+    "git:start": "node scripts/git-flow.mjs start",
+    "git:ship": "node scripts/git-flow.mjs ship",
+    "git:release": "node scripts/git-flow.mjs release"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.{json,md,css,yml,yaml}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "nextjs-cloudflare",
+  "description": "Next.js (vinext) trên Cloudflare Workers, pnpm monorepo, TypeScript strict, Tailwind, Drizzle + Postgres, Vitest, Playwright",
+  "commands": {
+    "install": "pnpm install",
+    "dev": "pnpm dev",
+    "format": "pnpm format",
+    "check": "pnpm check",
+    "e2e": "pnpm e2e",
+    "preCommit": "pnpm exec lint-staged"
+  },
+  "fileHooks": [
+    {
+      "match": "\\.(ts|tsx|js|mjs|json|css|md|ya?ml)$",
+      "run": ["pnpm", "exec", "prettier", "--write", "--log-level", "warn", "{file}"]
+    },
+    { "match": "\\.(ts|tsx|js|mjs)$", "run": ["pnpm", "exec", "eslint", "--fix", "{file}"], "blocking": true }
+  ],
+  "ignoreSegments": ["dist", ".vinext", ".cloudflare", "drizzle"]
+}

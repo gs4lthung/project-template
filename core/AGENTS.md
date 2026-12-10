@@ -1,0 +1,88 @@
+# Hướng dẫn cho AI agent: {{TEN_DU_AN}}
+
+Quy tắc chung cho mọi AI agent (và người) làm việc trong repo này. Quy tắc riêng của công nghệ đang dùng nằm ở mục "Quy tắc của stack".
+
+## Đọc trước khi làm
+
+| Khi làm việc về                                    | Đọc                            |
+| -------------------------------------------------- | ------------------------------ |
+| **Quy chuẩn code (bắt buộc)**                      | `docs/06-quy-chuan-code.md`    |
+| **Sổ tay lỗi thường gặp (đọc trước khi làm)**      | `docs/09-loi-thuong-gap.md`    |
+| **Nhật ký yêu cầu thay đổi (ghi mỗi yêu cầu mới)** | `docs/10-nhat-ky-yeu-cau.md`   |
+| Nhánh Git, commit, PR, phát hành                   | `docs/11-quy-trinh-git.md`     |
+| **Quy chuẩn bảo mật (bắt buộc)**                   | `docs/13-quy-chuan-bao-mat.md` |
+
+<!-- STACK:DOCS -->
+
+## Lệnh
+
+Lệnh của dự án **không** ghi cứng ở đây mà nằm trong `stack.json`:
+
+| Khóa               | Việc                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| `commands.install` | Cài đặt                                                              |
+| `commands.dev`     | Chạy ở máy                                                           |
+| `commands.check`   | Format + lint + typecheck + test. **PHẢI xanh trước khi báo "xong"** |
+| `commands.e2e`     | Test đầu cuối (khi dự án có)                                         |
+
+Đọc `stack.json` để biết lệnh thật trước khi chạy. Không tự đoán lệnh.
+
+Lệnh git:
+
+```bash
+node scripts/git-flow.mjs start <loại> <tên>   # tạo nhánh từ staging
+node scripts/git-flow.mjs ship                 # đẩy nhánh + mở/cập nhật PR vào staging
+node scripts/git-flow.mjs release              # mở PR staging → main
+```
+
+## Nhật ký yêu cầu (bắt buộc)
+
+Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghiệp vụ, thương hiệu, quy trình): **thêm một dòng vào đầu bảng `docs/10-nhat-ky-yeu-cau.md` trước khi làm** (trạng thái `đang làm`), làm xong thì cập nhật trạng thái, nhánh và kết quả. Quy tắc ghi ở đầu file đó.
+
+## Quy tắc bắt buộc
+
+**Kiến trúc** (Functional Core / Imperative Shell, chia theo tính năng, chi tiết ở `docs/06`):
+
+- Quy tắc nghiệp vụ là hàm thuần (không I/O, không đọc giờ hệ thống bên trong), có unit test.
+- Vỏ ngoài lo I/O theo thứ tự: kiểm quyền → validate input → đọc dữ liệu → gọi hàm thuần → ghi (transaction nếu nhiều lệnh ghi) → audit.
+- Code của một tính năng nằm cùng một chỗ, không gom theo loại file.
+
+**Hàm:** tối đa 3 tham số (nhiều hơn thì dùng object), không dùng tham số cờ boolean, mỗi hàm làm một việc, return sớm, số "ma thuật" phải đặt tên.
+
+**Đặt tên:** code bằng tiếng Anh; chữ hiển thị và comment nghiệp vụ bằng tiếng Việt; file `kebab-case`.
+
+**Kiểu dữ liệu:** không ép kiểu hay dùng cú pháp "cho qua" để né lỗi của trình kiểm tra kiểu. Sửa đúng gốc lỗi.
+
+**Dữ liệu:** mọi thay đổi schema đều qua migration; migration an toàn theo kiểu expand → contract; nhiều lệnh ghi thì dùng transaction; không nối chuỗi để tạo truy vấn.
+
+**Bảo mật** (chi tiết ở `docs/13`): mọi thao tác đều kiểm tra quyền ở server; mọi input đều được validate; không trả dữ liệu cá nhân khi không cần; thao tác nhạy cảm ghi audit; secret **không bao giờ** nằm trong code hay commit.
+
+**Comment:** giải thích _vì sao_, không giải thích _làm gì_. Không để code đã comment lại.
+
+## Quy tắc của stack
+
+<!-- STACK:RULES -->
+
+## Không được làm
+
+- Không thêm dependency mới khi chưa nói lý do. Kiểm tra package có đáng tin không trước khi thêm (công cụ sinh code từng tự cài nhầm package lạ).
+- Không tắt quy tắc lint hay dùng cú pháp bỏ qua lỗi kiểu để cho qua. Sửa đúng gốc lỗi.
+- Không sửa migration đã chạy. Tạo migration mới.
+- Không mở rộng phạm vi ngoài yêu cầu. Ưu tiên giải pháp đơn giản nhất (YAGNI).
+- Không commit thẳng lên `main` hay `staging`, không tự gộp PR. Mọi thay đổi đi qua nhánh riêng (`node scripts/git-flow.mjs start`) và PR (xem `docs/11`).
+
+## Khi gặp lỗi
+
+- Trước khi sửa: tra `docs/09-loi-thuong-gap.md` xem lỗi đã từng gặp chưa.
+- Gặp lỗi mới (mất trên 10 phút, hoặc có thể tái diễn): **thêm một mục vào `docs/09`** (triệu chứng → nguyên nhân → cách sửa → cách phòng tránh), và ưu tiên thêm quy tắc lint, test hoặc hook để chặn tự động.
+- Không dùng shell (`sed`, heredoc, `node -e`, `echo >`) để ghi file có chữ tiếng Việt có dấu hoặc có dấu `\`. Dùng công cụ Edit/Write (xem `docs/09` W1).
+
+## Định nghĩa "xong"
+
+1. `commands.check` (trong `stack.json`) xanh.
+2. Đã chạy thử luồng bị ảnh hưởng.
+3. Logic nghiệp vụ mới có test. Bug đã sửa có test chống tái phát.
+4. Đã xem lại checklist bảo mật (`docs/06` mục 8).
+5. Cập nhật `docs/` nếu hành vi hoặc quyết định kiến trúc thay đổi.
+6. Đã cập nhật trạng thái yêu cầu trong `docs/10-nhat-ky-yeu-cau.md`. Có sửa giao diện thì `commands.e2e` xanh (nếu dự án có).
+7. **Tự hoàn tất, không chờ người dùng bảo**: commit → `node scripts/git-flow.mjs ship` (mở/cập nhật PR vào `staging`) → theo dõi CI → rà soát thiếu sót của dự án và đề xuất cải tiến (`docs/11` mục 5).

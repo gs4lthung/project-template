@@ -1,0 +1,3 @@
+#!/bin/sh
+# Chạy lệnh pre-commit của stack (stack.json → commands.preCommit, ví dụ lint-staged). Stack không khai báo thì bỏ qua.
+exec node "$(git rev-parse --show-toplevel)/scripts/hooks/pre-commit.mjs"

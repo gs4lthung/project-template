@@ -1,0 +1,17 @@
+{
+  "name": "ten-stack",
+  "description": "Một câu: ngôn ngữ, framework, DB, công cụ test",
+  "commands": {
+    "install": "lệnh cài phụ thuộc, kèm: node scripts/hooks/setup.mjs",
+    "dev": "lệnh chạy khi phát triển",
+    "format": "lệnh format cả dự án (init nhắc chạy một lần sau khi cài)",
+    "check": "lệnh gộp: kiểm định dạng + lint + kiểm kiểu + test",
+    "e2e": "lệnh test giao diện/tích hợp (bỏ nếu không có)",
+    "preCommit": "lệnh chạy trước mỗi commit, chỉ trên file đã stage (bỏ nếu không có)"
+  },
+  "fileHooks": [
+    { "match": "\\.py$", "run": ["ruff", "format", "{file}"] },
+    { "match": "\\.py$", "run": ["ruff", "check", "--fix", "{file}"], "blocking": true }
+  ],
+  "ignoreSegments": [".venv", "build"]
+}

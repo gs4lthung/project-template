@@ -1,0 +1,9 @@
+{
+  "name": "@app/theme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Token CSS của bộ nhận diện, dùng chung cho các app",
+  "exports": {
+    "./tokens.css": "./tokens.css"
+  }
+}

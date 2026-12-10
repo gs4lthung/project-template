@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  workerd: true
+  esbuild: true
+
+overrides:
+  # Một bản postgres cho cả repo: app không khai báo postgres, pnpm tự cài peer của drizzle-orm bằng bản cũ trong
+  # lockfile, sinh hai bản drizzle-orm và ESLint báo no-unsafe-class-instance-assignment (docs/stack/loi-thuong-gap.md).
+  # Nâng postgres ở packages/db thì nâng số này theo.
+  postgres: "^4.2.0"
