@@ -14,7 +14,11 @@
       "match": "\\.(ts|tsx|js|mjs|json|css|md|ya?ml)$",
       "run": ["npx", "prettier", "--write", "--log-level", "warn", "{file}"]
     },
-    { "match": "\\.(ts|tsx|js|mjs)$", "run": ["npx", "eslint", "--fix", "{file}"], "blocking": true }
+    {
+      "match": "\\.(ts|tsx|js|mjs)$",
+      "run": ["npx", "eslint", "--fix", "{file}"],
+      "blocking": true
+    }
   ],
   "ignoreSegments": [".next", "out", "build", "public"],
   "packageJson": {
@@ -22,9 +26,7 @@
       "format": "prettier --write .",
       "format:check": "prettier --check .",
       "lint": "eslint",
-      "typecheck": "next typegen && tsc --noEmit",
       "test": "vitest run",
-      "check": "npm run format:check && npm run typecheck && npm run lint && npm run test",
       "e2e": "playwright test"
     },
     "devDependencies": {
@@ -35,6 +37,15 @@
       "prettier-plugin-tailwindcss": "^0.8.1",
       "typescript-eslint": "^8.75.0",
       "vitest": "^5.1.2"
+    }
+  },
+  "packageJsonRequired": {
+    "scripts": {
+      "typecheck": "next typegen && tsc --noEmit",
+      "check": "npm run format:check && npm run typecheck && npm run lint && npm run test"
+    },
+    "devDependencies": {
+      "@types/node": "^24"
     }
   }
 }

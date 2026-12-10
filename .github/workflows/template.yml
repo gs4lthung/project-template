@@ -1,0 +1,39 @@
+name: Kiểm stack
+
+# Dựng thử từng stack như người dùng thật (tools/test-stack.mjs): init → install → format → check.
+# Chạy hằng tuần nữa vì phụ thuộc trong khung (dải ^) trôi theo thời gian dù template không đổi.
+# File này chỉ dùng cho repo template: init xóa nó khi dựng dự án tại chỗ.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Action ghim theo SHA (lấy bằng gh api, không gõ từ trí nhớ: core/docs/09 D5).
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [nextjs-cloudflare, nextjs-npm, rust-axum]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - if: matrix.stack == 'nextjs-cloudflare'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.5.1
+      - if: matrix.stack == 'rust-axum'
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - run: node tools/test-stack.mjs ${{ matrix.stack }}

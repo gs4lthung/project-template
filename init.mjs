@@ -3,6 +3,7 @@
 //   node init.mjs <stack> --name "Tên dự án"                    dựng ngay tại repo này (repo vừa tạo từ template)
 //   node init.mjs <stack> --name "Tên dự án" --target <thư mục>  áp quy chuẩn lên một dự án có sẵn
 //   node init.mjs --list                                         liệt kê các stack
+//   Thêm --slug <ten-ma> để tự đặt tên mã (tên gói, image, file service); mặc định lấy từ --name.
 //
 // Áp lên dự án có sẵn thì KHÔNG ghi đè file đã có (trừ khi thêm --force): in danh sách file bị bỏ qua để tự gộp tay.
 import { execFileSync } from "node:child_process";
@@ -13,7 +14,12 @@ import { parseArgs } from "node:util";
 const TEMPLATE_ROOT = import.meta.dirname;
 const CORE_DIR = path.join(TEMPLATE_ROOT, "core");
 const STACKS_DIR = path.join(TEMPLATE_ROOT, "stacks");
-const PROJECT_NAME_TOKEN = "{{TEN_DU_AN}}";
+/** Token trong nội dung file. Tên mã có hai dạng: `ten-ma` (gói, image, file) và `ten_ma` (tên crate Rust, module). */
+const TOKENS = { name: "{{TEN_DU_AN}}", slug: "{{SLUG}}", slugSnake: "{{SLUG_SNAKE}}" };
+/** Tên file chứa chuỗi này được đổi thành tên mã khi chép (ví dụ deploy/__SLUG__.service). */
+const SLUG_IN_PATH = "__SLUG__";
+/** Thư mục và file chỉ dùng để phát triển template, xóa khi dựng tại chỗ. */
+const TEMPLATE_ONLY = ["core", "stacks", "tools", "init.mjs", "TEMPLATE.md", ".github/workflows/template.yml"];
 const STACK_MARKERS = { docs: "<!-- STACK:DOCS -->", rules: "<!-- STACK:RULES -->" };
 const STACK_SECTIONS = { docs: "<!-- DOCS -->", rules: "<!-- RULES -->" };
 /**
@@ -24,12 +30,23 @@ const APPENDED_FILES = [
   { fragment: "dependabot.yml", destination: ".github/dependabot.yml", indent: "  " },
   { fragment: "gitignore", destination: ".gitignore", indent: "" },
 ];
-const TEXT_EXTENSIONS = /\.(md|json|ya?ml|ts|tsx|mjs|js|css|toml|txt)$/;
-
 class InitError extends Error {}
 const fail = (message) => {
   throw new InitError(message);
 };
+
+/** "Ultravel API" → "ultravel-api"; bỏ dấu tiếng Việt. */
+function slugify(text) {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const toDestination = (relative, slug) => relative.replaceAll(SLUG_IN_PATH, slug);
 
 function listStacks() {
   return readdirSync(STACKS_DIR).filter(
@@ -66,15 +83,17 @@ function appendMissingLines(existing, incoming) {
  */
 const MERGERS = {
   "AGENTS.md": (existing, incoming) =>
-    existing.includes(PROJECT_NOTES_HEADING) ? existing : `${incoming.trimEnd()}\n\n${PROJECT_NOTES_HEADING}\n\n${existing.trim()}\n`,
+    existing.includes(PROJECT_NOTES_HEADING)
+      ? existing
+      : `${incoming.trimEnd()}\n\n${PROJECT_NOTES_HEADING}\n\n${existing.trim()}\n`,
   ".gitignore": appendMissingLines,
   ".gitattributes": appendMissingLines,
 };
 
 /** Chép từng file; file đã có ở đích thì gộp (nếu có cách gộp) hoặc bỏ qua (ghi vào skipped), trừ khi force. */
-function copyTree({ from, to, force, skipped }) {
+function copyTree({ from, to, force, skipped, slug }) {
   for (const relative of walk(from)) {
-    const destination = path.join(to, relative);
+    const destination = path.join(to, toDestination(relative, slug));
     if (existsSync(destination) && !force) {
       const merge = MERGERS[relative];
       if (merge) {
@@ -133,31 +152,48 @@ function appendStackFragments({ target, stackDir }) {
 }
 
 /**
- * Thêm scripts/devDependencies mà stack cần (stack.json → packageJson) vào package.json có sẵn. Khóa đã có mà khác giá
- * trị thì không đổi (dự án có thể có lý do riêng), trả về để in ra cho người dùng gộp tay.
+ * Gộp package.json có sẵn với yêu cầu của stack:
+ * - `wanted` (stack.json → packageJson): thêm khóa còn thiếu. Khóa đã có mà khác giá trị thì giữ (dự án có thể có lý
+ *   do riêng) và trả về trong `conflicts` để gộp tay.
+ * - `required` (stack.json → packageJsonRequired): luôn đặt, vì công cụ của stack không chạy được với giá trị cũ
+ *   (ví dụ Vitest đòi @types/node mới hơn bản create-next-app tạo sẵn). Thay đổi trả về trong `changed`.
  */
-function mergePackageJson({ target, wanted }) {
+function mergePackageJson({ target, wanted, required }) {
   const file = path.join(target, "package.json");
-  if (!wanted || !existsSync(file)) return [];
+  const result = { conflicts: [], changed: [] };
+  if (!existsSync(file) || !(wanted || required)) return result;
   const pkg = JSON.parse(readFileSync(file, "utf8"));
-  const conflicts = [];
-  for (const [section, entries] of Object.entries(wanted)) {
+  for (const [section, entries] of Object.entries(wanted ?? {})) {
     pkg[section] ??= {};
     for (const [key, value] of Object.entries(entries)) {
       if (!(key in pkg[section])) pkg[section][key] = value;
-      else if (pkg[section][key] !== value) conflicts.push(`${section}.${key}: đang "${pkg[section][key]}", chuẩn "${value}"`);
+      else if (pkg[section][key] !== value) {
+        result.conflicts.push(`${section}.${key}: đang "${pkg[section][key]}", chuẩn "${value}"`);
+      }
+    }
+  }
+  for (const [section, entries] of Object.entries(required ?? {})) {
+    pkg[section] ??= {};
+    for (const [key, value] of Object.entries(entries)) {
+      if (pkg[section][key] === value) continue;
+      result.changed.push(`${section}.${key}: "${pkg[section][key] ?? "(chưa có)"}" → "${value}"`);
+      pkg[section][key] = value;
     }
   }
   writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
-  return conflicts;
+  return result;
 }
 
-function fillProjectName({ target, files, name }) {
+/** Thay token trong các file vừa chép. File nhị phân (có byte 0, ví dụ font) bỏ qua. */
+function fillTokens({ target, files, values }) {
   for (const relative of files) {
     const file = path.join(target, relative);
-    if (!TEXT_EXTENSIONS.test(file) || !existsSync(file)) continue;
-    const text = readFileSync(file, "utf8");
-    if (text.includes(PROJECT_NAME_TOKEN)) writeFileSync(file, text.replaceAll(PROJECT_NAME_TOKEN, name));
+    if (!existsSync(file)) continue;
+    const buffer = readFileSync(file);
+    if (buffer.includes(0)) continue;
+    const text = buffer.toString("utf8");
+    const filled = Object.entries(TOKENS).reduce((result, [key, token]) => result.replaceAll(token, values[key]), text);
+    if (filled !== text) writeFileSync(file, filled);
   }
 }
 
@@ -169,40 +205,55 @@ function enableGitHooks(target) {
 }
 
 function removeTemplateFiles() {
-  for (const entry of ["core", "stacks", "init.mjs", "TEMPLATE.md"]) {
+  for (const entry of TEMPLATE_ONLY) {
     rmSync(path.join(TEMPLATE_ROOT, entry), { recursive: true, force: true });
   }
 }
 
-function init({ stack, name, target, force }) {
+function init({ stack, name, slug: slugOption, target, force }) {
   if (!listStacks().includes(stack)) fail(`Không có stack "${stack}". Có: ${listStacks().join(", ")}`);
   if (!name) fail('Thiếu --name "Tên dự án".');
+  const slug = slugOption ?? slugify(name);
+  if (!/^[a-z][a-z0-9-]*$/.test(slug))
+    fail(`Tên mã "${slug}" không hợp lệ: chữ thường, số, gạch nối, bắt đầu bằng chữ.`);
   const inPlace = path.resolve(target) === TEMPLATE_ROOT;
   if (existsSync(path.join(target, "stack.json")) && !force) fail(`${target} đã có stack.json (đã init rồi).`);
 
   const stackDir = path.join(STACKS_DIR, stack);
   const skipped = [];
   // Dựng tại chỗ: README của template bị thay bằng README của dự án, nên luôn ghi đè.
-  copyTree({ from: CORE_DIR, to: target, force: force || inPlace, skipped });
-  copyTree({ from: path.join(stackDir, "files"), to: target, force: force || inPlace, skipped });
-  copyTree({ from: path.join(stackDir, "docs"), to: path.join(target, "docs", "stack"), force, skipped });
+  copyTree({ from: CORE_DIR, to: target, force: force || inPlace, skipped, slug });
+  copyTree({ from: path.join(stackDir, "files"), to: target, force: force || inPlace, skipped, slug });
+  copyTree({ from: path.join(stackDir, "docs"), to: path.join(target, "docs", "stack"), force, skipped, slug });
   cpSync(path.join(stackDir, "stack.json"), path.join(target, "stack.json"));
   mergeAgents({ target, stackDir });
   appendStackFragments({ target, stackDir });
   const stackConfig = JSON.parse(readFileSync(path.join(stackDir, "stack.json"), "utf8"));
-  const packageConflicts = mergePackageJson({ target, wanted: stackConfig.packageJson });
+  const packageResult = mergePackageJson({
+    target,
+    wanted: stackConfig.packageJson,
+    required: stackConfig.packageJsonRequired,
+  });
 
-  const written = [...walk(CORE_DIR), ...walk(path.join(stackDir, "files")), "AGENTS.md", "README.md"];
-  fillProjectName({ target, files: written, name });
+  // Chỉ thay token trong file vừa chép (file bị bỏ qua là của dự án, giữ nguyên).
+  const written = [...walk(CORE_DIR), ...walk(path.join(stackDir, "files"))]
+    .map((relative) => toDestination(relative, slug))
+    .filter((relative) => !skipped.includes(path.relative(process.cwd(), path.join(target, relative))));
+  fillTokens({
+    target,
+    files: [...written, "AGENTS.md", "README.md"],
+    values: { name, slug, slugSnake: slug.replaceAll("-", "_") },
+  });
   const hooksOn = enableGitHooks(target);
   if (inPlace) removeTemplateFiles();
 
   const { commands } = stackConfig;
   console.log(`✓ Đã dựng "${name}" với stack ${stack} tại ${target}`);
   if (skipped.length) console.log(`! Bỏ qua ${skipped.length} file đã có (gộp tay):\n  ${skipped.join("\n  ")}`);
-  if (packageConflicts.length) {
-    console.log(`! package.json khác chuẩn ở ${packageConflicts.length} chỗ (gộp tay):\n  ${packageConflicts.join("\n  ")}`);
-  }
+  const { conflicts, changed } = packageResult;
+  if (changed.length) console.log(`✓ package.json đã nâng (stack bắt buộc):\n  ${changed.join("\n  ")}`);
+  if (conflicts.length)
+    console.log(`! package.json khác chuẩn ở ${conflicts.length} chỗ (gộp tay):\n  ${conflicts.join("\n  ")}`);
   if (!hooksOn) console.log("! Chưa phải repo git: sau git init, chạy git config core.hooksPath .githooks");
   // Format một lần sau khi cài: AGENTS.md vừa được ghép thêm hàng của stack nên bảng chưa thẳng hàng.
   const steps = [commands.install, commands.format, commands.check, "commit đầu tiên"].filter(Boolean);
@@ -213,6 +264,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     name: { type: "string" },
+    slug: { type: "string" },
     target: { type: "string", default: TEMPLATE_ROOT },
     force: { type: "boolean", default: false },
     list: { type: "boolean", default: false },
@@ -223,7 +275,13 @@ try {
   if (values.list) {
     console.log(listStacks().join("\n"));
   } else {
-    init({ stack: positionals[0], name: values.name, target: path.resolve(values.target), force: values.force });
+    init({
+      stack: positionals[0],
+      name: values.name,
+      slug: values.slug,
+      target: path.resolve(values.target),
+      force: values.force,
+    });
   }
 } catch (error) {
   if (!(error instanceof InitError)) throw error;

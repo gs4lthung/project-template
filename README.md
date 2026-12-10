@@ -20,11 +20,15 @@ Thêm stack khác (Python, Go…): xem `stacks/_mau/README.md`. Lõi không ph�
 ## Dự án mới
 
 1. Trên GitHub bấm **Use this template** → tạo repo (private), rồi clone về.
-2. Dựng dự án tại chỗ (xóa `core/`, `stacks/`, `init.mjs` sau khi xong):
+2. Dựng dự án tại chỗ (tự xóa phần riêng của template: `core/`, `stacks/`, `tools/`, `init.mjs`, CI kiểm stack):
 
    ```bash
-   node init.mjs nextjs-cloudflare --name "Tên dự án"
+   node init.mjs rust-axum --name "Ultravel API"                # tên mã tự suy ra: ultravel-api
+   node init.mjs rust-axum --name "Ultravel API" --slug uv-api  # hoặc tự đặt
    ```
+
+   Stack `nextjs-npm` không có khung app: tạo app trước bằng `npx create-next-app@latest`, xóa `eslint.config.mjs` và
+   `README.md` mặc định của nó, rồi init với `--target .`.
 
 3. Chạy lệnh cài đặt và kiểm tra in ra ở cuối (ví dụ `pnpm install` → `pnpm check`), rồi commit đầu tiên.
 4. Tạo nhánh `staging` từ `main` và đẩy lên: mọi PR vào `staging` (docs/11).
@@ -41,7 +45,8 @@ thường là `README.md`, cấu hình lint, CI. Tự gộp, không cần tay:
 - `AGENTS.md`: quy chuẩn đứng đầu, nội dung cũ giữ ở cuối (mục "Ghi chú riêng của dự án").
 - `.gitignore`, `.gitattributes`: chỉ thêm dòng còn thiếu (`/node_modules` và `node_modules/` coi là một).
 - `package.json` (stack Node có `packageJson` trong `stack.json`): thêm scripts/devDependencies còn thiếu; khóa đã có
-  mà khác chuẩn thì in ra để gộp tay.
+  mà khác chuẩn thì in ra để gộp tay. Khóa trong `packageJsonRequired` (lệnh `check`, phiên bản mà công cụ đòi) thì
+  luôn đặt, kèm danh sách đã đổi.
 
 Sau đó: format toàn bộ trong **một commit riêng** và ghi hash vào `.git-blame-ignore-revs`; xóa thư mục tự sinh
 (`.next`, `target`…) rồi chạy `commands.check` như máy mới clone trước khi đẩy.
@@ -53,7 +58,19 @@ Sau đó: format toàn bộ trong **một commit riêng** và ghi hash vào `.gi
 - `AGENTS.md` của lõi có hai chỗ cắm `<!-- STACK:DOCS -->` và `<!-- STACK:RULES -->`; init điền bằng
   `AGENTS.stack.md` của stack.
 - `dependabot.yml` và `gitignore` của stack được nối vào file của lõi; `docs/` của stack chép vào `docs/stack/`.
-- `{{TEN_DU_AN}}` trong file được thay bằng `--name`.
+- Token trong nội dung file: `{{TEN_DU_AN}}` → `--name`; `{{SLUG}}` → tên mã (`ultravel-api`, dùng cho tên gói,
+  image, service); `{{SLUG_SNAKE}}` → `ultravel_api` (tên crate, module). Tên file chứa `__SLUG__` được đổi theo tên
+  mã (ví dụ `deploy/__SLUG__.service`). File nhị phân không bị đụng tới.
+
+## Kiểm stack
+
+```bash
+node tools/test-stack.mjs <stack>   # dựng vào thư mục tạm → install → format → check, như người dùng thật
+```
+
+CI của repo này (`.github/workflows/template.yml`) chạy lệnh trên cho mọi stack khi push, khi mở PR và hằng tuần
+(phụ thuộc trôi phiên bản dù template không đổi). Thêm stack mới thì thêm vào ma trận của workflow. Stack chỉ áp lên
+dự án có sẵn thì khai báo cách tạo app trống trong `SCAFFOLDS` của script.
 
 ## Cập nhật bộ quy chuẩn
 

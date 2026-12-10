@@ -15,10 +15,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && useradd --system --uid 10001 --home /app app \
     && mkdir -p /app/data && chown app /app/data
 WORKDIR /app
-COPY --from=build /src/target/release/app-api /usr/local/bin/app-api
+COPY --from=build /src/target/release/{{SLUG}} /usr/local/bin/{{SLUG}}
 USER app
 ENV HOST=0.0.0.0 PORT=8080 DATABASE_URL=sqlite:///app/data/app.db LOG_FORMAT=json
 EXPOSE 8080
 VOLUME ["/app/data"]
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD curl -fsS http://127.0.0.1:8080/health || exit 1
-CMD ["app-api"]
+CMD ["{{SLUG}}"]

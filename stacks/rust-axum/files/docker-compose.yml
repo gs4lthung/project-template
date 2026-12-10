@@ -3,7 +3,7 @@
 services:
   api:
     build: .
-    image: app-api
+    image: {{SLUG}}
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:8080"

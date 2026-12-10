@@ -1,0 +1,27 @@
+# Run without Docker: copy the release binary to /opt/{{SLUG}}/{{SLUG}},
+# put the variables in /opt/{{SLUG}}/.env, then:
+#   sudo cp deploy/{{SLUG}}.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now {{SLUG}}
+[Unit]
+Description={{TEN_DU_AN}}
+After=network.target
+
+[Service]
+Type=simple
+User={{SLUG}}
+Group={{SLUG}}
+WorkingDirectory=/opt/{{SLUG}}
+EnvironmentFile=/opt/{{SLUG}}/.env
+ExecStart=/opt/{{SLUG}}/{{SLUG}}
+Restart=on-failure
+RestartSec=3
+# Hardening: the service can write only to its data folder.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/{{SLUG}}/data
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

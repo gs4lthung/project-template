@@ -1,4 +1,4 @@
-use app_api::{AppState, app, config::Config, db};
+use {{SLUG_SNAKE}}::{AppState, app, config::Config, db};
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, util::SubscriberInitExt};
 
 #[tokio::main]
@@ -25,7 +25,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 fn init_tracing(format: &str) {
     let filter =
-        EnvFilter::try_from_default_env().unwrap_or_else(|_| "app_api=info,tower_http=info".into());
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| "{{SLUG_SNAKE}}=info,tower_http=info".into());
     let registry = tracing_subscriber::registry().with(filter);
     if format == "json" {
         registry

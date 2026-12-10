@@ -3,7 +3,7 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use app_api::{AppState, app, config::Config, db};
+use {{SLUG_SNAKE}}::{AppState, app, config::Config, db};
 use axum::{
     body::Body,
     http::{Request, StatusCode},
@@ -15,7 +15,7 @@ async fn test_app() -> axum::Router {
     // A fresh, migrated database file per test (an in-memory URL would give each pooled connection its own empty DB).
     static N: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
-        "app-api-test-{}-{}.db",
+        "{{SLUG}}-test-{}-{}.db",
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ));

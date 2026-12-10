@@ -1,4 +1,4 @@
-//! App API: Axum + SQLite backend.
+//! {{TEN_DU_AN}}: Axum + SQLite backend.
 
 pub mod config;
 pub mod db;
