@@ -3,13 +3,13 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use {{SLUG_SNAKE}}::{AppState, app, config::Config, db};
 use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
 use http_body_util::BodyExt;
 use tower::ServiceExt;
+use {{SLUG_SNAKE}}::{AppState, app, config::Config, db};
 
 async fn test_app() -> axum::Router {
     // A fresh, migrated database file per test (an in-memory URL would give each pooled connection its own empty DB).
@@ -23,7 +23,8 @@ async fn test_app() -> axum::Router {
     let pool = db::connect(&format!("sqlite://{}", path.display()))
         .await
         .expect("database");
-    let config = Config::from_env().expect("config");
+    // Cấu hình mặc định cố định: không phụ thuộc biến môi trường của máy chạy test.
+    let config = Config::from_lookup(|_| None).expect("config");
     app(AppState { db: pool }, &config)
 }
 
@@ -68,4 +69,19 @@ async fn cors_allows_the_website() {
         res.headers()["access-control-allow-origin"],
         "http://localhost:3001"
     );
+}
+
+#[tokio::test]
+async fn cors_rejects_other_sites() {
+    let res = test_app()
+        .await
+        .oneshot(
+            Request::get("/health")
+                .header("origin", "https://trang-la.example")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert!(!res.headers().contains_key("access-control-allow-origin"));
 }
