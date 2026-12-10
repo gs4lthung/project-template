@@ -19,7 +19,9 @@ for (const path of PAGES) {
       if (message.text().includes("Content Security Policy")) violations.push(message.text());
     });
     await page.goto(path);
-    await page.waitForLoadState("networkidle");
+    // "load", không "networkidle": trang có nhiều <Link> thì Next prefetch liên tục, mạng không bao giờ rảnh và
+    // test hết giờ (docs/stack/loi-thuong-gap.md P5).
+    await page.waitForLoadState("load");
     expect(violations).toEqual([]);
   });
 }
