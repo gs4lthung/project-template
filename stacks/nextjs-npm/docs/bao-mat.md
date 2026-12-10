@@ -47,16 +47,17 @@ const page = parsePage(searchParams.trang); // hàm thuần ở lib/, giới h�
 
 Header đặt qua `headers()` trong `next.config.ts` (đổi file này phải khởi động lại dev server). Xuất tĩnh thì header không áp dụng: đặt ở máy chủ tĩnh.
 
-| Header                      | Giá trị gợi ý                                 | Ghi chú                         |
-| --------------------------- | --------------------------------------------- | ------------------------------- |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`         | Hoặc đặt ở proxy/CDN phía trước |
-| `X-Content-Type-Options`    | `nosniff`                                     |                                 |
-| `Referrer-Policy`           | `strict-origin-when-cross-origin`             |                                 |
-| `X-Frame-Options`           | `SAMEORIGIN` (hoặc `DENY` nếu không tự nhúng) | Chống clickjacking              |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`    | Mở đúng thứ trang cần           |
-| `Content-Security-Policy`   | Dựng bằng hàm thuần ở `lib/csp.ts`, có test   | Xem mục 5.1                     |
+| Header                      | Giá trị gợi ý                                            | Ghi chú                         |
+| --------------------------- | -------------------------------------------------------- | ------------------------------- |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`                    | Hoặc đặt ở proxy/CDN phía trước |
+| `X-Content-Type-Options`    | `nosniff`                                                |                                 |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                        |                                 |
+| `X-Frame-Options`           | `SAMEORIGIN` (hoặc `DENY` nếu không tự nhúng)            | Chống clickjacking              |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()`               | Mở đúng thứ trang cần           |
+| `Content-Security-Policy`   | Dựng bằng hàm thuần ở `lib/security-headers.ts`, có test | Xem mục 5.1                     |
 
 - Tắt header `X-Powered-By` (`poweredByHeader: false`).
+- Khung có sẵn: `lib/security-headers.ts` (+ test), gắn trong `next.config.ts`; e2e `e2e/security-headers.spec.ts` kiểm header và vi phạm CSP. Trang mới quan trọng thì thêm vào `PAGES` của test đó.
 
 ### 5.1 CSP
 

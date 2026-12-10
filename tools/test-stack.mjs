@@ -1,7 +1,7 @@
 // Kiểm một stack như người dùng thật: chép template ra thư mục tạm, dựng dự án, rồi chạy install → format → check
 // lấy từ stack.json. CI của template (.github/workflows/template.yml) chạy script này cho mọi stack.
 //
-//   node tools/test-stack.mjs <stack>
+//   node tools/test-stack.mjs <stack> [--e2e]
 //
 // Stack chỉ áp lên dự án có sẵn (nextjs-npm) thì trước hết tạo một app bằng công cụ chính chủ (SCAFFOLDS), rồi init
 // với --target, đúng như hướng dẫn ở README.
@@ -22,7 +22,7 @@ const SCAFFOLDS = {
   "nextjs-npm": {
     command:
       'npx --yes create-next-app@16.4.6 . --ts --eslint --tailwind --app --no-src-dir --import-alias "@/*" --use-npm --yes --disable-git',
-    stockFiles: ["eslint.config.mjs", "README.md"],
+    stockFiles: ["eslint.config.mjs", "next.config.ts", "README.md"],
   },
 };
 
@@ -68,5 +68,8 @@ if (!stack) {
 
 const project = createProject(stack);
 const { commands } = JSON.parse(readFileSync(path.join(project, "stack.json"), "utf8"));
-for (const step of [commands.install, commands.format, commands.check].filter(Boolean)) run(step, project);
+// --e2e: chạy cả test e2e (cần Chrome; stack có e2e không cần dịch vụ ngoài như DB).
+const steps = [commands.install, commands.format, commands.check];
+if (process.argv.includes("--e2e")) steps.push(commands.e2e);
+for (const step of steps.filter(Boolean)) run(step, project);
 console.log(`\n✓ Stack ${stack}: dựng, format và check đều xanh (${project})`);

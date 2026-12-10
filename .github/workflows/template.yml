@@ -36,7 +36,8 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - run: node tools/test-stack.mjs ${{ matrix.stack }}
+      # nextjs-npm chạy cả e2e (Chrome có sẵn trên runner); nextjs-cloudflare cần Postgres nên chưa.
+      - run: node tools/test-stack.mjs ${{ matrix.stack }} ${{ matrix.stack == 'nextjs-npm' && '--e2e' || '' }}
 
   versions:
     # Phiên bản trong khung (action ghim SHA, gói npm) có cũ không. Dependabot không quét được stacks/*/files.

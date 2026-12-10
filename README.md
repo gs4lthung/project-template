@@ -27,8 +27,8 @@ Thêm stack khác (Python, Go…): xem `stacks/_mau/README.md`. Lõi không ph�
    node init.mjs rust-axum --name "Ultravel API" --slug uv-api  # hoặc tự đặt
    ```
 
-   Stack `nextjs-npm` không có khung app: tạo app trước bằng `npx create-next-app@latest`, xóa `eslint.config.mjs` và
-   `README.md` mặc định của nó, rồi init với `--target .`.
+   Stack `nextjs-npm` không có khung app: tạo app trước bằng `npx create-next-app@latest`, xóa `eslint.config.mjs`,
+   `next.config.ts` và `README.md` mặc định của nó, rồi init với `--target .`.
 
 3. Chạy lệnh cài đặt và kiểm tra in ra ở cuối (ví dụ `pnpm install` → `pnpm check`), rồi commit đầu tiên.
 4. Tạo nhánh `staging` từ `main` và đẩy lên: mọi PR vào `staging` (docs/11).
