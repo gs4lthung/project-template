@@ -39,6 +39,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           track_progress: true
+          show_full_output: true # TAM: xem loi that, tat ngay sau khi doc
           prompt: |
             Review PR #${{ github.event.pull_request.number }} của repo ${{ github.repository }}, nhắm nhánh ${{ github.event.pull_request.base.ref }}.
             Làm đúng vai trong .claude/agents/reviewer.md: đọc file đó trước, đối chiếu diff với đặc tả trong docs/dac-ta/ (nếu PR có nêu mã YC), docs/14, docs/13 mục 12, docs/12 và .github/CODEOWNERS.

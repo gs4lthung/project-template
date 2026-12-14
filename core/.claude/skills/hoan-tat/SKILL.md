@@ -1,6 +1,6 @@
 ---
 name: hoan-tat
-description: Hoàn tất một thay đổi — commit, đẩy nhánh, mở PR vào staging, theo dõi CI, rồi rà soát thiếu sót của dự án và đề xuất cải tiến. Dùng ngay khi thay đổi đạt "định nghĩa xong" (AGENTS.md), không chờ người dùng bảo; cũng dùng khi người dùng nói "đẩy lên", "mở PR", "ship".
+description: Hoàn tất một thay đổi — commit, đẩy nhánh, mở PR vào staging, theo dõi CI, báo cáo. Dùng ngay khi thay đổi đạt "định nghĩa xong" (AGENTS.md), không chờ người dùng bảo; cũng dùng khi người dùng nói "đẩy lên", "mở PR", "ship".
 ---
 
 # Hoàn tất thay đổi
@@ -9,17 +9,23 @@ Chủ dự án muốn đoạn cuối này chạy tự động (quy tắc ở `do
 
 Lệnh của dự án đọc từ `stack.json` (`commands.check`, `commands.e2e`). Không tự đoán lệnh.
 
+Mỗi lần kiểm tra và mỗi subagent đều tốn thời gian và token: kiểm sản phẩm cuối một lần, không chạy lại thứ máy đã kiểm (Stop hook đã chạy `commands.check`, CI chạy lại toàn bộ).
+
 ## 1. Cổng vào
 
 Đạt khi tất cả đúng, tính trên trạng thái code **sau lần sửa cuối cùng**:
 
 - Đang ở nhánh tính năng (`feat/…`, `fix/…`…). Đang ở `main`/`staging` thì tạo nhánh bằng `node scripts/git-flow.mjs start <loại> <tên>` trước (thay đổi chưa commit đi theo sang nhánh mới).
-- Có test theo `docs/12` mục 10 cho phần vừa đổi (logic mới, bug đã sửa, thao tác có kiểm quyền). Thiếu thì chạy skill `thiet-ke-test` trước. Kiểm nhanh: `node scripts/check-tests.mjs origin/staging` và `node scripts/check-test-weakening.mjs origin/staging` (không xóa/skip test, không tắt lint; cả hai cũng chạy trong CI).
+- Có test theo `docs/12` mục 10 cho phần vừa đổi (logic mới, bug đã sửa, thao tác có kiểm quyền). Thiếu thì chạy skill `thiet-ke-test` trước. CI chặn PR thiếu test hay làm yếu test (`check-tests`, `check-test-weakening`), không cần chạy lại ở máy.
 - Tài liệu đi cùng code (`docs/15` mục 4, `docs/14`): quy tắc nghiệp vụ thêm/sửa đã vào `docs/14`; sơ đồ bị ảnh hưởng đã cập nhật (skill `so-do`); quyết định khó đảo ngược có ADR. `node scripts/check-docs.mjs` xanh (cũng chạy trong CI).
-- `commands.check` xanh.
+- `commands.check` xanh trên trạng thái hiện tại (Stop hook đã chạy và không chặn thì coi là xanh, không chạy lại).
 - `commands.e2e` xanh nếu có sửa giao diện và dự án có khai báo lệnh này.
 - Mọi yêu cầu làm trên nhánh này đã có trạng thái cuối trong `docs/10-nhat-ky-yeu-cau.md`, kể cả dòng YC của chính lần hoàn tất này.
-- Review và kiểm chứng độc lập (bỏ qua khi thay đổi chỉ là chữ hay tài liệu): ghi `git diff origin/staging` ra file trong scratchpad, rồi gọi song song subagent `reviewer` (đưa đường dẫn diff, mã YC, đặc tả `docs/dac-ta/` nếu có) và `verifier` (đưa mô tả thay đổi, đặc tả, luồng cần chạy thử). Phát hiện mức `chặn` hoặc điều kiện "Xong khi" không đạt thì sửa rồi quay lại đầu bước này. Phát hiện bạn không đồng ý thì ghi vào mục "Cần người review xem kỹ" của PR kèm lý do.
+- Review độc lập theo tầng rủi ro (định nghĩa tầng ở `.github/pull_request_template.md`; diff đụng đường dẫn trong `.github/CODEOWNERS` là Cao). Subagent có ngữ cảnh sạch nên bắt được lỗi người viết bỏ sót, nhưng mỗi lần gọi tốn gần bằng một phiên làm việc, nên chỉ gọi khi rủi ro đáng giá:
+  - **Thấp** (giao diện, chữ, tài liệu, refactor đã có test phủ): không gọi subagent.
+  - **Vừa** (logic nghiệp vụ, API, truy vấn): gọi `reviewer` (đưa đường dẫn file `git diff origin/staging` trong scratchpad, mã YC, đặc tả `docs/dac-ta/` nếu có).
+  - **Cao**: gọi song song `reviewer` và `verifier` (đưa mô tả thay đổi, đặc tả, luồng cần chạy thử).
+  - Phát hiện mức `chặn` hoặc điều kiện "Xong khi" không đạt: sửa, rồi gọi lại **chỉ** subagent đã báo, **tối đa một lần**. Lần đó vẫn còn thì không lặp nữa: ghi vào mục "Cần người review xem kỹ" của PR. Phát hiện bạn không đồng ý cũng ghi vào đó kèm lý do.
 
 Chưa đạt thì sửa cho đạt, không đi tiếp.
 
@@ -36,29 +42,27 @@ Chưa đạt thì sửa cho đạt, không đi tiếp.
 1. `node scripts/git-flow.mjs ship`: đẩy nhánh, mở PR vào `staging` hoặc cập nhật PR đang mở.
 2. Viết lại tiêu đề và nội dung PR bằng `gh pr edit <url> --title … --body-file <file trong scratchpad>`:
    - Tiêu đề theo dạng commit, có các mã YC.
-   - Nội dung theo các mục của `.github/pull_request_template.md`: đổi gì và vì sao (mỗi YC một đoạn); tầng rủi ro (lấy theo `reviewer`; diff đụng đường dẫn trong `.github/CODEOWNERS` là Cao); bằng chứng (lệnh và kết quả thật của `commands.check`, e2e, báo cáo `verifier`); bảng ca test (`docs/12` mục 8); phương án đã cân nhắc và loại bỏ; điều **chưa** kiểm tra được; chỗ cần người review xem kỹ (gồm phát hiện của `reviewer` chưa xử lý); dòng ghi công cuối PR mà phiên làm việc yêu cầu. Bỏ các comment hướng dẫn của mẫu.
+   - Nội dung theo các mục của `.github/pull_request_template.md`: đổi gì và vì sao (mỗi YC một đoạn); tầng rủi ro (theo bước 1; có `reviewer` thì lấy theo nó); bằng chứng (lệnh và kết quả thật của `commands.check`, e2e, báo cáo `verifier` nếu có); bảng ca test (`docs/12` mục 8); phương án đã cân nhắc và loại bỏ; điều **chưa** kiểm tra được; chỗ cần người review xem kỹ (gồm phát hiện của `reviewer` chưa xử lý); dòng ghi công cuối PR mà phiên làm việc yêu cầu. Bỏ các comment hướng dẫn của mẫu.
 
 Đạt khi có link PR và nội dung PR khớp với các commit.
 
 ## 4. Theo dõi CI
 
-Chạy `gh pr checks <url> --watch` ở chế độ nền và làm bước 5 trong lúc chờ.
+Chạy `gh pr checks <url> --watch` ở chế độ nền, chờ thông báo khi xong (không hỏi lại liên tục).
 
 - Đỏ: đọc log (`gh run view <id> --log-failed`), sửa gốc lỗi, quay lại bước 1. Lỗi mới thì ghi `docs/09`.
 - Đạt khi mọi check xanh, hoặc lỗi nằm ngoài nhánh này (ví dụ thiếu secret trên GitHub) và đã ghi rõ trong báo cáo.
 
-## 5. Rà soát và đề xuất cải tiến
+## 5. Đề xuất cải tiến
 
-Tìm thiếu sót **có bằng chứng**, nguồn theo thứ tự:
+Mặc định chỉ ghi những gì **chính lần làm việc này** để lộ ra, không quét thêm repo: công cụ hỏng, bước thủ công lặp lại, tài liệu lệch code, lỗi mất trên 10 phút (đã ghi `docs/09` chưa). Không có gì thì bỏ qua mục này.
 
-1. Diff của PR so với `origin/staging`: lỗi, ca biên, test còn thiếu cho đúng phần vừa đổi.
-2. Những gì lần làm việc này để lộ ra: công cụ hỏng, bước thủ công lặp lại, tài liệu lệch code.
-3. Sổ khoảng trống đã có: checklist thiết lập ở `docs/13` mục 13 (bảo mật), mục [Ghi nhớ] ở `docs/09` (có thể nâng thành [Tự động] bằng lint/test/hook), mục chưa làm trong tài liệu của stack.
+Rà soát rộng chỉ khi chủ dự án yêu cầu ("rà soát dự án", "đề xuất cải tiến"); nguồn thêm: checklist thiết lập ở `docs/13` mục 13, mục [Ghi nhớ] ở `docs/09` (có thể nâng thành [Tự động] bằng lint/test/hook), mục chưa làm trong tài liệu của stack.
 
-Mỗi đề xuất phải được đối chiếu với code hiện tại (tài liệu có thể đã cũ; mục đã làm thì bỏ). Đề xuất sửa hay bỏ code cũ thì trước hết nêu **lý do người viết trước làm vậy** (tra theo `docs/14` mục "Trước khi xóa hay sửa"), rồi mới nói vì sao nó không còn đúng; không tìm ra lý do thì ghi rõ và để chủ dự án quyết. Đề xuất thêm công nghệ thì ưu tiên thứ phổ biến (`AGENTS.md` mục "Cách làm"). Chọn **3–5** đề xuất có tác động lớn nhất, xếp theo rủi ro giảm được. Mỗi đề xuất gồm: vấn đề kèm bằng chứng (`file:dòng` hoặc mục tài liệu), vì sao đáng làm, cách làm, công sức (nhỏ / vừa / lớn).
+Mỗi đề xuất phải được đối chiếu với code hiện tại (tài liệu có thể đã cũ; mục đã làm thì bỏ). Đề xuất sửa hay bỏ code cũ thì trước hết nêu **lý do người viết trước làm vậy** (tra theo `docs/14` mục "Trước khi xóa hay sửa"), rồi mới nói vì sao nó không còn đúng; không tìm ra lý do thì ghi rõ và để chủ dự án quyết. Đề xuất thêm công nghệ thì ưu tiên thứ phổ biến (`AGENTS.md` mục "Cách làm"). Tối đa **5** đề xuất có tác động lớn nhất, xếp theo rủi ro giảm được. Mỗi đề xuất gồm: vấn đề kèm bằng chứng (`file:dòng` hoặc mục tài liệu), vì sao đáng làm, cách làm, công sức (nhỏ / vừa / lớn).
 
 Đây là đề xuất: chỉ làm khi chủ dự án chọn.
 
 ## 6. Báo cáo
 
-Bằng tiếng Việt, ngắn gọn: link PR, trạng thái CI, điều chưa kiểm tra được, rồi danh sách đề xuất đánh số để chủ dự án chọn.
+Bằng tiếng Việt, ngắn gọn: link PR, trạng thái CI, điều chưa kiểm tra được, rồi danh sách đề xuất đánh số (nếu có) để chủ dự án chọn.
