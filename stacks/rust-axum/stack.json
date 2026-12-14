@@ -9,5 +9,6 @@
     "preCommit": "node scripts/cargo.mjs fmt --check"
   },
   "fileHooks": [{ "match": "\\.rs$", "run": ["rustfmt", "--edition", "2024", "{file}"] }],
-  "ignoreSegments": ["target", "data"]
+  "ignoreSegments": ["target", "data"],
+  "tests": { "files": "^tests/.*\\.rs$", "markers": "#\\[(tokio::)?test\\]" }
 }

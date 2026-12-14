@@ -6,5 +6,7 @@ public/
 .screenshots/
 playwright-report/
 test-results/
+.stryker-tmp/
+reports/
 # File kiểu do Next tự sinh lại mỗi lần chạy (git cũng bỏ qua)
 next-env.d.ts

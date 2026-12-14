@@ -14,6 +14,7 @@ Lệnh của dự án đọc từ `stack.json` (`commands.check`, `commands.e2e`
 Đạt khi tất cả đúng, tính trên trạng thái code **sau lần sửa cuối cùng**:
 
 - Đang ở nhánh tính năng (`feat/…`, `fix/…`…). Đang ở `main`/`staging` thì tạo nhánh bằng `node scripts/git-flow.mjs start <loại> <tên>` trước (thay đổi chưa commit đi theo sang nhánh mới).
+- Có test theo `docs/12` mục 10 cho phần vừa đổi (logic mới, bug đã sửa, thao tác có kiểm quyền). Thiếu thì chạy skill `thiet-ke-test` trước. Kiểm nhanh: `node scripts/check-tests.mjs origin/staging` (cũng chạy trong CI).
 - `commands.check` xanh.
 - `commands.e2e` xanh nếu có sửa giao diện và dự án có khai báo lệnh này.
 - Mọi yêu cầu làm trên nhánh này đã có trạng thái cuối trong `docs/10-nhat-ky-yeu-cau.md`, kể cả dòng YC của chính lần hoàn tất này.
@@ -33,7 +34,7 @@ Chưa đạt thì sửa cho đạt, không đi tiếp.
 1. `node scripts/git-flow.mjs ship`: đẩy nhánh, mở PR vào `staging` hoặc cập nhật PR đang mở.
 2. Viết lại tiêu đề và nội dung PR bằng `gh pr edit <url> --title … --body-file <file trong scratchpad>`:
    - Tiêu đề theo dạng commit, có các mã YC.
-   - Nội dung: mỗi YC một đoạn ngắn (đổi gì, vì sao); kết quả kiểm tra thật (`commands.check`, số test, e2e); điều **chưa** kiểm tra được; dòng ghi công cuối PR mà phiên làm việc yêu cầu.
+   - Nội dung: mỗi YC một đoạn ngắn (đổi gì, vì sao); bảng ca test (`docs/12` mục 8); kết quả kiểm tra thật (`commands.check`, số test, e2e); điều **chưa** kiểm tra được; dòng ghi công cuối PR mà phiên làm việc yêu cầu.
 
 Đạt khi có link PR và nội dung PR khớp với các commit.
 

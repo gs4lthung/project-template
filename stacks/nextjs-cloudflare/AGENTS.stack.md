@@ -74,6 +74,24 @@ Phụ thuộc chỉ một chiều: `apps → db → core`, `apps → core`. Các
 - **Không hardcode chữ hiển thị**: mọi chữ nằm trong `apps/<app>/content/vi.ts` (`TEXT`). File client chỉ import **nhóm chữ** mình dùng, không import cả `TEXT` (kéo cả file chữ vào JS mọi trang).
 - Không `dangerouslySetInnerHTML` (trừ component JSON-LD đã escape).
 
+### Kiểm thử (quy chuẩn chung ở `docs/12`)
+
+| Loại                                 | Đặt ở                                                            | Công cụ, lệnh                                                                                                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit (lõi thuần)                     | `packages/core/src/<tên>.test.ts`, cạnh file nguồn               | Vitest; `pnpm test` (nằm trong `pnpm check`)                                                                                                                                               |
+| Integration (action/query + DB thật) | `*.test.ts` cạnh `features/<tên>/` hoặc trong `packages/db`      | Vitest + Postgres local (`pnpm db:up`, đã migrate); mỗi test chạy trong transaction rồi rollback, hoặc dữ liệu riêng không đụng nhau. Khung chưa có sẵn: thêm khi có action/query đầu tiên |
+| E2E                                  | `e2e/*.spec.ts`                                                  | Playwright trên bản build; `pnpm e2e` (cần DB đã migrate)                                                                                                                                  |
+| Smoke                                | `e2e/*.spec.ts`, tên test có `@smoke` (ví dụ `e2e/home.spec.ts`) | `pnpm e2e --grep @smoke`                                                                                                                                                                   |
+| Sanity (lọc nhanh)                   |                                                                  | `pnpm --filter <gói> exec vitest run <tên file>`; `pnpm e2e -g "<tên test>"`                                                                                                               |
+| Thuộc tính (property)                | Trong file unit test (ví dụ `packages/core/src/money.test.ts`)   | fast-check (`fc.assert(fc.property(...))`), chạy cùng Vitest                                                                                                                               |
+| Khả năng tiếp cận                    | `e2e/a11y.spec.ts` (thêm trang chính vào `PAGES`)                | `@axe-core/playwright`, chạy trong `pnpm e2e`                                                                                                                                              |
+| Mutation                             | `packages/core/stryker.config.json`                              | Stryker; `pnpm test:mutation`. CI chạy hằng tuần (`.github/workflows/mutation.yml`), báo cáo HTML ở artifact                                                                               |
+| Tải                                  | Ngoài repo test, ghi kết quả vào PR hoặc `docs/`                 | k6 hoặc `oha` vào bản build (`pnpm build` rồi `pnpm --filter web start`), không vào production                                                                                             |
+
+- Ca bảo mật của server action là integration test: gọi action với từng vai trò (khách, người dùng, chủ sở hữu, admin), kiểm cả dữ liệu trong DB không đổi khi bị chặn.
+- Hiệu năng trong `pnpm check`: đếm truy vấn của một thao tác qua logger của Drizzle (chống N+1); ngân sách JS kiểm trên bản build (`docs/stack/quy-chuan-hieu-nang.md`).
+- Hàm thuần nhận giờ hiện tại làm tham số nên không cần `vi.useFakeTimers()`; dùng fake timer là dấu hiệu logic đang đọc giờ bên trong.
+
 ### Secret
 
 Secret chỉ ở `.dev.vars` (local) hoặc `wrangler secret` (production), khai báo bằng `bindings.secret()`. **Không bao giờ** trong code hay commit.

@@ -1,0 +1,28 @@
+name: Test regression
+
+# Commit fix(...) phải đi kèm test tái hiện lỗi (docs/12 mục 5). Mẫu nhận diện file test nằm ở stack.json → tests.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  fix-has-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Lấy commit đầu nhánh (không phải commit merge tạm của GitHub) và đủ lịch sử để so với nhánh đích.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Mô tả PR đi qua biến môi trường, không chèn thẳng vào lệnh shell (tránh chèn lệnh từ nội dung PR).
+      - run: node scripts/check-tests.mjs "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}

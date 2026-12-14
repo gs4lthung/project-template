@@ -13,5 +13,9 @@
     { "match": "\\.py$", "run": ["ruff", "format", "{file}"] },
     { "match": "\\.py$", "run": ["ruff", "check", "--fix", "{file}"], "blocking": true }
   ],
-  "ignoreSegments": [".venv", "build"]
+  "ignoreSegments": [".venv", "build"],
+  "tests": {
+    "files": "(^|/)tests?/|_test\\.py$",
+    "markers": "regex dòng code là test, cho ngôn ngữ đặt test trong file nguồn (bỏ nếu không cần)"
+  }
 }

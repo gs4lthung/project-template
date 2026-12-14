@@ -9,3 +9,6 @@ next-env.d.ts
 .screenshots/
 playwright-report/
 test-results/
+# Mutation test (Stryker): thư mục làm việc tạm và báo cáo
+.stryker-tmp/
+reports/

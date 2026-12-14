@@ -13,6 +13,10 @@
 
 (Thư mục chính, chiều phụ thuộc giữa các phần, chỗ đặt logic thuần.)
 
+### Kiểm thử (quy chuẩn chung ở `docs/12`)
+
+(Bảng: loại test (unit, integration, E2E, smoke, sanity) → chỗ đặt file → công cụ và lệnh chạy. Cách dựng DB/app tạm cho integration test; cách lọc chạy một test; ca bảo mật và hiệu năng kiểm ở tầng nào.)
+
 ### Quy tắc riêng
 
 (Quy tắc của ngôn ngữ/framework: kiểu dữ liệu, xử lý lỗi, giao diện, dữ liệu.)

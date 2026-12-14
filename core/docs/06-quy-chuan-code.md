@@ -131,6 +131,8 @@ Ngoài SOLID:
 
 ## 9. Kiểm thử
 
+> Quy chuẩn đầy đủ (phân loại unit/integration/E2E, blackbox/whitebox, regression, smoke, bảo mật, hiệu năng; cách thiết kế ca test) ở [12-quy-chuan-kiem-thu.md](./12-quy-chuan-kiem-thu.md). Dưới đây là bản rút gọn.
+
 - Lõi nghiệp vụ phải có **unit test** cho mọi hàm có nhánh logic.
 - **Mỗi bug sửa xong phải có một test** để nó không tái phát.
 - Test phải nhanh và không phụ thuộc mạng.

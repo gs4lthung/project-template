@@ -4,7 +4,10 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
 
 - **Lõi** (`core/`): không phụ thuộc công nghệ. Gồm `AGENTS.md` / `CLAUDE.md`, quy chuẩn code chung, nhật ký yêu cầu,
   sổ tay lỗi, quy trình git (`scripts/git-flow.mjs`), bảo mật, hook git chặn đẩy thẳng `main`/`staging`, CI quét
-  secret bằng gitleaks, Dependabot, hook và skill `hoan-tat` cho Claude Code.
+  secret bằng gitleaks, Dependabot, hook và skill `hoan-tat` cho Claude Code. Quy chuẩn kiểm thử (`docs/12`: unit/
+  integration/E2E, blackbox/whitebox, regression, smoke, bảo mật, hiệu năng) kèm skill `thiet-ke-test` lập bảng ca
+  test rồi viết test bằng công cụ của stack (mục "Kiểm thử" trong `AGENTS.stack.md`). CI chặn PR có commit `fix` mà
+  không thêm test (`scripts/check-tests.mjs`, mẫu file test ở `stack.json` → `tests`); mutation test chạy hằng tuần.
 - **Stack** (`stacks/<tên>/`): phần riêng của một công nghệ. Gồm lệnh, quy chuẩn kỹ thuật, khung code chạy được và CI.
 
 ## Stack có sẵn

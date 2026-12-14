@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("trang chủ hiện tiêu đề và có header bảo mật", async ({ page }) => {
+test("trang chủ hiện tiêu đề và có header bảo mật @smoke",async ({ page }) => {
   const response = await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const headers = response?.headers() ?? {};

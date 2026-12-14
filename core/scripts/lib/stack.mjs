@@ -13,6 +13,7 @@ const STACK_FILE = path.join(ROOT, "stack.json");
  *   commands: { install: string, dev?: string, format?: string, check: string, e2e?: string, preCommit?: string },
  *   fileHooks?: FileHook[],
  *   ignoreSegments?: string[],
+ *   tests?: { files?: string, markers?: string },
  * }} Stack
  */
 

@@ -98,5 +98,7 @@ export default defineConfig([
     "public/**",
     ".screenshots/**",
     ".playwright-mcp/**",
+    ".stryker-tmp/**",
+    "reports/**",
   ]),
 ]);

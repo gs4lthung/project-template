@@ -1,0 +1,3 @@
+# Cấu hình cargo-mutants (docs/12 mục 4). main.rs chỉ khởi động server, không có test gọi tới: sửa ở đó luôn "lọt"
+# nhưng không nói lên chỗ hở nào của test, nên bỏ qua.
+exclude_globs = ["src/main.rs"]

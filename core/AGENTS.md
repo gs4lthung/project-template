@@ -4,13 +4,14 @@ Quy tắc chung cho mọi AI agent (và người) làm việc trong repo này. Q
 
 ## Đọc trước khi làm
 
-| Khi làm việc về                                    | Đọc                            |
-| -------------------------------------------------- | ------------------------------ |
-| **Quy chuẩn code (bắt buộc)**                      | `docs/06-quy-chuan-code.md`    |
-| **Sổ tay lỗi thường gặp (đọc trước khi làm)**      | `docs/09-loi-thuong-gap.md`    |
-| **Nhật ký yêu cầu thay đổi (ghi mỗi yêu cầu mới)** | `docs/10-nhat-ky-yeu-cau.md`   |
-| Nhánh Git, commit, PR, phát hành                   | `docs/11-quy-trinh-git.md`     |
-| **Quy chuẩn bảo mật (bắt buộc)**                   | `docs/13-quy-chuan-bao-mat.md` |
+| Khi làm việc về                                    | Đọc                             |
+| -------------------------------------------------- | ------------------------------- |
+| **Quy chuẩn code (bắt buộc)**                      | `docs/06-quy-chuan-code.md`     |
+| **Sổ tay lỗi thường gặp (đọc trước khi làm)**      | `docs/09-loi-thuong-gap.md`     |
+| **Nhật ký yêu cầu thay đổi (ghi mỗi yêu cầu mới)** | `docs/10-nhat-ky-yeu-cau.md`    |
+| Nhánh Git, commit, PR, phát hành                   | `docs/11-quy-trinh-git.md`      |
+| **Quy chuẩn kiểm thử (bắt buộc khi viết test)**    | `docs/12-quy-chuan-kiem-thu.md` |
+| **Quy chuẩn bảo mật (bắt buộc)**                   | `docs/13-quy-chuan-bao-mat.md`  |
 
 <!-- STACK:DOCS -->
 
@@ -57,6 +58,8 @@ Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghi�
 
 **Bảo mật** (chi tiết ở `docs/13`): mọi thao tác đều kiểm tra quyền ở server; mọi input đều được validate; không trả dữ liệu cá nhân khi không cần; thao tác nhạy cảm ghi audit; secret **không bao giờ** nằm trong code hay commit.
 
+**Kiểm thử** (chi tiết ở `docs/12`): ca test thiết kế theo cả blackbox (phân vùng, giá trị biên, bảng quyết định, chuyển trạng thái) và whitebox (mọi nhánh, nhánh lỗi); mỗi bug có test regression, thấy đỏ trước khi sửa; thao tác có kiểm quyền hoặc input ngoài có ca bảo mật (ma trận quyền, truy cập dữ liệu người khác); mỗi ca ở tầng thấp nhất kiểm được nó (unit → integration → E2E); chỉ mock biên ngoài hệ thống.
+
 **Comment:** giải thích _vì sao_, không giải thích _làm gì_. Không để code đã comment lại.
 
 ## Quy tắc của stack
@@ -81,7 +84,7 @@ Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghi�
 
 1. `commands.check` (trong `stack.json`) xanh.
 2. Đã chạy thử luồng bị ảnh hưởng.
-3. Logic nghiệp vụ mới có test. Bug đã sửa có test chống tái phát.
+3. Logic nghiệp vụ mới có test (ca biên, nhánh lỗi). Bug đã sửa có test regression. Thao tác có kiểm quyền có ca bảo mật (`docs/12` mục 10).
 4. Đã xem lại checklist bảo mật (`docs/06` mục 8).
 5. Cập nhật `docs/` nếu hành vi hoặc quyết định kiến trúc thay đổi.
 6. Đã cập nhật trạng thái yêu cầu trong `docs/10-nhat-ky-yeu-cau.md`. Có sửa giao diện thì `commands.e2e` xanh (nếu dự án có).

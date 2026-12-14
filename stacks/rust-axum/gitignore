@@ -4,3 +4,5 @@
 *.db
 *.db-shm
 *.db-wal
+# Báo cáo của cargo-mutants
+/mutants.out*
