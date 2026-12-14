@@ -95,6 +95,6 @@ Bật một lần:
 3. Cài Claude GitHub App cho repo: https://github.com/apps/claude (hoặc `/install-github-app` trong Claude Code).
 4. Tạo nhãn `claude-review` trong repo.
 
-Chưa có secret thì job bỏ qua và không đỏ. Token gắn với gói của **người tạo ra nó**: dùng cho repo của mình hoặc nhóm nhỏ. Sản phẩm phục vụ người dùng cuối, hay nhóm cần secret chung không gắn với một người, thì dùng khóa API (`anthropic_api_key`) theo điều khoản của Anthropic. Hết hạn sau một năm: tạo token mới và thay secret.
+Chưa có secret thì job bỏ qua và không đỏ. Action chỉ chạy khi `claude.yml` đã có trên nhánh mặc định (`main`) và giống hệt bản trong PR: PR thêm hay sửa chính file này sẽ bị bỏ qua (luật an toàn, để PR không tự sửa workflow rồi dùng token). Dự án dựng bằng `init` có sẵn file trong commit đầu tiên nên không vướng. Token gắn với gói của **người tạo ra nó**: dùng cho repo của mình hoặc nhóm nhỏ. Sản phẩm phục vụ người dùng cuối, hay nhóm cần secret chung không gắn với một người, thì dùng khóa API (`anthropic_api_key`) theo điều khoản của Anthropic. Hết hạn sau một năm: tạo token mới và thay secret.
 
 Không bật được (không có gói thuê bao): review vẫn chạy ở máy trước khi mở PR qua subagent `reviewer` trong skill `hoan-tat`, cùng gói Claude Code đang dùng.
