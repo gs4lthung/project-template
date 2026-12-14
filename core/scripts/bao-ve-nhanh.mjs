@@ -1,6 +1,6 @@
 // Bật bảo vệ main và staging phía GitHub (ruleset), lớp chặn mà hook pre-push ở máy không thay được: hook có thể bị bỏ
 // qua (máy chưa cài, agent chạy trên cloud, `--no-verify`), ruleset thì không (docs/11 mục 6).
-//   node scripts/bao-ve-nhanh.mjs              tạo hoặc cập nhật ruleset "bao-ve-main-staging"
+//   node scripts/bao-ve-nhanh.mjs              tạo hoặc cập nhật ruleset "bao-ve-main-staging" (chạy lại nhiều lần không sao)
 //   node scripts/bao-ve-nhanh.mjs --checks "check,traceability"   bắt buộc thêm các job CI này xanh trước khi gộp
 //   node scripts/bao-ve-nhanh.mjs --code-owners   PR đụng vùng trong .github/CODEOWNERS phải được người phụ trách duyệt.
 //     Chỉ bật khi nhóm có từ 2 người: GitHub không cho tác giả tự duyệt, làm một mình thì không gộp được PR nào.
