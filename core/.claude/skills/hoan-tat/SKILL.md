@@ -52,7 +52,7 @@ Tìm thiếu sót **có bằng chứng**, nguồn theo thứ tự:
 
 1. Diff của PR so với `origin/staging`: lỗi, ca biên, test còn thiếu cho đúng phần vừa đổi.
 2. Những gì lần làm việc này để lộ ra: công cụ hỏng, bước thủ công lặp lại, tài liệu lệch code.
-3. Sổ khoảng trống đã có: checklist thiết lập ở `docs/13` mục 13 (bảo mật), mục 📝 ở `docs/09` (có thể nâng thành 🛡️ bằng lint/test/hook), mục chưa làm trong tài liệu của stack.
+3. Sổ khoảng trống đã có: checklist thiết lập ở `docs/13` mục 13 (bảo mật), mục [Ghi nhớ] ở `docs/09` (có thể nâng thành [Tự động] bằng lint/test/hook), mục chưa làm trong tài liệu của stack.
 
 Mỗi đề xuất phải được đối chiếu với code hiện tại (tài liệu có thể đã cũ; mục đã làm thì bỏ). Đề xuất sửa hay bỏ code cũ thì trước hết nêu **lý do người viết trước làm vậy** (tra theo `docs/14` mục "Trước khi xóa hay sửa"), rồi mới nói vì sao nó không còn đúng; không tìm ra lý do thì ghi rõ và để chủ dự án quyết. Đề xuất thêm công nghệ thì ưu tiên thứ phổ biến (`AGENTS.md` mục "Công nghệ"). Chọn **3–5** đề xuất có tác động lớn nhất, xếp theo rủi ro giảm được. Mỗi đề xuất gồm: vấn đề kèm bằng chứng (`file:dòng` hoặc mục tài liệu), vì sao đáng làm, cách làm, công sức (nhỏ / vừa / lớn).
 

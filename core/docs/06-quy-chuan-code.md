@@ -116,7 +116,7 @@ Ngoài SOLID:
 - Comment giải thích **vì sao**, không giải thích **làm gì** (code đã nói lên điều đó).
 - Không để code đã comment lại (đã có Git). Không ghi tên tác giả hay ngày tháng trong comment.
 - Comment sai lệch so với code thì sửa hoặc xóa ngay.
-- Dùng comment cho: quyết định không hiển nhiên, ràng buộc bên ngoài (giới hạn của thư viện, nền tảng), cảnh báo (`⚠️`).
+- Dùng comment cho: quyết định không hiển nhiên, ràng buộc bên ngoài (giới hạn của thư viện, nền tảng), cảnh báo (mở đầu bằng `CẢNH BÁO:`). Không dùng icon hay emoji trong code, comment và tài liệu.
 
 ## 8. Bảo mật (checklist cho mỗi thay đổi)
 
