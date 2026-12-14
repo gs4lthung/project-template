@@ -15,6 +15,7 @@ Quy tắc chung cho mọi AI agent (và người) làm việc trong repo này. Q
 | **Quy tắc nghiệp vụ đang hiệu lực (mã NV)**        | `docs/14-quy-tac-nghiep-vu.md`                                     |
 | Sơ đồ: quy chuẩn / sơ đồ của dự án                 | `docs/15-so-do-thiet-ke.md`, `docs/thiet-ke/`                      |
 | Quyết định kỹ thuật và lý do (ADR)                 | `docs/quyet-dinh/`                                                 |
+| Đặc tả của thay đổi lớn (vì sao làm vậy)           | `docs/dac-ta/`                                                     |
 | **Sửa một tính năng**                              | `README.md` trong thư mục của tính năng (mô tả, quy tắc NV, sơ đồ) |
 
 <!-- STACK:DOCS -->
@@ -23,12 +24,12 @@ Quy tắc chung cho mọi AI agent (và người) làm việc trong repo này. Q
 
 Lệnh của dự án **không** ghi cứng ở đây mà nằm trong `stack.json`:
 
-| Khóa               | Việc                                                                 |
-| ------------------ | -------------------------------------------------------------------- |
-| `commands.install` | Cài đặt                                                              |
-| `commands.dev`     | Chạy ở máy                                                           |
-| `commands.check`   | Format + lint + typecheck + test. **PHẢI xanh trước khi báo "xong"** |
-| `commands.e2e`     | Test đầu cuối (khi dự án có)                                         |
+| Khóa               | Việc                                                    |
+| ------------------ | ------------------------------------------------------- |
+| `commands.install` | Cài đặt                                                 |
+| `commands.dev`     | Chạy ở máy                                              |
+| `commands.check`   | Format + lint + typecheck + test. Xanh rồi mới báo xong |
+| `commands.e2e`     | Test đầu cuối (khi dự án có)                            |
 
 Đọc `stack.json` để biết lệnh thật trước khi chạy. Không tự đoán lệnh.
 

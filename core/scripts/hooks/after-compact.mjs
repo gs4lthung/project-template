@@ -1,27 +1,52 @@
-// Hook SessionStart (sau khi auto-compact): nhắc lại bối cảnh cho Claude để không mất mạch làm việc.
+// Hook SessionStart (sau khi nén hội thoại): đưa lại *trạng thái việc đang làm* cho Claude để không mất mạch.
+// Không lặp lại quy tắc: Claude Code tự nạp lại CLAUDE.md (và AGENTS.md qua @import) sau khi nén, in thêm chỉ tốn
+// ngữ cảnh và nạp hai bản (tài liệu Memory của Claude Code). Phần nén mất là trạng thái: nhánh, yêu cầu đang làm,
+// file đang sửa, commit vừa làm.
 import { spawnSync } from "node:child_process";
-import { readStack, ROOT } from "../lib/stack.mjs";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { ROOT } from "../lib/stack.mjs";
 
 const MAX_FILES = 40;
-const checkCommand = readStack()?.commands.check ?? "lệnh check trong stack.json";
-const git = spawnSync("git", ["status", "--short"], { cwd: ROOT, encoding: "utf8" });
-const changed = (git.stdout || "").split("\n").filter(Boolean);
-const fileList = changed.length
-  ? changed.slice(0, MAX_FILES).join("\n") +
-    (changed.length > MAX_FILES ? `\n… và ${changed.length - MAX_FILES} file khác` : "")
-  : "(không có file thay đổi chưa commit)";
+const RECENT_COMMITS = 5;
+const REQUEST_LOG = path.join(ROOT, "docs", "10-nhat-ky-yeu-cau.md");
+
+function git(args) {
+  return (spawnSync("git", args, { cwd: ROOT, encoding: "utf8" }).stdout || "").trim();
+}
+
+function list(lines, limit, empty) {
+  if (!lines.length) return empty;
+  const extra = lines.length > limit ? `\n… và ${lines.length - limit} dòng khác` : "";
+  return lines.slice(0, limit).join("\n") + extra;
+}
+
+/** Các dòng yêu cầu đang làm trong docs/10. */
+function openRequests() {
+  if (!existsSync(REQUEST_LOG)) return [];
+  return readFileSync(REQUEST_LOG, "utf8")
+    .split("\n")
+    .filter((line) => /^\|\s*YC-\d+/.test(line) && /\|\s*đang làm\s*\|\s*$/.test(line));
+}
+
+const changed = git(["status", "--short"]).split("\n").filter(Boolean);
+const commits = git(["log", `-${RECENT_COMMITS}`, "--format=%h %s"])
+  .split("\n")
+  .filter(Boolean);
 
 const context = [
-  "Hội thoại vừa được nén (auto-compact). Trước khi làm tiếp:",
-  "1. Đọc lại AGENTS.md (quy tắc bắt buộc) và tài liệu docs/ liên quan đến việc đang làm.",
-  "2. Trả lời người dùng bằng tiếng Việt.",
-  "3. Không bịa lại nội dung file từ trí nhớ: đọc lại file trước khi sửa.",
-  "4. Gặp lỗi: tra docs/09-loi-thuong-gap.md (và docs/stack/loi-thuong-gap.md); lỗi mới thì ghi thêm vào đó.",
-  `5. Trước khi báo xong: chạy \`${checkCommand}\` và báo kết quả thật.`,
-  "6. Yêu cầu thay đổi đang làm phải có dòng trong docs/10-nhat-ky-yeu-cau.md; xong thì cập nhật trạng thái.",
+  "Hội thoại vừa được nén. Trạng thái hiện tại (đọc lại file trước khi sửa, không dựa vào trí nhớ):",
+  "",
+  `Nhánh: ${git(["branch", "--show-current"]) || "(HEAD rời)"}`,
+  "",
+  "Yêu cầu đang làm (docs/10):",
+  list(openRequests(), 10, "(không có dòng nào ở trạng thái đang làm)"),
   "",
   "File đang thay đổi (git status):",
-  fileList,
+  list(changed, MAX_FILES, "(không có thay đổi chưa commit)"),
+  "",
+  "Commit gần nhất:",
+  list(commits, RECENT_COMMITS, "(chưa có commit)"),
 ].join("\n");
 
 process.stdout.write(

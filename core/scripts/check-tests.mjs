@@ -31,6 +31,9 @@ function touchesTests({ base, tests }) {
   return Boolean(tests.markers) && addedLines(base).some((line) => new RegExp(tests.markers).test(line));
 }
 
+/** Mô tả PR bỏ phần comment HTML (hướng dẫn của mẫu PR có nhắc dấu cho qua, không được tính). */
+const prBody = () => (process.env.PR_BODY ?? "").replace(/<!--[\s\S]*?-->/g, "");
+
 function main() {
   const base = process.argv[2] ?? DEFAULT_BASE;
   const tests = readStack()?.tests;
@@ -47,7 +50,7 @@ function main() {
     console.log(`✓ ${fixes.length} commit fix, có thêm/sửa test.`);
     return;
   }
-  if ((process.env.PR_BODY ?? "").includes(SKIP_MARKER)) {
+  if (prBody().includes(SKIP_MARKER)) {
     console.log(`! ${fixes.length} commit fix không có test, mô tả PR ghi ${SKIP_MARKER}: cho qua.`);
     return;
   }

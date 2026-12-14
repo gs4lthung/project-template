@@ -84,6 +84,9 @@ function report({ errors, warnings }) {
   }
 }
 
+/** Mô tả PR bỏ phần comment HTML (hướng dẫn của mẫu PR có nhắc dấu cho qua, không được tính). */
+const prBody = () => (process.env.PR_BODY ?? "").replace(/<!--[\s\S]*?-->/g, "");
+
 function main() {
   const base = process.argv[2] ?? DEFAULT_BASE;
   const markers = readStack()?.tests?.markers;
@@ -93,7 +96,7 @@ function main() {
     console.log("✓ Không thấy test bị xóa, bị skip hay kiểm tra bị tắt.");
     return;
   }
-  if ((process.env.PR_BODY ?? "").includes(SKIP_MARKER)) {
+  if (prBody().includes(SKIP_MARKER)) {
     console.log(`! Có ${result.errors.length} chỗ nới kiểm tra, mô tả PR ghi ${SKIP_MARKER}: cho qua.`);
     return;
   }

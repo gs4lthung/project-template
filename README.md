@@ -14,7 +14,10 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
   Lớp thi hành cho AI agent: deny rule trong `.claude/settings.json` (đẩy ép, đẩy thẳng `main`/`staging`,
   `--no-verify`, gộp PR, đọc file env), hook Stop chạy `commands.stopCheck` trước khi agent dừng, hook pre-commit quét
   secret, CI chặn xóa/skip test và comment tắt lint (`scripts/check-test-weakening.mjs`), script bật ruleset GitHub
-  (`scripts/bao-ve-nhanh.mjs`). Hướng dẫn sandbox và chạy không giám sát ở `docs/13` mục 14.
+  (`scripts/bao-ve-nhanh.mjs`). Hướng dẫn sandbox và chạy không giám sát ở `docs/13` mục 14. Quy trình đặc tả →
+  code → review: skill `dac-ta` (đặc tả ngắn `docs/dac-ta/YC-<số>-*.md` có mục "Xong khi"), subagent `reviewer` (chỉ
+  đọc, đối chiếu diff với đặc tả, NV, bảo mật) và `verifier` (chạy thật, thu bằng chứng), mẫu PR có tầng rủi ro và bằng
+  chứng (`.github/pull_request_template.md`).
 - **Stack** (`stacks/<tên>/`): phần riêng của một công nghệ. Gồm lệnh, quy chuẩn kỹ thuật, khung code chạy được và CI.
 
 ## Stack có sẵn

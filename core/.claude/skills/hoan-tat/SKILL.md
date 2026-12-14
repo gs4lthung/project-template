@@ -19,6 +19,7 @@ Lệnh của dự án đọc từ `stack.json` (`commands.check`, `commands.e2e`
 - `commands.check` xanh.
 - `commands.e2e` xanh nếu có sửa giao diện và dự án có khai báo lệnh này.
 - Mọi yêu cầu làm trên nhánh này đã có trạng thái cuối trong `docs/10-nhat-ky-yeu-cau.md`, kể cả dòng YC của chính lần hoàn tất này.
+- Review và kiểm chứng độc lập (bỏ qua khi thay đổi chỉ là chữ hay tài liệu): ghi `git diff origin/staging` ra file trong scratchpad, rồi gọi song song subagent `reviewer` (đưa đường dẫn diff, mã YC, đặc tả `docs/dac-ta/` nếu có) và `verifier` (đưa mô tả thay đổi, đặc tả, luồng cần chạy thử). Phát hiện mức `chặn` hoặc điều kiện "Xong khi" không đạt thì sửa rồi quay lại đầu bước này. Phát hiện bạn không đồng ý thì ghi vào mục "Cần người review xem kỹ" của PR kèm lý do.
 
 Chưa đạt thì sửa cho đạt, không đi tiếp.
 
@@ -35,7 +36,7 @@ Chưa đạt thì sửa cho đạt, không đi tiếp.
 1. `node scripts/git-flow.mjs ship`: đẩy nhánh, mở PR vào `staging` hoặc cập nhật PR đang mở.
 2. Viết lại tiêu đề và nội dung PR bằng `gh pr edit <url> --title … --body-file <file trong scratchpad>`:
    - Tiêu đề theo dạng commit, có các mã YC.
-   - Nội dung: mỗi YC một đoạn ngắn (đổi gì, vì sao); bảng ca test (`docs/12` mục 8); kết quả kiểm tra thật (`commands.check`, số test, e2e); điều **chưa** kiểm tra được; dòng ghi công cuối PR mà phiên làm việc yêu cầu.
+   - Nội dung theo các mục của `.github/pull_request_template.md`: đổi gì và vì sao (mỗi YC một đoạn); tầng rủi ro; bằng chứng (lệnh và kết quả thật của `commands.check`, e2e, báo cáo `verifier`); bảng ca test (`docs/12` mục 8); phương án đã cân nhắc và loại bỏ; điều **chưa** kiểm tra được; chỗ cần người review xem kỹ (gồm phát hiện của `reviewer` chưa xử lý); dòng ghi công cuối PR mà phiên làm việc yêu cầu. Bỏ các comment hướng dẫn của mẫu.
 
 Đạt khi có link PR và nội dung PR khớp với các commit.
 
