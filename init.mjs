@@ -4,6 +4,7 @@
 //   node init.mjs <stack> --name "Tên dự án" --target <thư mục>  áp quy chuẩn lên một dự án có sẵn
 //   node init.mjs --list                                         liệt kê các stack
 //   Thêm --slug <ten-ma> để tự đặt tên mã (tên gói, image, file service); mặc định lấy từ --name.
+//   Thêm --owner <tên GitHub hoặc @org/nhom> cho CODEOWNERS; mặc định lấy tài khoản đang đăng nhập gh.
 //
 // Áp lên dự án có sẵn thì KHÔNG ghi đè file đã có (trừ khi thêm --force): in danh sách file bị bỏ qua để tự gộp tay.
 import { execFileSync } from "node:child_process";
@@ -15,7 +16,9 @@ const TEMPLATE_ROOT = import.meta.dirname;
 const CORE_DIR = path.join(TEMPLATE_ROOT, "core");
 const STACKS_DIR = path.join(TEMPLATE_ROOT, "stacks");
 /** Token trong nội dung file. Tên mã có hai dạng: `ten-ma` (gói, image, file) và `ten_ma` (tên crate Rust, module). */
-const TOKENS = { name: "{{TEN_DU_AN}}", slug: "{{SLUG}}", slugSnake: "{{SLUG_SNAKE}}" };
+const TOKENS = { name: "{{TEN_DU_AN}}", slug: "{{SLUG}}", slugSnake: "{{SLUG_SNAKE}}", owner: "{{CHU_SO_HUU}}" };
+/** Chủ CODEOWNERS khi không có --owner và không hỏi được gh: giữ chỗ dễ thấy để sửa tay. */
+const OWNER_PLACEHOLDER = "@ten-github-cua-ban";
 /** Tên file chứa chuỗi này được đổi thành tên mã khi chép (ví dụ deploy/__SLUG__.service). */
 const SLUG_IN_PATH = "__SLUG__";
 /** Thư mục và file chỉ dùng để phát triển template, xóa khi dựng tại chỗ. */
@@ -223,7 +226,7 @@ const git = (args) =>
  * template nhưng cùng tree, nên update.mjs tìm lại được commit gốc theo tree. `ownFiles`: file của dự án có từ trước
  * (init bỏ qua), update không bao giờ gộp vào.
  */
-function writeTemplateMeta({ target, stack, name, slug, ownFiles }) {
+function writeTemplateMeta({ target, stack, name, slug, owner, ownFiles }) {
   let version = null;
   let tree = null;
   try {
@@ -234,7 +237,7 @@ function writeTemplateMeta({ target, stack, name, slug, ownFiles }) {
   } catch {
     console.log("! Template không phải repo git: không ghi được phiên bản, update phải truyền --from.");
   }
-  const meta = { version, tree, stack, name, slug, ownFiles };
+  const meta = { version, tree, stack, name, slug, owner, ownFiles };
   writeFileSync(
     path.join(target, TEMPLATE_META_FILE),
     `${JSON.stringify(meta, null, 2)}
@@ -248,12 +251,28 @@ function removeTemplateFiles() {
   }
 }
 
-function init({ stack, name, slug: slugOption, target, force }) {
+/** Chủ CODEOWNERS: --owner, không có thì tài khoản gh đang đăng nhập, không có nữa thì để giữ chỗ. */
+function resolveOwner(option) {
+  if (option) return option.startsWith("@") ? option : `@${option}`;
+  try {
+    const login = execFileSync("gh", ["api", "user", "--jq", ".login"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (login) return `@${login}`;
+  } catch {
+    // Không có gh hoặc chưa đăng nhập: rơi xuống giữ chỗ.
+  }
+  return OWNER_PLACEHOLDER;
+}
+
+function init({ stack, name, slug: slugOption, owner: ownerOption, target, force }) {
   if (!listStacks().includes(stack)) fail(`Không có stack "${stack}". Có: ${listStacks().join(", ")}`);
   if (!name) fail('Thiếu --name "Tên dự án".');
   const slug = slugOption ?? slugify(name);
   if (!/^[a-z][a-z0-9-]*$/.test(slug))
     fail(`Tên mã "${slug}" không hợp lệ: chữ thường, số, gạch nối, bắt đầu bằng chữ.`);
+  const owner = resolveOwner(ownerOption);
   const inPlace = path.resolve(target) === TEMPLATE_ROOT;
   if (existsSync(path.join(target, "stack.json")) && !force) fail(`${target} đã có stack.json (đã init rồi).`);
 
@@ -280,13 +299,14 @@ function init({ stack, name, slug: slugOption, target, force }) {
   fillTokens({
     target,
     files: [...written, "AGENTS.md", "README.md"],
-    values: { name, slug, slugSnake: slug.replaceAll("-", "_") },
+    values: { name, slug, slugSnake: slug.replaceAll("-", "_"), owner },
   });
   writeTemplateMeta({
     target,
     stack,
     name,
     slug,
+    owner,
     ownFiles: skipped.map((file) => toPosix(path.relative(target, path.resolve(file)))),
   });
   const hooksOn = enableGitHooks(target);
@@ -299,6 +319,10 @@ function init({ stack, name, slug: slugOption, target, force }) {
   if (changed.length) console.log(`✓ package.json đã nâng (stack bắt buộc):\n  ${changed.join("\n  ")}`);
   if (conflicts.length)
     console.log(`! package.json khác chuẩn ở ${conflicts.length} chỗ (gộp tay):\n  ${conflicts.join("\n  ")}`);
+  if (owner === OWNER_PLACEHOLDER)
+    console.log(
+      `! CODEOWNERS đang để ${OWNER_PLACEHOLDER}: sửa tay trong .github/CODEOWNERS (hoặc chạy lại với --owner).`,
+    );
   if (!hooksOn) console.log("! Chưa phải repo git: sau git init, chạy git config core.hooksPath .githooks");
   // Format một lần sau khi cài: AGENTS.md vừa được ghép thêm hàng của stack nên bảng chưa thẳng hàng.
   const steps = [commands.install, commands.format, commands.check, "commit đầu tiên"].filter(Boolean);
@@ -311,6 +335,7 @@ function main() {
     options: {
       name: { type: "string" },
       slug: { type: "string" },
+      owner: { type: "string" },
       target: { type: "string", default: TEMPLATE_ROOT },
       force: { type: "boolean", default: false },
       list: { type: "boolean", default: false },
@@ -325,6 +350,7 @@ function main() {
         stack: positionals[0],
         name: values.name,
         slug: values.slug,
+        owner: values.owner,
         target: path.resolve(values.target),
         force: values.force,
       });

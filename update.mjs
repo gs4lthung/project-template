@@ -66,7 +66,10 @@ function render({ templateDir, meta, output, project }) {
   const initFile = path.join(templateDir, "init.mjs");
   const args = [initFile, meta.stack, "--name", meta.name, "--target", output];
   // Bản template cũ chưa có --slug thì truyền vào sẽ lỗi.
-  if (meta.slug && readFileSync(initFile, "utf8").includes("slug: {")) args.push("--slug", meta.slug);
+  const initSource = readFileSync(initFile, "utf8");
+  if (meta.slug && initSource.includes("slug: {")) args.push("--slug", meta.slug);
+  // Không có owner trong meta (dự án dựng trước khi có CODEOWNERS) thì init tự hỏi gh như lần dựng mới.
+  if (meta.owner && initSource.includes("owner: {")) args.push("--owner", meta.owner);
   execFileSync(process.execPath, args, { cwd: output, stdio: "pipe" });
 }
 

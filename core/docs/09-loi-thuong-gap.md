@@ -20,7 +20,7 @@ Mục [Ghi nhớ] là ứng viên để nâng thành [Tự động] (thêm lint,
 
 **Nâng cấp bài học (bắt buộc):** chữ trong sổ chỉ được đọc khi có người nhớ mở ra, còn máy thì chặn mọi lần.
 
-- Mục [Ghi nhớ] **bị mắc lại lần thứ hai** (người hay agent) thì phải nâng ngay trong lần sửa đó: thành quy tắc lint có thông báo chỉ cách sửa, test, hook, hoặc deny rule trong `.claude/settings.json`. Không tự động được thì thêm một dòng ngắn vào `AGENTS.md` ("Không được làm" hoặc quy tắc của stack), vì `AGENTS.md` luôn nằm trong ngữ cảnh của agent còn sổ này thì không.
+- Mục [Ghi nhớ] **bị mắc lại lần thứ hai** (người hay agent) thì phải nâng ngay trong lần sửa đó: thành quy tắc lint có thông báo chỉ cách sửa, test, hook, hoặc deny rule trong `.claude/settings.json`. Không tự động được thì thêm một dòng ngắn vào `AGENTS.md` ("Không được làm" hoặc mục "Stack"; quy tắc chỉ đúng cho một vùng file thì vào `.claude/rules/`), vì `AGENTS.md` luôn nằm trong ngữ cảnh của agent còn sổ này thì không.
 - Cùng một góp ý review lặp lại ở 3 PR trở lên thì biến thành quy tắc lint hoặc kiểm tra trong CI, không góp ý tay lần thứ tư.
 - Nâng xong thì đổi nhãn mục đó thành [Tự động] và ghi công cụ chặn nó.
 

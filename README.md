@@ -6,7 +6,7 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
   sổ tay lỗi, quy trình git (`scripts/git-flow.mjs`), bảo mật, hook git chặn đẩy thẳng `main`/`staging`, CI quét
   secret bằng gitleaks, Dependabot, hook và skill `hoan-tat` cho Claude Code. Quy chuẩn kiểm thử (`docs/12`: unit/
   integration/E2E, blackbox/whitebox, regression, smoke, bảo mật, hiệu năng) kèm skill `thiet-ke-test` lập bảng ca
-  test rồi viết test bằng công cụ của stack (mục "Kiểm thử" trong `AGENTS.stack.md`). CI chặn PR có commit `fix` mà
+  test rồi viết test bằng công cụ của stack (`docs/stack/kiem-thu.md`). CI chặn PR có commit `fix` mà
   không thêm test (`scripts/check-tests.mjs`, mẫu file test ở `stack.json` → `tests`); mutation test chạy hằng tuần.
   Sổ quy tắc nghiệp vụ (`docs/14`, mã NV), ADR (`docs/quyet-dinh/`), quy chuẩn sơ đồ (`docs/15`: C4, deployment,
   use case, domain, ERD, data flow, state, sequence, activity bằng Mermaid) kèm skill `so-do`; sơ đồ container và
@@ -17,7 +17,11 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
   (`scripts/bao-ve-nhanh.mjs`). Hướng dẫn sandbox và chạy không giám sát ở `docs/13` mục 14. Quy trình đặc tả →
   code → review: skill `dac-ta` (đặc tả ngắn `docs/dac-ta/YC-<số>-*.md` có mục "Xong khi"), subagent `reviewer` (chỉ
   đọc, đối chiếu diff với đặc tả, NV, bảo mật) và `verifier` (chạy thật, thu bằng chứng), mẫu PR có tầng rủi ro và bằng
-  chứng (`.github/pull_request_template.md`).
+  chứng (`.github/pull_request_template.md`). `.github/CODEOWNERS` đánh dấu vùng rủi ro cao (init điền tài khoản
+  GitHub từ `gh` hoặc `--owner`); `bao-ve-nhanh.mjs --code-owners` bắt người phụ trách duyệt khi nhóm từ 2 người.
+  Claude trên GitHub (`.github/workflows/claude.yml`: nhãn `claude-review`, comment `@claude`) chạy bằng gói thuê bao,
+  không tốn tiền API (`docs/11` mục 8). `AGENTS.md` giữ ngắn (chỉ điều agent không tự suy ra được); quy tắc chi tiết
+  theo vùng file ở `.claude/rules/*.md` có `paths:`, Claude Code chỉ nạp khi đụng file khớp.
 - **Stack** (`stacks/<tên>/`): phần riêng của một công nghệ. Gồm lệnh, quy chuẩn kỹ thuật, khung code chạy được và CI.
 
 ## Stack có sẵn

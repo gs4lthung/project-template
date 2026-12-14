@@ -6,7 +6,7 @@ description: Thiết kế và viết test cho một tính năng, một bản s�
 # Thiết kế và viết test
 
 Quy chuẩn gốc: `docs/12-quy-chuan-kiem-thu.md`; skill này là các bước của mục 8 trong đó. Đọc mục 1–2 trước, các mục khác đọc khi tới bước cần (số mục ghi trong bảng ở bước 2).
-Công cụ test, chỗ đặt file và lệnh chạy: mục "Kiểm thử" trong `AGENTS.md` (phần của stack) và `stack.json`. Không tự đoán lệnh.
+Công cụ test, chỗ đặt file và lệnh chạy: `docs/stack/kiem-thu.md` và `stack.json`. Không tự đoán lệnh.
 
 ## 1. Xác định phạm vi
 

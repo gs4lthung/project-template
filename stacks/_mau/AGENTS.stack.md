@@ -1,22 +1,9 @@
 <!-- DOCS -->
 
 | Kiến trúc, cấu trúc thư mục của stack | `docs/stack/kien-truc.md` |
-| Lỗi thường gặp riêng của stack | `docs/stack/loi-thuong-gap.md` |
 
 <!-- RULES -->
 
-### Lệnh
+(Một câu: ngôn ngữ, framework, database, công cụ test.)
 
-(Lệnh cụ thể của stack: cài đặt, chạy, kiểm tra, test, migration…)
-
-### Cấu trúc
-
-(Thư mục chính, chiều phụ thuộc giữa các phần, chỗ đặt logic thuần.)
-
-### Kiểm thử (quy chuẩn chung ở `docs/12`)
-
-(Bảng: loại test (unit, integration, E2E, smoke, sanity) → chỗ đặt file → công cụ và lệnh chạy. Cách dựng DB/app tạm cho integration test; cách lọc chạy một test; ca bảo mật và hiệu năng kiểm ở tầng nào.)
-
-### Quy tắc riêng
-
-(Quy tắc của ngôn ngữ/framework: kiểu dữ liệu, xử lý lỗi, giao diện, dữ liệu.)
+(3–7 gạch đầu dòng, chỉ điều agent không tự suy ra được từ code và hay làm sai: chiều phụ thuộc giữa các phần, chỗ đặt logic thuần, bẫy của framework bản mới, chỗ để secret. Quy tắc chi tiết theo vùng file đặt ở `files/.claude/rules/*.md` có `paths:`; bảng kiểm thử ở `docs/kiem-thu.md`.)

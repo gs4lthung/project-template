@@ -2,6 +2,8 @@
 // qua (máy chưa cài, agent chạy trên cloud, `--no-verify`), ruleset thì không (docs/11 mục 6).
 //   node scripts/bao-ve-nhanh.mjs              tạo hoặc cập nhật ruleset "bao-ve-main-staging"
 //   node scripts/bao-ve-nhanh.mjs --checks "check,traceability"   bắt buộc thêm các job CI này xanh trước khi gộp
+//   node scripts/bao-ve-nhanh.mjs --code-owners   PR đụng vùng trong .github/CODEOWNERS phải được người phụ trách duyệt.
+//     Chỉ bật khi nhóm có từ 2 người: GitHub không cho tác giả tự duyệt, làm một mình thì không gộp được PR nào.
 // Cần GitHub CLI (gh) đã đăng nhập, quyền admin repo. Repo private trên GitHub Free không có ruleset (API trả 403):
 // khi đó script báo rõ và hook pre-push vẫn là lớp chặn duy nhất.
 import { spawnSync } from "node:child_process";
@@ -27,16 +29,16 @@ function requiredChecks() {
     .filter(Boolean);
 }
 
-function buildRuleset(checks) {
+function buildRuleset({ checks, codeOwners }) {
   const rules = [
     { type: "deletion" },
     { type: "non_fast_forward" },
     {
       type: "pull_request",
       parameters: {
-        required_approving_review_count: 0,
+        required_approving_review_count: codeOwners ? 1 : 0,
         dismiss_stale_reviews_on_push: true,
-        require_code_owner_review: false,
+        require_code_owner_review: codeOwners,
         require_last_push_approval: false,
         required_review_thread_resolution: false,
       },
@@ -80,7 +82,8 @@ function main() {
     process.exit(1);
   }
   const existingId = list.stdout.trim();
-  const body = JSON.stringify(buildRuleset(requiredChecks()));
+  const codeOwners = process.argv.includes("--code-owners");
+  const body = JSON.stringify(buildRuleset({ checks: requiredChecks(), codeOwners }));
   const args = existingId
     ? ["api", "-X", "PUT", `repos/${repo}/rulesets/${existingId}`, "--input", "-"]
     : ["api", "-X", "POST", `repos/${repo}/rulesets`, "--input", "-"];
@@ -90,6 +93,7 @@ function main() {
     process.exit(1);
   }
   console.log(`✓ ${existingId ? "Đã cập nhật" : "Đã tạo"} ruleset "${RULESET_NAME}" cho main và staging của ${repo}.`);
+  if (codeOwners) console.log("✓ PR đụng vùng trong .github/CODEOWNERS cần người phụ trách duyệt.");
 }
 
 main();

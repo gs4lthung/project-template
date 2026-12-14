@@ -1,6 +1,6 @@
 # Quy chuẩn kiểm thử
 
-> Công cụ, chỗ đặt file và lệnh chạy của từng loại test: mục "Kiểm thử" trong `AGENTS.md` (phần của stack). Thiết kế
+> Công cụ, chỗ đặt file và lệnh chạy của từng loại test: `docs/stack/kiem-thu.md`. Thiết kế
 > ca test cho một thay đổi: skill `thiet-ke-test`, hoặc làm tay theo mục 8.
 
 ## 1. Nguyên tắc

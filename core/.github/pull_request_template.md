@@ -6,7 +6,7 @@
 
 <!-- Chọn một, xóa các dòng còn lại. Người review đọc theo tầng, không theo người viết (người hay AI). -->
 
-- **Cao**: quyền, đăng nhập, tiền, migration hay xóa dữ liệu, secret, CI và hạ tầng. Chủ dự án đọc từng dòng, chạy `/security-review`.
+- **Cao**: quyền, đăng nhập, tiền, migration hay xóa dữ liệu, secret, CI và hạ tầng, hoặc đụng đường dẫn trong `.github/CODEOWNERS`. Chủ dự án đọc từng dòng, chạy `/security-review`.
 - **Vừa**: logic nghiệp vụ, API, truy vấn. Đọc kỹ test và phần logic.
 - **Thấp**: giao diện, chữ, tài liệu, refactor đã có test phủ. Đọc lướt, dựa vào CI.
 

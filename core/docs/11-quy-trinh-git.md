@@ -71,11 +71,30 @@ Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên modu
 
 1. Tạo repo riêng tư trên GitHub, rồi: `git remote add origin <url>` → `git push -u origin main staging`.
 2. Bảo vệ nhánh phía server: `node scripts/bao-ve-nhanh.mjs --checks "<tên job CI>,…"` tạo ruleset cho `main` và `staging` (bắt buộc qua PR, không đẩy ép, không xóa, các job CI đã nêu phải xanh, không ai được vượt rào). Gói Free với repo private thì script báo không hỗ trợ; khi đó dựa vào hook `pre-push` và deny rule (mục 5).
-3. **Settings → General**: bật "Automatically delete head branches", chỉ để "Squash merge" và "Merge commit".
-4. Bật Dependabot alerts và security updates.
+3. **Người phụ trách vùng rủi ro** (`.github/CODEOWNERS`, init điền tài khoản GitHub của bạn): ghi các vùng cần người xem kỹ (lớp thi hành, nghiệp vụ, migration, xác thực, thanh toán, phụ thuộc, hạ tầng). GitHub tự mời người phụ trách review khi PR đụng tới; subagent `reviewer` dựa vào file này để xếp PR vào tầng rủi ro Cao. Nhóm từ 2 người: chạy lại bước 2 thêm `--code-owners` để PR đụng các vùng đó **bắt buộc** người phụ trách duyệt mới gộp được. Làm một mình thì không bật (GitHub không cho tác giả tự duyệt PR, sẽ không gộp được). Thêm vùng riêng của dự án ở cuối file.
+4. **Settings → General**: bật "Automatically delete head branches", chỉ để "Squash merge" và "Merge commit".
+5. Bật Dependabot alerts và security updates.
 
 ## 7. CI
 
 - Mọi PR và mỗi lần push chạy `commands.check` và build; E2E nếu dự án có.
 - **Quét secret bằng gitleaks**: job riêng trong CI quét toàn bộ lịch sử git trên mỗi PR và mỗi lần push. GitHub secret scanning cần gói trả phí cho repo private, nên gitleaks là lớp quét chính.
 - Deploy tự động (khi bật): đẩy lên `staging` → chạy migration rồi deploy staging; đẩy lên `main` → deploy production. Token deploy để trong GitHub Secrets, không bao giờ trong code. Chi tiết theo stack.
+
+## 8. Claude trên GitHub (không tốn tiền API)
+
+Workflow `.github/workflows/claude.yml` chạy Claude bằng **gói thuê bao Claude** (Pro/Max) của chủ dự án, không qua API trả theo token. Chỉ chạy khi có người gọi, để không tiêu hết hạn mức của gói:
+
+- Gắn nhãn `claude-review` vào PR: Claude review theo vai `.claude/agents/reviewer.md` (đặc tả, NV, bảo mật, test, CODEOWNERS), nhận xét trên từng dòng và một comment tổng. Gỡ nhãn rồi gắn lại để review lần nữa sau khi sửa.
+- Viết `@claude <yêu cầu>` trong comment của PR hoặc issue: Claude trả lời, hoặc sửa và đẩy lên nhánh của PR. Chỉ chủ repo và cộng tác viên gọi được. Claude vẫn không gộp PR.
+
+Bật một lần:
+
+1. Ở máy: `claude setup-token` (mở trình duyệt, in ra token dùng một năm, không tự lưu).
+2. GitHub → Settings → Secrets and variables → Actions → thêm `CLAUDE_CODE_OAUTH_TOKEN`.
+3. Cài Claude GitHub App cho repo: https://github.com/apps/claude (hoặc `/install-github-app` trong Claude Code).
+4. Tạo nhãn `claude-review` trong repo.
+
+Chưa có secret thì job bỏ qua và không đỏ. Token gắn với gói của **người tạo ra nó**: dùng cho repo của mình hoặc nhóm nhỏ. Sản phẩm phục vụ người dùng cuối, hay nhóm cần secret chung không gắn với một người, thì dùng khóa API (`anthropic_api_key`) theo điều khoản của Anthropic. Hết hạn sau một năm: tạo token mới và thay secret.
+
+Không bật được (không có gói thuê bao): review vẫn chạy ở máy trước khi mở PR qua subagent `reviewer` trong skill `hoan-tat`, cùng gói Claude Code đang dùng.

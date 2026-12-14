@@ -36,7 +36,7 @@ Chưa đạt thì sửa cho đạt, không đi tiếp.
 1. `node scripts/git-flow.mjs ship`: đẩy nhánh, mở PR vào `staging` hoặc cập nhật PR đang mở.
 2. Viết lại tiêu đề và nội dung PR bằng `gh pr edit <url> --title … --body-file <file trong scratchpad>`:
    - Tiêu đề theo dạng commit, có các mã YC.
-   - Nội dung theo các mục của `.github/pull_request_template.md`: đổi gì và vì sao (mỗi YC một đoạn); tầng rủi ro; bằng chứng (lệnh và kết quả thật của `commands.check`, e2e, báo cáo `verifier`); bảng ca test (`docs/12` mục 8); phương án đã cân nhắc và loại bỏ; điều **chưa** kiểm tra được; chỗ cần người review xem kỹ (gồm phát hiện của `reviewer` chưa xử lý); dòng ghi công cuối PR mà phiên làm việc yêu cầu. Bỏ các comment hướng dẫn của mẫu.
+   - Nội dung theo các mục của `.github/pull_request_template.md`: đổi gì và vì sao (mỗi YC một đoạn); tầng rủi ro (lấy theo `reviewer`; diff đụng đường dẫn trong `.github/CODEOWNERS` là Cao); bằng chứng (lệnh và kết quả thật của `commands.check`, e2e, báo cáo `verifier`); bảng ca test (`docs/12` mục 8); phương án đã cân nhắc và loại bỏ; điều **chưa** kiểm tra được; chỗ cần người review xem kỹ (gồm phát hiện của `reviewer` chưa xử lý); dòng ghi công cuối PR mà phiên làm việc yêu cầu. Bỏ các comment hướng dẫn của mẫu.
 
 Đạt khi có link PR và nội dung PR khớp với các commit.
 
@@ -55,7 +55,7 @@ Tìm thiếu sót **có bằng chứng**, nguồn theo thứ tự:
 2. Những gì lần làm việc này để lộ ra: công cụ hỏng, bước thủ công lặp lại, tài liệu lệch code.
 3. Sổ khoảng trống đã có: checklist thiết lập ở `docs/13` mục 13 (bảo mật), mục [Ghi nhớ] ở `docs/09` (có thể nâng thành [Tự động] bằng lint/test/hook), mục chưa làm trong tài liệu của stack.
 
-Mỗi đề xuất phải được đối chiếu với code hiện tại (tài liệu có thể đã cũ; mục đã làm thì bỏ). Đề xuất sửa hay bỏ code cũ thì trước hết nêu **lý do người viết trước làm vậy** (tra theo `docs/14` mục "Trước khi xóa hay sửa"), rồi mới nói vì sao nó không còn đúng; không tìm ra lý do thì ghi rõ và để chủ dự án quyết. Đề xuất thêm công nghệ thì ưu tiên thứ phổ biến (`AGENTS.md` mục "Công nghệ"). Chọn **3–5** đề xuất có tác động lớn nhất, xếp theo rủi ro giảm được. Mỗi đề xuất gồm: vấn đề kèm bằng chứng (`file:dòng` hoặc mục tài liệu), vì sao đáng làm, cách làm, công sức (nhỏ / vừa / lớn).
+Mỗi đề xuất phải được đối chiếu với code hiện tại (tài liệu có thể đã cũ; mục đã làm thì bỏ). Đề xuất sửa hay bỏ code cũ thì trước hết nêu **lý do người viết trước làm vậy** (tra theo `docs/14` mục "Trước khi xóa hay sửa"), rồi mới nói vì sao nó không còn đúng; không tìm ra lý do thì ghi rõ và để chủ dự án quyết. Đề xuất thêm công nghệ thì ưu tiên thứ phổ biến (`AGENTS.md` mục "Cách làm"). Chọn **3–5** đề xuất có tác động lớn nhất, xếp theo rủi ro giảm được. Mỗi đề xuất gồm: vấn đề kèm bằng chứng (`file:dòng` hoặc mục tài liệu), vì sao đáng làm, cách làm, công sức (nhỏ / vừa / lớn).
 
 Đây là đề xuất: chỉ làm khi chủ dự án chọn.
 
