@@ -53,7 +53,7 @@ Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên modu
 
 ## 5. Quy tắc cho AI agent
 
-- **Tự động hoàn tất**: làm xong một thay đổi đạt "định nghĩa xong" (`AGENTS.md`) thì agent **tự** commit, `node scripts/git-flow.mjs ship` (đẩy nhánh, mở hoặc cập nhật PR vào `staging`), theo dõi CI, rồi rà soát thiếu sót của dự án và đề xuất cải tiến. Không cần chờ người dùng bảo. Với Claude Code: skill `hoan-tat` (`.claude/skills/hoan-tat/SKILL.md`).
+- **Tự động hoàn tất**: làm xong một thay đổi đạt "định nghĩa xong" (`AGENTS.md`) thì agent **tự** commit, `node scripts/git-flow.mjs ship` (đẩy nhánh, mở hoặc cập nhật PR vào `staging`), theo dõi CI, rồi báo cáo (kèm đề xuất cải tiến nếu lần làm việc để lộ ra; rà soát rộng chỉ khi chủ dự án yêu cầu). Không cần chờ người dùng bảo. Với Claude Code: skill `hoan-tat` (`.claude/skills/hoan-tat/SKILL.md`).
 - Làm việc luôn trên nhánh riêng tạo bằng `node scripts/git-flow.mjs start`. `main` và `staging` chỉ nhận PR; `ship` chặn đẩy thẳng.
 - **Ba lớp chặn đẩy thẳng `main`/`staging`:**
   1. Ruleset phía GitHub (`node scripts/bao-ve-nhanh.mjs`, mục 6): lớp duy nhất không vượt qua được, kể cả agent chạy trên cloud hay theo lịch. Repo private trên GitHub Free không có (API trả 403 "Upgrade to GitHub Pro"); repo public hoặc gói Pro/Team thì **bắt buộc bật**.

@@ -47,7 +47,7 @@ Lệnh thật nằm trong `stack.json` (`commands.install`, `dev`, `check`, `e2e
 3. Đã đi checklist bảo mật (`docs/13` mục 12).
 4. Docs theo kịp: nghiệp vụ → `docs/14`, sơ đồ → `docs/thiet-ke/` hoặc `README.md` của tính năng, quyết định khó đảo ngược → ADR; `node scripts/check-docs.mjs` xanh. Lỗi mới mất trên 10 phút → thêm vào `docs/09`.
 5. Cập nhật trạng thái trong `docs/10`.
-6. Tự hoàn tất, không chờ bảo: commit → `node scripts/git-flow.mjs ship` → theo dõi CI → đề xuất cải tiến (`docs/11` mục 5).
+6. Tự hoàn tất, không chờ bảo: commit → `node scripts/git-flow.mjs ship` → theo dõi CI → báo cáo (`docs/11` mục 5).
 
 ## Stack
 
