@@ -91,6 +91,7 @@ Phụ thuộc chỉ một chiều: `apps → db → core`, `apps → core`. Các
 - Ca bảo mật của server action là integration test: gọi action với từng vai trò (khách, người dùng, chủ sở hữu, admin), kiểm cả dữ liệu trong DB không đổi khi bị chặn.
 - Hiệu năng trong `pnpm check`: đếm truy vấn của một thao tác qua logger của Drizzle (chống N+1); ngân sách JS kiểm trên bản build (`docs/stack/quy-chuan-hieu-nang.md`).
 - Hàm thuần nhận giờ hiện tại làm tham số nên không cần `vi.useFakeTimers()`; dùng fake timer là dấu hiệu logic đang đọc giờ bên trong.
+- **Lặp nhanh khi đang sửa** (chỉ chạy `pnpm check` một lần ở cuối): `pnpm --filter <gói> exec vitest` (chế độ theo dõi, chạy lại đúng test bị ảnh hưởng khi lưu file); `pnpm e2e --last-failed` (chỉ chạy lại test vừa hỏng) hoặc `pnpm e2e --ui`; e2e không build lại: bật sẵn bản build ở một terminal (lệnh `webServer` trong `e2e/playwright.config.ts`) rồi `E2E_REUSE_SERVER=1 pnpm e2e`.
 
 ### Secret
 

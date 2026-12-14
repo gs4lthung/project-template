@@ -4,14 +4,18 @@ Quy tắc chung cho mọi AI agent (và người) làm việc trong repo này. Q
 
 ## Đọc trước khi làm
 
-| Khi làm việc về                                    | Đọc                             |
-| -------------------------------------------------- | ------------------------------- |
-| **Quy chuẩn code (bắt buộc)**                      | `docs/06-quy-chuan-code.md`     |
-| **Sổ tay lỗi thường gặp (đọc trước khi làm)**      | `docs/09-loi-thuong-gap.md`     |
-| **Nhật ký yêu cầu thay đổi (ghi mỗi yêu cầu mới)** | `docs/10-nhat-ky-yeu-cau.md`    |
-| Nhánh Git, commit, PR, phát hành                   | `docs/11-quy-trinh-git.md`      |
-| **Quy chuẩn kiểm thử (bắt buộc khi viết test)**    | `docs/12-quy-chuan-kiem-thu.md` |
-| **Quy chuẩn bảo mật (bắt buộc)**                   | `docs/13-quy-chuan-bao-mat.md`  |
+| Khi làm việc về                                    | Đọc                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------ |
+| **Quy chuẩn code (bắt buộc)**                      | `docs/06-quy-chuan-code.md`                                        |
+| **Sổ tay lỗi thường gặp (đọc trước khi làm)**      | `docs/09-loi-thuong-gap.md`                                        |
+| **Nhật ký yêu cầu thay đổi (ghi mỗi yêu cầu mới)** | `docs/10-nhat-ky-yeu-cau.md`                                       |
+| Nhánh Git, commit, PR, phát hành                   | `docs/11-quy-trinh-git.md`                                         |
+| **Quy chuẩn kiểm thử (bắt buộc khi viết test)**    | `docs/12-quy-chuan-kiem-thu.md`                                    |
+| **Quy chuẩn bảo mật (bắt buộc)**                   | `docs/13-quy-chuan-bao-mat.md`                                     |
+| **Quy tắc nghiệp vụ đang hiệu lực (mã NV)**        | `docs/14-quy-tac-nghiep-vu.md`                                     |
+| Sơ đồ: quy chuẩn / sơ đồ của dự án                 | `docs/15-so-do-thiet-ke.md`, `docs/thiet-ke/`                      |
+| Quyết định kỹ thuật và lý do (ADR)                 | `docs/quyet-dinh/`                                                 |
+| **Sửa một tính năng**                              | `README.md` trong thư mục của tính năng (mô tả, quy tắc NV, sơ đồ) |
 
 <!-- STACK:DOCS -->
 
@@ -46,7 +50,7 @@ Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghi�
 
 - Quy tắc nghiệp vụ là hàm thuần (không I/O, không đọc giờ hệ thống bên trong), có unit test.
 - Vỏ ngoài lo I/O theo thứ tự: kiểm quyền → validate input → đọc dữ liệu → gọi hàm thuần → ghi (transaction nếu nhiều lệnh ghi) → audit.
-- Code của một tính năng nằm cùng một chỗ, không gom theo loại file.
+- Code của một tính năng nằm cùng một chỗ, không gom theo loại file: một thư mục chứa code, test và `README.md` (mô tả, quy tắc NV áp dụng, sơ đồ state/sequence của tính năng). Sửa tính năng nào thì chỉ đọc và sửa trong thư mục đó; cần đụng tính năng khác thì nói rõ vì sao.
 
 **Hàm:** tối đa 3 tham số (nhiều hơn thì dùng object), không dùng tham số cờ boolean, mỗi hàm làm một việc, return sớm, số "ma thuật" phải đặt tên.
 
@@ -60,7 +64,11 @@ Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghi�
 
 **Kiểm thử** (chi tiết ở `docs/12`): ca test thiết kế theo cả blackbox (phân vùng, giá trị biên, bảng quyết định, chuyển trạng thái) và whitebox (mọi nhánh, nhánh lỗi); mỗi bug có test regression, thấy đỏ trước khi sửa; thao tác có kiểm quyền hoặc input ngoài có ca bảo mật (ma trận quyền, truy cập dữ liệu người khác); mỗi ca ở tầng thấp nhất kiểm được nó (unit → integration → E2E); chỉ mock biên ngoài hệ thống.
 
-**Comment:** giải thích _vì sao_, không giải thích _làm gì_. Không để code đã comment lại.
+**Comment:** giải thích _vì sao_, không giải thích _làm gì_. Không để code đã comment lại. Code hiện thực quy tắc nghiệp vụ không hiển nhiên thì ghi mã: `// NV-012: <vì sao>`.
+
+**Code cũ: tìm lý do trước khi phán xét.** Mặc định người viết trước có lý do (một quy tắc nghiệp vụ, một lỗi đã gặp, một giới hạn của nền tảng lúc đó). Trước khi chê, xóa hay viết lại đoạn code trông thừa hoặc lạ: tra mã NV/YC/ADR trong comment, `git log -S`, `git blame`, PR gốc, `docs/09`, test kiểm nó (các bước ở `docs/14`). Trong đề xuất phải **nêu được lý do ban đầu** rồi mới nói vì sao nó không còn đúng. Không tìm ra lý do thì hỏi chủ dự án, không tự xóa; tìm ra thì ghi lại (`docs/14` hoặc comment) để người sau không phải đào lại.
+
+**Công nghệ: chọn thứ phổ biến, "nhàm chán".** Ưu tiên công nghệ, thư viện, dịch vụ được dùng rộng rãi, có công ty lớn hoặc cộng đồng lớn đứng sau, còn bảo trì đều, tài liệu tốt (AI cũng viết đúng hơn với thứ phổ biến). Có sự cố thì dễ tìm người, tìm lời giải, và là lựa chọn bảo vệ được trước chủ dự án. Chọn thứ ít phổ biến (thư viện ít người dùng, dịch vụ nhỏ, công nghệ mới ra) chỉ khi thứ phổ biến không đáp ứng được, và phải có ADR (`docs/quyet-dinh/`) ghi các phương án phổ biến đã loại và vì sao.
 
 ## Quy tắc của stack
 
@@ -68,7 +76,8 @@ Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghi�
 
 ## Không được làm
 
-- Không thêm dependency mới khi chưa nói lý do. Kiểm tra package có đáng tin không trước khi thêm (công cụ sinh code từng tự cài nhầm package lạ).
+- Không thêm dependency mới khi chưa nói lý do. Kiểm tra package có đáng tin không trước khi thêm: đúng tên (công cụ sinh code từng tự cài nhầm package lạ), lượt dùng, lần phát hành gần nhất, người bảo trì. Không có lựa chọn phổ biến thì viết ADR.
+- Không xóa hay viết lại code cũ chỉ vì trông lạ khi chưa tìm ra lý do nó tồn tại (xem "Code cũ" ở trên).
 - Không tắt quy tắc lint hay dùng cú pháp bỏ qua lỗi kiểu để cho qua. Sửa đúng gốc lỗi.
 - Không sửa migration đã chạy. Tạo migration mới.
 - Không mở rộng phạm vi ngoài yêu cầu. Ưu tiên giải pháp đơn giản nhất (YAGNI).
@@ -86,6 +95,6 @@ Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghi�
 2. Đã chạy thử luồng bị ảnh hưởng.
 3. Logic nghiệp vụ mới có test (ca biên, nhánh lỗi). Bug đã sửa có test regression. Thao tác có kiểm quyền có ca bảo mật (`docs/12` mục 10).
 4. Đã xem lại checklist bảo mật (`docs/06` mục 8).
-5. Cập nhật `docs/` nếu hành vi hoặc quyết định kiến trúc thay đổi.
+5. Cập nhật `docs/` nếu hành vi hoặc quyết định kiến trúc thay đổi: quy tắc nghiệp vụ → `docs/14`; sơ đồ bị ảnh hưởng (`docs/15` mục 4) → `docs/thiet-ke/` hoặc `README.md` của tính năng; quyết định khó đảo ngược → ADR. `node scripts/check-docs.mjs` xanh.
 6. Đã cập nhật trạng thái yêu cầu trong `docs/10-nhat-ky-yeu-cau.md`. Có sửa giao diện thì `commands.e2e` xanh (nếu dự án có).
 7. **Tự hoàn tất, không chờ người dùng bảo**: commit → `node scripts/git-flow.mjs ship` (mở/cập nhật PR vào `staging`) → theo dõi CI → rà soát thiếu sót của dự án và đề xuất cải tiến (`docs/11` mục 5).

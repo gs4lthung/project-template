@@ -85,6 +85,7 @@ Phân tầng chỉ một chiều: `app → components/<khu> → components/ui`; 
 - Component không unit test với DOM giả: giao diện và trạng thái (đang tải, trống, lỗi, có dữ liệu) kiểm bằng Playwright; logic tách khỏi component thì đưa vào `lib/` và unit test.
 - Route handler, server action có kiểm quyền hoặc nhận input: kiểm ở E2E (gọi bằng `request` của Playwright) cả ca bị chặn và input sai.
 - Hiệu năng trong `npm run check`/e2e: ngân sách kích thước JS của trang chính trên bản build (`docs/stack/quy-chuan-hieu-nang.md`).
+- **Lặp nhanh khi đang sửa** (chỉ chạy `npm run check` một lần ở cuối): `npx vitest` (chế độ theo dõi, chạy lại đúng test bị ảnh hưởng khi lưu file); `npx playwright test --last-failed` (chỉ chạy lại test vừa hỏng) hoặc `--ui`; e2e không build lại: `npm run build && npm run start -- --port 3100` ở một terminal rồi `E2E_REUSE_SERVER=1 npm run e2e`.
 
 ### Secret
 

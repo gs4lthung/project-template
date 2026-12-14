@@ -23,8 +23,10 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm run start -- --port ${PORT}`,
     url: BASE_URL,
-    // Dùng lại server đang chạy thì có thể đang test nhầm dev server: luôn tự bật bản build.
-    reuseExistingServer: false,
+    // Mặc định luôn tự build và bật bản build: dùng lại server đang chạy thì có thể đang test nhầm dev server
+    // (docs/09 C5). Lặp nhanh ở máy: tự chạy `npm run build && npm run start -- --port 3100` ở một terminal, rồi
+    // E2E_REUSE_SERVER=1 npm run e2e (không build lại). CI không đặt biến này nên luôn build mới.
+    reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
     timeout: SERVER_START_TIMEOUT_MS,
   },
 });

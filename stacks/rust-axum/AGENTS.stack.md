@@ -88,6 +88,7 @@ Module Rust đặt tên `snake_case` (quy ước của ngôn ngữ, thay cho `ke
 - Hiệu năng trong `cargo test`: đếm truy vấn hoặc kiểm `EXPLAIN QUERY PLAN` dùng index cho truy vấn mới trên bảng lớn.
 - Test được `unwrap()`/`expect()` (đặt `#![allow(clippy::unwrap_used, clippy::expect_used)]` đầu file test, như `tests/health.rs`).
 - Code thuần nhận giờ hiện tại làm tham số; test không phụ thuộc giờ thật hay thứ tự chạy (cargo chạy test song song).
+- **Lặp nhanh khi đang sửa** (chỉ chạy `commands.check` một lần ở cuối): `bacon test` hoặc `cargo watch -x test` (chạy lại khi lưu file; cài bằng `cargo install bacon`), lọc bằng `cargo test <tên>`. Windows: cài Visual Studio Build Tools để cargo chạy thẳng trên máy, nhanh hơn nhiều so với chạy trong Docker (`docs/stack/loi-thuong-gap.md` W1).
 
 ### Secret
 

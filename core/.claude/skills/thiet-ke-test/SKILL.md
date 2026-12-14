@@ -16,7 +16,7 @@ Công cụ test, chỗ đặt file và lệnh chạy: mục "Kiểm thử" trong
 2. Không chỉ ra: diff của nhánh hiện tại so với `origin/staging` (`git diff origin/staging...HEAD` và thay đổi chưa commit).
 3. Đang ở `main`/`staging` và không có diff: hỏi người dùng muốn test phần nào.
 
-Đọc: dòng YC liên quan ở `docs/10`, mục lỗi liên quan ở `docs/09`, code đối tượng test và **test đang có** của nó (để không viết trùng, và theo đúng cách viết sẵn có của dự án: hàm tạo dữ liệu, helper dựng app/DB).
+Đọc: dòng YC liên quan ở `docs/10`, quy tắc NV liên quan ở `docs/14`, `README.md` của thư mục tính năng (sơ đồ state machine, sequence, use case là nguồn ca test chuyển trạng thái, luồng, ma trận quyền), mục lỗi liên quan ở `docs/09`, code đối tượng test và **test đang có** của nó (để không viết trùng, và theo đúng cách viết sẵn có của dự án: hàm tạo dữ liệu, helper dựng app/DB).
 
 Đạt khi viết được danh sách **hành vi cần đúng** (mỗi dòng một hành vi, có kết quả mong đợi). Kết quả mong đợi nào đặc tả không trả lời được thì hỏi chủ dự án, không tự đoán.
 
@@ -47,7 +47,7 @@ Trình bày bảng cho người dùng theo mẫu ở `docs/12` mục 8 (cột: #
 ## 3. Viết test
 
 - Đặt file và dùng công cụ đúng theo mục "Kiểm thử" của stack; bắt chước test sẵn có gần nhất.
-- Theo `docs/12` mục 9: Chuẩn bị → Thực hiện → Kiểm tra; tên test tiếng Việt mô tả hành vi; một hành vi mỗi test; dữ liệu qua hàm tạo; giờ/ngẫu nhiên truyền vào; không `sleep`, không gọi mạng ngoài.
+- Theo `docs/12` mục 9: Chuẩn bị → Thực hiện → Kiểm tra; tên test tiếng Việt mô tả hành vi, test kiểm một quy tắc nghiệp vụ thì tên bắt đầu bằng mã (`"NV-012: …"`, để `scripts/check-docs.mjs` thấy quy tắc đã có test); một hành vi mỗi test; dữ liệu qua hàm tạo; giờ/ngẫu nhiên truyền vào; không `sleep`, không gọi mạng ngoài.
 - Ca regression: chạy test **trước khi sửa** và xác nhận nó đỏ đúng lý do của bug. Bug đã được sửa sẵn thì tạm hoàn tác bản sửa (hoặc lý luận rõ từ diff) để chắc test bắt được bug, rồi khôi phục.
 - Chỉ mock biên ngoài hệ thống (API bên thứ ba, email, thanh toán). Không mock code của dự án, không mock DB khi stack có cách dựng DB tạm.
 - Không sửa code sản phẩm để "dễ test" ngoài phạm vi yêu cầu. Thấy logic nghiệp vụ dính I/O nên không unit test được: báo ra và đề xuất tách hàm thuần, chỉ làm khi người dùng đồng ý (hoặc khi nó nằm trong thay đổi đang làm).

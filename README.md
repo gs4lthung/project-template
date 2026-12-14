@@ -8,6 +8,9 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
   integration/E2E, blackbox/whitebox, regression, smoke, bảo mật, hiệu năng) kèm skill `thiet-ke-test` lập bảng ca
   test rồi viết test bằng công cụ của stack (mục "Kiểm thử" trong `AGENTS.stack.md`). CI chặn PR có commit `fix` mà
   không thêm test (`scripts/check-tests.mjs`, mẫu file test ở `stack.json` → `tests`); mutation test chạy hằng tuần.
+  Sổ quy tắc nghiệp vụ (`docs/14`, mã NV), ADR (`docs/quyet-dinh/`), quy chuẩn sơ đồ (`docs/15`: C4, deployment,
+  use case, domain, ERD, data flow, state, sequence, activity bằng Mermaid) kèm skill `so-do`; sơ đồ container và
+  deployment do stack vẽ sẵn (`docs/thiet-ke/`). CI kiểm mã NV/YC/ADR trong code có trong sổ (`scripts/check-docs.mjs`).
 - **Stack** (`stacks/<tên>/`): phần riêng của một công nghệ. Gồm lệnh, quy chuẩn kỹ thuật, khung code chạy được và CI.
 
 ## Stack có sẵn

@@ -1,6 +1,7 @@
-name: Test regression
+name: Test và truy vết
 
-# Commit fix(...) phải đi kèm test tái hiện lỗi (docs/12 mục 5). Mẫu nhận diện file test nằm ở stack.json → tests.
+# - Commit fix(...) phải đi kèm test tái hiện lỗi (docs/12 mục 5). Mẫu nhận diện file test: stack.json → tests.
+# - Mã NV/YC/ADR nhắc trong code phải có trong sổ; quy tắc NV đang hiệu lực phải có test (docs/14).
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -9,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  fix-has-test:
+  traceability:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -22,7 +23,10 @@ jobs:
         with:
           node-version: 24
       # Mô tả PR đi qua biến môi trường, không chèn thẳng vào lệnh shell (tránh chèn lệnh từ nội dung PR).
-      - run: node scripts/check-tests.mjs "origin/$BASE_REF"
+      - name: Commit fix có test
+        run: node scripts/check-tests.mjs "origin/$BASE_REF"
         env:
           BASE_REF: ${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
+      - name: Truy vết code ↔ tài liệu
+        run: node scripts/check-docs.mjs

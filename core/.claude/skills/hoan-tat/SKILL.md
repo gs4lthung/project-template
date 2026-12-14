@@ -15,6 +15,7 @@ Lệnh của dự án đọc từ `stack.json` (`commands.check`, `commands.e2e`
 
 - Đang ở nhánh tính năng (`feat/…`, `fix/…`…). Đang ở `main`/`staging` thì tạo nhánh bằng `node scripts/git-flow.mjs start <loại> <tên>` trước (thay đổi chưa commit đi theo sang nhánh mới).
 - Có test theo `docs/12` mục 10 cho phần vừa đổi (logic mới, bug đã sửa, thao tác có kiểm quyền). Thiếu thì chạy skill `thiet-ke-test` trước. Kiểm nhanh: `node scripts/check-tests.mjs origin/staging` (cũng chạy trong CI).
+- Tài liệu đi cùng code (`docs/15` mục 4, `docs/14`): quy tắc nghiệp vụ thêm/sửa đã vào `docs/14`; sơ đồ bị ảnh hưởng đã cập nhật (skill `so-do`); quyết định khó đảo ngược có ADR. `node scripts/check-docs.mjs` xanh (cũng chạy trong CI).
 - `commands.check` xanh.
 - `commands.e2e` xanh nếu có sửa giao diện và dự án có khai báo lệnh này.
 - Mọi yêu cầu làm trên nhánh này đã có trạng thái cuối trong `docs/10-nhat-ky-yeu-cau.md`, kể cả dòng YC của chính lần hoàn tất này.
@@ -53,7 +54,7 @@ Tìm thiếu sót **có bằng chứng**, nguồn theo thứ tự:
 2. Những gì lần làm việc này để lộ ra: công cụ hỏng, bước thủ công lặp lại, tài liệu lệch code.
 3. Sổ khoảng trống đã có: checklist thiết lập ở `docs/13` mục 13 (bảo mật), mục 📝 ở `docs/09` (có thể nâng thành 🛡️ bằng lint/test/hook), mục chưa làm trong tài liệu của stack.
 
-Mỗi đề xuất phải được đối chiếu với code hiện tại (tài liệu có thể đã cũ; mục đã làm thì bỏ). Chọn **3–5** đề xuất có tác động lớn nhất, xếp theo rủi ro giảm được. Mỗi đề xuất gồm: vấn đề kèm bằng chứng (`file:dòng` hoặc mục tài liệu), vì sao đáng làm, cách làm, công sức (nhỏ / vừa / lớn).
+Mỗi đề xuất phải được đối chiếu với code hiện tại (tài liệu có thể đã cũ; mục đã làm thì bỏ). Đề xuất sửa hay bỏ code cũ thì trước hết nêu **lý do người viết trước làm vậy** (tra theo `docs/14` mục "Trước khi xóa hay sửa"), rồi mới nói vì sao nó không còn đúng; không tìm ra lý do thì ghi rõ và để chủ dự án quyết. Đề xuất thêm công nghệ thì ưu tiên thứ phổ biến (`AGENTS.md` mục "Công nghệ"). Chọn **3–5** đề xuất có tác động lớn nhất, xếp theo rủi ro giảm được. Mỗi đề xuất gồm: vấn đề kèm bằng chứng (`file:dòng` hoặc mục tài liệu), vì sao đáng làm, cách làm, công sức (nhỏ / vừa / lớn).
 
 Đây là đề xuất: chỉ làm khi chủ dự án chọn.
 
