@@ -18,5 +18,6 @@
     { "match": "\\.(ts|tsx|js|mjs)$", "run": ["pnpm", "exec", "eslint", "--fix", "{file}"], "blocking": true }
   ],
   "ignoreSegments": ["dist", ".vinext", ".cloudflare", "drizzle"],
-  "tests": { "files": "\\.(test|spec)\\.tsx?$" }
+  "tests": { "files": "\\.(test|spec)\\.tsx?$" },
+  "boundaries": { "public": ["index", "queries", "actions", "schemas", "types"] }
 }

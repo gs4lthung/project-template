@@ -16,9 +16,14 @@ Vẽ hay cập nhật: skill `so-do`.
 
 Thêm sơ đồ toàn hệ thống mới (component, use case, domain, ERD, data flow) thì thêm một dòng vào bảng này.
 
-## Sơ đồ của từng tính năng
+## Bản đồ tính năng
 
-Sơ đồ state, sequence, activity của một tính năng nằm ở `README.md` trong thư mục code của tính năng đó, cạnh code.
+Đọc bảng này trước khi sửa để biết tính năng nằm ở đâu và đụng tới những gì, thay vì lục cả repo. Chi tiết (NV áp
+dụng, sơ đồ state, sequence, activity) ở `README.md` trong thư mục của từng tính năng, cạnh code.
 
-| Tính năng | README | Sơ đồ có trong đó |
-| --------- | ------ | ----------------- |
+Thêm hay đổi tên thư mục `features/<tên>/` thì thêm hay sửa dòng ở đây trong cùng PR: `node scripts/check-docs.mjs`
+báo lỗi khi thư mục tính năng chưa có dòng hoặc chưa có `README.md`. Cột "Dùng tính năng" ghi tính năng khác mà nó gọi
+(chỉ qua phần công khai, `docs/06`).
+
+| Tính năng | Thư mục | Làm gì | Dùng tính năng | Sơ đồ trong README |
+| --------- | ------- | ------ | -------------- | ------------------ |

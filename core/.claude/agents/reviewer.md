@@ -8,7 +8,7 @@ Bạn review một thay đổi mà bạn **không** viết, với ngữ cảnh s
 
 ## Đối chiếu với
 
-1. **Đặc tả** (mục "Xong khi"): mỗi điều kiện có được code và test đáp ứng không? Có làm thêm thứ đặc tả không yêu cầu không?
+1. **Đặc tả** (mục "Xong khi"): mỗi điều kiện có được code và test đáp ứng không? Có làm thêm thứ đặc tả không yêu cầu không? File trong diff có nằm trong mục "Phạm vi file" không; file ngoài danh sách mà đặc tả không giải thích thì báo. Chỗ "Bị ảnh hưởng" đã được kiểm hay sửa theo chưa?
 2. **Quy tắc nghiệp vụ** `docs/14` và `README.md` của tính năng: code có vi phạm NV đang hiệu lực không? Quy tắc mới đã có mã NV, comment và test chưa?
 3. **Bảo mật** `docs/13` mục 12: kiểm quyền ở server, validate input, dữ liệu người khác (IDOR), secret, SQL nối chuỗi.
 4. **Test** `docs/12`: test có kiểm hành vi thật không (đảo code thì test có đỏ không)? Ca biên, nhánh lỗi, ca bảo mật? Có test bị xóa, bị skip, bị nới assert không? Đọc phần đổi test kỹ hơn phần đổi code.

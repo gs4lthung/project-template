@@ -27,6 +27,7 @@ node scripts/git-flow.mjs ship                       # đẩy nhánh lên GitHub
 
 - Một nhánh chỉ làm **một** yêu cầu trong [nhật ký yêu cầu](./10-nhat-ky-yeu-cau.md). Ghi tên nhánh vào cột "Nhánh".
 - Tên nhánh tiếng Việt không dấu, `kebab-case`. Script tự bỏ dấu: `node scripts/git-flow.mjs start fix "Lỗi lọc khu vực"` → `fix/loi-loc-khu-vuc`.
+- PR nhỏ: khoảng dưới 400 dòng code, không chạm quá 3 tính năng. Lớn hơn thì tách theo lát cắt của đặc tả. CI cảnh báo khi vượt (`scripts/check-pr-size.mjs`, ngưỡng ở `stack.json` → `prSize`), không chặn.
 - PR chỉ được gộp khi CI xanh. Gộp kiểu **squash** để mỗi yêu cầu là một commit trên staging.
 - **Ngoại lệ: chuỗi PR xếp chồng** (nhánh sau tách từ nhánh trước). Gộp theo thứ tự từ dưới lên, kiểu **merge commit**: đổi base của PR kế tiếp sang `staging` (`gh pr edit <số> --base staging`) rồi `gh pr merge <số> --merge`. Squash từng PR sẽ khiến PR sau mang lại commit của PR trước, dễ xung đột. Gộp xong nên hủy các lượt CI cũ trên `staging`, chỉ giữ lượt của lần gộp cuối. Tránh để chuỗi dài: gộp sau vài PR.
 - Xóa nhánh sau khi gộp (bật "Automatically delete head branches" trên GitHub).
@@ -78,6 +79,7 @@ Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên modu
 ## 7. CI
 
 - Mọi PR và mỗi lần push chạy `commands.check` và build; E2E nếu dự án có.
+- Mọi PR chạy thêm: ranh giới tính năng (`check-boundaries`, chặn), truy vết tài liệu (`check-docs`, chặn), kích thước PR (`check-pr-size`, chỉ cảnh báo).
 - **Quét secret bằng gitleaks**: job riêng trong CI quét toàn bộ lịch sử git trên mỗi PR và mỗi lần push. GitHub secret scanning cần gói trả phí cho repo private, nên gitleaks là lớp quét chính.
 - Deploy tự động (khi bật): đẩy lên `staging` → chạy migration rồi deploy staging; đẩy lên `main` → deploy production. Token deploy để trong GitHub Secrets, không bao giờ trong code. Chi tiết theo stack.
 

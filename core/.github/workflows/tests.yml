@@ -3,6 +3,7 @@ name: Test và truy vết
 # - Commit fix(...) phải đi kèm test tái hiện lỗi (docs/12 mục 5). Mẫu nhận diện file test: stack.json → tests.
 # - Không xóa/skip test, không thêm comment tắt lint hay tắt kiểm tra kiểu để cho qua (docs/12 mục 9).
 # - Mã NV/YC/ADR nhắc trong code phải có trong sổ; quy tắc NV đang hiệu lực phải có test (docs/14).
+# - Tính năng không import vào bên trong tính năng khác (docs/06); PR lớn thì cảnh báo (docs/11 mục 2).
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -36,3 +37,9 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
       - name: Truy vết code ↔ tài liệu
         run: node scripts/check-docs.mjs
+      - name: Ranh giới tính năng
+        run: node scripts/check-boundaries.mjs
+      - name: Kích thước PR (chỉ cảnh báo)
+        run: node scripts/check-pr-size.mjs "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}

@@ -56,6 +56,8 @@ Cấu hình phẳng (`eslint.config.js`) với `typescript-eslint` `strictTypeCh
 | `apps/*/components/ui/**` | Mọi thứ ngoài `components/ui` và `lib/`                                    |
 | `apps/*/features/**`      | `@/app/*`                                                                  |
 
+Giữa các tính năng: `features/<a>` chỉ import `index`, `queries`, `actions`, `schemas`, `types` của `features/<b>` (`stack.json` → `boundaries.public`), không import `components/` hay file bên trong. Chặn bằng `scripts/check-boundaries.mjs` (hook Stop và CI), không bằng ESLint, vì luật phụ thuộc vào tính năng của chính file đang import.
+
 ### 3.3 Chặn bằng `no-restricted-syntax`
 
 - **Màu thô:** class màu mặc định của Tailwind (`bg-blue-600`, `text-slate-500`, `text-white`…) và mã màu trong giá trị tùy ý (`bg-[#...]`, `rgba(`). Kiểm cả chuỗi thường lẫn template literal (`cva`, `cn(\`…\`)`).

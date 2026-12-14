@@ -3,10 +3,11 @@
 //   node scripts/check-docs.mjs
 // Mã nhận diện: NV-<3+ chữ số> (docs/14), YC-<3+ chữ số> (docs/10), ADR-<4 chữ số> (file docs/quyet-dinh/<số>-*.md).
 // Chỉ quét file code (bỏ docs/ và *.md: tài liệu có mã ví dụ). Test nhận diện theo stack.json → tests.
-import { execFileSync } from "node:child_process";
+// Bản đồ tính năng (docs/15 mục 2): mỗi thư mục `features/<x>/` có README.md và có một dòng trong bảng tính năng của
+// docs/thiet-ke/README.md, để agent đọc bản đồ là biết sửa ở đâu thay vì lục cả repo.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { readStack, ROOT } from "./lib/stack.mjs";
+import { featureOf, listProjectFiles, readStack, ROOT } from "./lib/stack.mjs";
 
 const RULES_FILE = "docs/14-quy-tac-nghiep-vu.md";
 const REQUESTS_FILE = "docs/10-nhat-ky-yeu-cau.md";
@@ -14,16 +15,23 @@ const DECISIONS_DIR = "docs/quyet-dinh";
 const ACTIVE_STATUS = "hiệu lực";
 const REFERENCE = /\b(NV-\d{3,}|YC-\d{3,}|ADR-\d{4})\b/g;
 const SKIPPED = (file) => file.startsWith("docs/") || file.endsWith(".md");
+const FEATURE_MAP = "docs/thiet-ke/README.md";
 
 const readText = (file) => {
   const full = path.join(ROOT, file);
   return existsSync(full) ? readFileSync(full, "utf8") : "";
 };
 
-function listCodeFiles() {
-  const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" });
-  const files = [...git("ls-files").split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n")];
-  return [...new Set(files.filter(Boolean))].filter((file) => !SKIPPED(file) && existsSync(path.join(ROOT, file)));
+/** Lỗi bản đồ tính năng: thư mục tính năng thiếu README.md hoặc chưa có trong bảng của docs/thiet-ke/README.md. */
+function featureMapErrors(files) {
+  const features = [...new Set(files.map(featureOf).filter(Boolean))];
+  const map = readText(FEATURE_MAP);
+  return features.flatMap((feature) => [
+    ...(files.includes(`${feature}/README.md`)
+      ? []
+      : [`${feature}/: thiếu README.md (mô tả, NV áp dụng, sơ đồ; docs/15)`]),
+    ...(!map || map.includes(feature) ? [] : [`${FEATURE_MAP}: bảng tính năng chưa có dòng cho \`${feature}\``]),
+  ]);
 }
 
 /** Đọc file code; file nhị phân (có byte 0) trả về rỗng. */
@@ -37,7 +45,10 @@ function tableIds(text, prefix) {
   const rows = text.split("\n").filter((line) => line.startsWith(`| ${prefix}-`));
   return new Map(
     rows.map((line) => {
-      const cells = line.split("|").map((cell) => cell.trim()).filter(Boolean);
+      const cells = line
+        .split("|")
+        .map((cell) => cell.trim())
+        .filter(Boolean);
       return [cells[0], cells.at(-1) ?? ""];
     }),
   );
@@ -58,15 +69,17 @@ function main() {
   const rules = tableIds(readText(RULES_FILE), "NV");
   const known = new Set([...rules.keys(), ...tableIds(readText(REQUESTS_FILE), "YC").keys(), ...decisionIds()]);
   const tests = readStack()?.tests;
-  const errors = [];
+  const files = listProjectFiles();
+  const errors = featureMapErrors(files);
   const testedRules = new Set();
 
-  for (const file of listCodeFiles()) {
+  for (const file of files.filter((item) => !SKIPPED(item))) {
     const text = readCode(file);
     const testFile = isTestFile({ file, text, tests });
     text.split("\n").forEach((line, index) => {
       for (const [id] of line.matchAll(REFERENCE)) {
-        if (!known.has(id)) errors.push(`${file}:${index + 1}: ${id} không có trong sổ (docs/14, docs/10, docs/quyet-dinh)`);
+        if (!known.has(id))
+          errors.push(`${file}:${index + 1}: ${id} không có trong sổ (docs/14, docs/10, docs/quyet-dinh)`);
         if (testFile) testedRules.add(id);
       }
     });

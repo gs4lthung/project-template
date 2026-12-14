@@ -28,7 +28,7 @@ Lệnh thật nằm trong `stack.json` (`commands.install`, `dev`, `check`, `e2e
 - Yêu cầu hay câu trả lời của chủ dự án hiểu được theo nhiều cách cho ra kết quả khác nhau: hỏi lại bằng các cách hiểu cụ thể ("ý bạn là (a) … hay (b) …?"), không tự đoán rồi làm. Câu đã hỏi mà chưa được trả lời thì giữ lại và nhắc lại ở tin nhắn kế tiếp, không tự chọn thay.
 - Chủ dự án sửa theo kiểu "tôi muốn X hơn" mà còn đúng cho lần sau: ghi vào `docs/16-so-thich.md`.
 - Quy tắc nghiệp vụ là hàm thuần (không I/O, giờ hiện tại truyền vào) có unit test. Vỏ ngoài theo thứ tự: kiểm quyền → validate → đọc → hàm thuần → ghi (transaction nếu nhiều lệnh) → audit.
-- Code của một tính năng nằm chung một thư mục cùng test và `README.md`. Cần đụng tính năng khác thì nói rõ vì sao.
+- Code của một tính năng nằm chung một thư mục cùng test và `README.md`. Trước khi sửa, đọc bản đồ tính năng (`docs/thiet-ke/README.md`) để tìm đúng chỗ. Tính năng khác chỉ dùng qua phần công khai của nó (máy chặn import vào bên trong); cần đụng tính năng khác thì nói rõ vì sao.
 - Sửa bug: viết test tái hiện, thấy đỏ, rồi mới sửa. Thao tác có kiểm quyền thì có ca bảo mật.
 - Code cũ trông thừa hay lạ: tìm lý do trước (mã NV/YC/ADR trong comment, `git log -S`, `git blame`, `docs/09`). Đề xuất đổi phải nêu được lý do ban đầu; không tìm ra thì hỏi chủ dự án.
 - Chọn công nghệ phổ biến; thứ ít phổ biến phải có ADR. Dependency mới: nói lý do, kiểm tra đúng tên, lượt dùng, người bảo trì.

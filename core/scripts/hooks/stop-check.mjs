@@ -1,5 +1,5 @@
-// Hook Stop của Claude Code: trước khi agent dừng lượt, chạy kiểm tra nhanh (stack.json → commands.stopCheck, không có
-// thì commands.check). Đỏ thì exit 2: Claude Code chặn việc dừng và đưa lỗi (stderr) lại cho agent sửa tiếp.
+// Hook Stop của Claude Code: trước khi agent dừng lượt, chạy kiểm tra nhanh (scripts/check-boundaries.mjs, rồi
+// stack.json → commands.stopCheck, không có thì commands.check). Đỏ thì exit 2: Claude Code chặn việc dừng và đưa lỗi (stderr) lại cho agent sửa tiếp.
 // Vì sao là hook chứ không chỉ là dòng "chạy check trước khi báo xong" trong CLAUDE.md: chỉ dẫn được làm theo phần lớn
 // thời gian, không phải mọi lần; việc bắt buộc thì để máy thi hành (tài liệu Claude Code, Böckeler 2026).
 // Bỏ qua khi: không có thay đổi chưa commit, chỉ đổi file .md, thay đổi y hệt lần đã xanh trước đó (lưu dấu trong .git),
@@ -48,8 +48,10 @@ function changeFingerprint(statusLines) {
 
 const input = readInput();
 const stack = readStack();
-const command = stack?.commands.stopCheck ?? stack?.commands.check;
-if (input.stop_hook_active || process.env.CLAUDE_STOP_CHECK === "0" || !command) process.exit(0);
+const stackCommand = stack?.commands.stopCheck ?? stack?.commands.check;
+if (input.stop_hook_active || process.env.CLAUDE_STOP_CHECK === "0" || !stackCommand) process.exit(0);
+// Ranh giới tính năng chạy trước: rẻ, và bắt sớm việc sửa lan sang tính năng khác (docs/06).
+const command = `node scripts/check-boundaries.mjs && ${stackCommand}`;
 
 const statusLines = git(["status", "--porcelain", "--untracked-files=all"]).split("\n").filter(Boolean);
 const codeChanged = statusLines.some((line) => !statusPath(line).endsWith(".md"));

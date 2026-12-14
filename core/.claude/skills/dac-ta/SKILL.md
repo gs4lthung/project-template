@@ -52,6 +52,11 @@ File `docs/dac-ta/YC-<số>-<tên-ngắn>.md`, **dưới khoảng 200 dòng**:
 
 - [ ] <điều kiện kiểm được: input → kết quả, kể cả ca lỗi và ca không có quyền>
 
+## Phạm vi file
+
+- Sửa: <file, thư mục sẽ sửa hay thêm>
+- Bị ảnh hưởng: <chỗ khác đang dùng code sắp đổi (tìm bằng grep), sẽ kiểm hay sửa theo>
+
 ## Lát cắt
 
 1. <lát mỏng chạy được đầu-cuối (giao diện → logic → dữ liệu), không làm theo từng tầng>
@@ -72,6 +77,8 @@ File `docs/dac-ta/YC-<số>-<tên-ngắn>.md`, **dưới khoảng 200 dòng**:
 
 - <điều agent tự quyết vì chưa kịp hỏi hoặc người dùng nói "tùy bạn", kèm lý do>
 ```
+
+"Phạm vi file" lấy từ code thật, không đoán: đọc bản đồ tính năng (`docs/thiet-ke/README.md`), rồi grep tên hàm, bảng, route sắp đổi để tìm mọi chỗ đang dùng. Ở dự án lớn đây là chỗ hay sai nhất: sửa một nơi mà không biết còn nơi khác phụ thuộc. Khi làm, cần sửa file ngoài danh sách thì cập nhật đặc tả và nói rõ lý do.
 
 Mỗi điều "Xong khi" phải kiểm được bằng test hoặc chạy thử: đó là đầu vào cho skill `thiet-ke-test` và cho subagent `reviewer`, `verifier`.
 
