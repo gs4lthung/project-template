@@ -14,6 +14,7 @@ Quy tắc cho mọi agent (và người) làm việc trong repo này. File này 
 | Sửa một tính năng                              | `README.md` trong thư mục của tính năng                         |
 | Nhánh, commit, PR                              | `docs/11-quy-trinh-git.md`                                      |
 | Sơ đồ, quyết định kỹ thuật (ADR), đặc tả       | `docs/15-so-do-thiet-ke.md`, `docs/quyet-dinh/`, `docs/dac-ta/` |
+| Làm tính năng mới, giao diện                   | `docs/16-so-thich.md` (gu của chủ dự án)                        |
 
 <!-- STACK:DOCS -->
 
@@ -23,7 +24,9 @@ Lệnh thật nằm trong `stack.json` (`commands.install`, `dev`, `check`, `e2e
 
 ## Cách làm
 
-- Mỗi yêu cầu thay đổi: thêm một dòng vào đầu `docs/10-nhat-ky-yeu-cau.md` (trạng thái `đang làm`) **trước khi làm**, xong thì cập nhật. Yêu cầu không nhỏ thì viết đặc tả trước (`docs/dac-ta/`).
+- Mỗi yêu cầu thay đổi: thêm một dòng vào đầu `docs/10-nhat-ky-yeu-cau.md` (trạng thái `đang làm`) **trước khi làm**, xong thì cập nhật. Yêu cầu không nhỏ hay làm từ đầu thì viết đặc tả trước (`docs/dac-ta/`): nhắc lại điều đã hiểu, hỏi trắc nghiệm có phương án đề xuất, làm lát đầu tiên rồi dừng cho chủ dự án xem.
+- Yêu cầu hay câu trả lời của chủ dự án hiểu được theo nhiều cách cho ra kết quả khác nhau: hỏi lại bằng các cách hiểu cụ thể ("ý bạn là (a) … hay (b) …?"), không tự đoán rồi làm. Câu đã hỏi mà chưa được trả lời thì giữ lại và nhắc lại ở tin nhắn kế tiếp, không tự chọn thay.
+- Chủ dự án sửa theo kiểu "tôi muốn X hơn" mà còn đúng cho lần sau: ghi vào `docs/16-so-thich.md`.
 - Quy tắc nghiệp vụ là hàm thuần (không I/O, giờ hiện tại truyền vào) có unit test. Vỏ ngoài theo thứ tự: kiểm quyền → validate → đọc → hàm thuần → ghi (transaction nếu nhiều lệnh) → audit.
 - Code của một tính năng nằm chung một thư mục cùng test và `README.md`. Cần đụng tính năng khác thì nói rõ vì sao.
 - Sửa bug: viết test tái hiện, thấy đỏ, rồi mới sửa. Thao tác có kiểm quyền thì có ca bảo mật.
