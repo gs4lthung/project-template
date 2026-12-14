@@ -98,6 +98,7 @@
 - **Dependabot** mở PR cập nhật phụ thuộc và action định kỳ vào `staging`; bật Dependabot alerts và security updates. Quy trình xử lý PR ở `docs/11` mục 5.
 - **Audit phụ thuộc** bằng lệnh audit của trình quản lý gói hoặc công cụ quét trên mỗi PR. Phụ thuộc gián tiếp bị gói cha khóa phiên bản thì vá bằng `overrides`.
 - **Quét secret bằng gitleaks** trong CI, quét toàn bộ lịch sử git trên mỗi PR và mỗi lần push.
+- **Quét secret trước khi commit** (`.githooks/pre-commit` → `scripts/hooks/secret-scan.mjs`): chặn file env, khóa riêng và mẫu khóa phổ biến ngay trên máy, chạy thêm gitleaks nếu máy đã cài. Secret đã lên remote thì phải thay, nên chặn sớm rẻ hơn nhiều. Dương tính giả: thêm `gitleaks:allow` vào cuối dòng.
 - GitHub Actions: dùng action chính chủ, ghim theo commit SHA kèm chú thích phiên bản (`@<sha> # v4.4.0`), workflow khai báo `permissions: contents: read`.
 
 ## 10. Log, audit và giám sát
@@ -182,7 +183,19 @@ Ai phát hiện cũng làm bước 1 ngay, rồi báo chủ dự án. Sau mỗi 
 - [ ] Giám sát lỗi và cảnh báo sự kiện lạm dụng, cảnh báo chi phí
 - [ ] Lockfile cố định ở CI; chỉ cho script cài đặt của gói đã duyệt
 - [ ] Dependabot (cập nhật, alerts, security updates) và audit phụ thuộc
-- [ ] Quét secret bằng gitleaks trong CI
+- [ ] Quét secret bằng gitleaks trong CI và ở hook pre-commit
 - [ ] GitHub Actions ghim SHA, `permissions` tối thiểu
-- [ ] Hook `pre-push` chặn đẩy thẳng `main`/`staging` (hoặc branch protection nếu gói GitHub có)
+- [ ] Ruleset GitHub cho `main`/`staging` (`node scripts/bao-ve-nhanh.mjs`) nếu gói có; luôn có hook `pre-push`
+- [ ] AI agent chạy với deny rule của `.claude/settings.json`; chạy không giám sát thì trong sandbox hoặc container (mục 14)
 - [ ] Dịch vụ chạy ở máy (DB…) chỉ nghe trên `127.0.0.1`
+
+## 14. Làm việc với AI agent
+
+Agent đọc được mọi thứ nó chạm tới và chạy lệnh bằng quyền của người dùng. Quy tắc viết trong tài liệu chỉ được làm theo phần lớn thời gian, nên việc **không được phép xảy ra** phải do máy chặn.
+
+- **Deny rule** trong `.claude/settings.json` (commit cùng repo, áp cho cả nhóm): không đọc file env và khóa riêng, không `git push --force`, không đẩy thẳng `main`/`staging`, không `--no-verify`, không `git remote add` hay `set-url`, không `gh pr merge`. Lệnh xóa thay đổi (`git reset --hard`, `git clean`) phải hỏi. Thêm quyền riêng của máy mình vào `.claude/settings.local.json` (không commit), không nới deny rule chung.
+- Deny rule của công cụ Read **không** chặn được lệnh shell đọc file (`cat .env`). Lớp chặn thật là **sandbox**: macOS, Linux, WSL2 bật bằng `/sandbox` trong Claude Code (giới hạn file và mạng cho mọi lệnh Bash). Windows thuần chưa có sandbox: làm việc trong WSL2 hoặc dev container khi cần mức an toàn này.
+- **Chạy không giám sát** (`--dangerously-skip-permissions`, chế độ tự duyệt, agent chạy theo lịch hay trên cloud) chỉ trong container hoặc máy ảo không có secret thật, mạng giới hạn, và repo đã có ruleset phía GitHub (`docs/11` mục 6). Không bao giờ chạy như vậy trên máy có khóa production.
+- **Bộ ba nguy hiểm**: không để một phiên agent cùng lúc (1) đọc nội dung không tin cậy (web, issue, email, file tải về), (2) truy cập dữ liệu riêng hoặc secret và (3) gửi được dữ liệu ra ngoài (push, gọi mạng). Nội dung đọc từ ngoài có thể chứa lệnh ẩn bảo agent đẩy repo hay secret đi nơi khác.
+- **MCP server** là code chạy bằng quyền của bạn và mô tả công cụ của nó đi thẳng vào ngữ cảnh agent: chỉ thêm server từ nguồn tin cậy, ghi lý do như một dependency (mục 9). Có CLI tương đương (`gh`, CLI của DB) thì ưu tiên CLI.
+- Agent **không tự gộp PR**, không tự phát hành: người chịu trách nhiệm mỗi lần gộp (`docs/11` mục 5).

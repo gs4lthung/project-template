@@ -6,6 +6,7 @@
     "dev": "pnpm dev",
     "format": "pnpm format",
     "check": "pnpm check",
+    "stopCheck": "pnpm typegen && pnpm lint && pnpm typecheck && pnpm test",
     "e2e": "pnpm e2e",
     "preCommit": "pnpm exec lint-staged"
   },

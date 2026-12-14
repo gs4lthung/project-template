@@ -55,7 +55,10 @@ Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên modu
 
 - **Tự động hoàn tất**: làm xong một thay đổi đạt "định nghĩa xong" (`AGENTS.md`) thì agent **tự** commit, `node scripts/git-flow.mjs ship` (đẩy nhánh, mở hoặc cập nhật PR vào `staging`), theo dõi CI, rồi rà soát thiếu sót của dự án và đề xuất cải tiến. Không cần chờ người dùng bảo. Với Claude Code: skill `hoan-tat` (`.claude/skills/hoan-tat/SKILL.md`).
 - Làm việc luôn trên nhánh riêng tạo bằng `node scripts/git-flow.mjs start`. `main` và `staging` chỉ nhận PR; `ship` chặn đẩy thẳng.
-- **Hook `pre-push`** (`.githooks/pre-push`) từ chối mọi `git push` lên `main` hoặc `staging`, kể cả lệnh xóa nhánh. Repo private trên GitHub Free không có branch protection hay rulesets (API trả 403 "Upgrade to GitHub Pro"), nên hook là lớp chặn duy nhất, và **chỉ có tác dụng trên máy đã cài hook** (chạy `commands.install`). Muốn bảo vệ thật trên server thì phải nâng gói GitHub.
+- **Ba lớp chặn đẩy thẳng `main`/`staging`:**
+  1. Ruleset phía GitHub (`node scripts/bao-ve-nhanh.mjs`, mục 6): lớp duy nhất không vượt qua được, kể cả agent chạy trên cloud hay theo lịch. Repo private trên GitHub Free không có (API trả 403 "Upgrade to GitHub Pro"); repo public hoặc gói Pro/Team thì **bắt buộc bật**.
+  2. Hook `pre-push` (`.githooks/pre-push`) từ chối mọi `git push` lên `main` hoặc `staging`, kể cả xóa nhánh. Chỉ có tác dụng trên máy đã cài hook (`commands.install`).
+  3. Deny rule trong `.claude/settings.json`: Claude Code không chạy được `git push --force`, push thẳng `main`/`staging`, `--no-verify` (bỏ qua hook), `git remote add`, `gh pr merge`.
 - Gộp PR và phát hành (`release`) là quyền của chủ dự án: agent chỉ báo link PR và trạng thái CI.
 - Trước khi commit: `commands.check` xanh, và `commands.e2e` xanh nếu có sửa giao diện.
 - **PR của Dependabot:**
@@ -67,7 +70,7 @@ Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên modu
 ## 6. Thiết lập một lần trên GitHub
 
 1. Tạo repo riêng tư trên GitHub, rồi: `git remote add origin <url>` → `git push -u origin main staging`.
-2. Nếu gói GitHub có branch protection: **Settings → Branches → Add rule** cho `main` và `staging`: bắt buộc qua PR, bắt buộc các job CI xanh, không cho đẩy thẳng. Gói Free với repo private thì dựa vào hook `pre-push` (mục 5).
+2. Bảo vệ nhánh phía server: `node scripts/bao-ve-nhanh.mjs --checks "<tên job CI>,…"` tạo ruleset cho `main` và `staging` (bắt buộc qua PR, không đẩy ép, không xóa, các job CI đã nêu phải xanh, không ai được vượt rào). Gói Free với repo private thì script báo không hỗ trợ; khi đó dựa vào hook `pre-push` và deny rule (mục 5).
 3. **Settings → General**: bật "Automatically delete head branches", chỉ để "Squash merge" và "Merge commit".
 4. Bật Dependabot alerts và security updates.
 

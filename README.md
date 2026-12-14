@@ -11,6 +11,10 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
   Sổ quy tắc nghiệp vụ (`docs/14`, mã NV), ADR (`docs/quyet-dinh/`), quy chuẩn sơ đồ (`docs/15`: C4, deployment,
   use case, domain, ERD, data flow, state, sequence, activity bằng Mermaid) kèm skill `so-do`; sơ đồ container và
   deployment do stack vẽ sẵn (`docs/thiet-ke/`). CI kiểm mã NV/YC/ADR trong code có trong sổ (`scripts/check-docs.mjs`).
+  Lớp thi hành cho AI agent: deny rule trong `.claude/settings.json` (đẩy ép, đẩy thẳng `main`/`staging`,
+  `--no-verify`, gộp PR, đọc file env), hook Stop chạy `commands.stopCheck` trước khi agent dừng, hook pre-commit quét
+  secret, CI chặn xóa/skip test và comment tắt lint (`scripts/check-test-weakening.mjs`), script bật ruleset GitHub
+  (`scripts/bao-ve-nhanh.mjs`). Hướng dẫn sandbox và chạy không giám sát ở `docs/13` mục 14.
 - **Stack** (`stacks/<tên>/`): phần riêng của một công nghệ. Gồm lệnh, quy chuẩn kỹ thuật, khung code chạy được và CI.
 
 ## Stack có sẵn

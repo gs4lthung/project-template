@@ -6,6 +6,7 @@
     "dev": "npm run dev",
     "format": "npm run format",
     "check": "npm run check",
+    "stopCheck": "npm run typecheck && npm run lint && npm run test",
     "e2e": "npm run e2e",
     "preCommit": "npx lint-staged"
   },

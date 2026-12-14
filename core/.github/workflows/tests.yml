@@ -1,6 +1,7 @@
 name: Test và truy vết
 
 # - Commit fix(...) phải đi kèm test tái hiện lỗi (docs/12 mục 5). Mẫu nhận diện file test: stack.json → tests.
+# - Không xóa/skip test, không thêm comment tắt lint hay tắt kiểm tra kiểu để cho qua (docs/12 mục 9).
 # - Mã NV/YC/ADR nhắc trong code phải có trong sổ; quy tắc NV đang hiệu lực phải có test (docs/14).
 on:
   pull_request:
@@ -25,6 +26,11 @@ jobs:
       # Mô tả PR đi qua biến môi trường, không chèn thẳng vào lệnh shell (tránh chèn lệnh từ nội dung PR).
       - name: Commit fix có test
         run: node scripts/check-tests.mjs "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+      - name: Không làm yếu kiểm tra
+        run: node scripts/check-test-weakening.mjs "origin/$BASE_REF"
         env:
           BASE_REF: ${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}

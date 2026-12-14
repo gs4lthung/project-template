@@ -78,7 +78,8 @@ Mỗi khi người dùng yêu cầu thay đổi (tính năng, giao diện, nghi�
 
 - Không thêm dependency mới khi chưa nói lý do. Kiểm tra package có đáng tin không trước khi thêm: đúng tên (công cụ sinh code từng tự cài nhầm package lạ), lượt dùng, lần phát hành gần nhất, người bảo trì. Không có lựa chọn phổ biến thì viết ADR.
 - Không xóa hay viết lại code cũ chỉ vì trông lạ khi chưa tìm ra lý do nó tồn tại (xem "Code cũ" ở trên).
-- Không tắt quy tắc lint hay dùng cú pháp bỏ qua lỗi kiểu để cho qua. Sửa đúng gốc lỗi.
+- Không tắt quy tắc lint, dùng cú pháp bỏ qua lỗi kiểu, xóa hay skip test để cho qua. Sửa đúng gốc lỗi (CI chặn, `docs/12` mục 9).
+- Không bỏ qua hook (`--no-verify`), không đọc file env hay khóa riêng, không đổi remote. Lệnh bị chặn thì báo người dùng, không tìm đường vòng (`docs/13` mục 14).
 - Không sửa migration đã chạy. Tạo migration mới.
 - Không mở rộng phạm vi ngoài yêu cầu. Ưu tiên giải pháp đơn giản nhất (YAGNI).
 - Không commit thẳng lên `main` hay `staging`, không tự gộp PR. Mọi thay đổi đi qua nhánh riêng (`node scripts/git-flow.mjs start`) và PR (xem `docs/11`).

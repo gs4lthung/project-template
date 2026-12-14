@@ -10,7 +10,7 @@ const STACK_FILE = path.join(ROOT, "stack.json");
  * @typedef {{ match: string, run: string[], blocking?: boolean }} FileHook
  * @typedef {{
  *   name: string,
- *   commands: { install: string, dev?: string, format?: string, check: string, e2e?: string, preCommit?: string },
+ *   commands: { install: string, dev?: string, format?: string, check: string, stopCheck?: string, e2e?: string, preCommit?: string },
  *   fileHooks?: FileHook[],
  *   ignoreSegments?: string[],
  *   tests?: { files?: string, markers?: string },

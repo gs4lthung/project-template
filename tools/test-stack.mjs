@@ -69,7 +69,8 @@ if (!stack) {
 const project = createProject(stack);
 const { commands } = JSON.parse(readFileSync(path.join(project, "stack.json"), "utf8"));
 // --e2e: chạy cả test e2e (cần Chrome; stack có e2e không cần dịch vụ ngoài như DB).
-const steps = [commands.install, commands.format, commands.check];
+// stopCheck: lệnh hook Stop của Claude Code chạy; kiểm ở đây để lệnh khai báo sai không làm agent kẹt.
+const steps = [commands.install, commands.format, commands.check, commands.stopCheck];
 if (process.argv.includes("--e2e")) steps.push(commands.e2e);
 for (const step of steps.filter(Boolean)) run(step, project);
 console.log(`\n✓ Stack ${stack}: dựng, format và check đều xanh (${project})`);

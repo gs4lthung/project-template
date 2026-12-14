@@ -104,6 +104,11 @@ Bảng ca test (dán vào mô tả PR):
 - Test lúc xanh lúc đỏ là bug: sửa gốc, hoặc cách ly kèm ghi `docs/09`. Không xóa hay nới test đang đỏ để cho qua.
 - PR có commit `fix(...)` mà không đụng file test thì CI (`.github/workflows/tests.yml`) đỏ. Bản sửa thật sự không test
   được (sửa chữ, cấu hình) thì ghi `[không cần test]` kèm lý do trong mô tả PR.
+- Chiều ngược lại cũng bị chặn (`scripts/check-test-weakening.mjs`): tổng số ca test giảm, thêm `skip`/`only`/
+  `#[ignore]`, thêm comment tắt lint hay tắt kiểm tra kiểu (`eslint-disable`, `@ts-ignore`, `#[allow]`…) thì CI đỏ. Sửa
+  file cấu hình test, lint, mutation, CI thì CI cảnh báo để người review xem có hạ ngưỡng không. Có chủ đích (xóa test
+  trùng, luật không hợp) thì ghi `[nới kiểm tra]` kèm lý do trong mô tả PR. Người review đọc phần đổi test kỹ hơn phần
+  đổi code: agent dưới áp lực "cho xanh" hay sửa test thay vì sửa code.
 
 ## 10. Định nghĩa "xong" về kiểm thử
 

@@ -14,7 +14,7 @@ Lệnh của dự án đọc từ `stack.json` (`commands.check`, `commands.e2e`
 Đạt khi tất cả đúng, tính trên trạng thái code **sau lần sửa cuối cùng**:
 
 - Đang ở nhánh tính năng (`feat/…`, `fix/…`…). Đang ở `main`/`staging` thì tạo nhánh bằng `node scripts/git-flow.mjs start <loại> <tên>` trước (thay đổi chưa commit đi theo sang nhánh mới).
-- Có test theo `docs/12` mục 10 cho phần vừa đổi (logic mới, bug đã sửa, thao tác có kiểm quyền). Thiếu thì chạy skill `thiet-ke-test` trước. Kiểm nhanh: `node scripts/check-tests.mjs origin/staging` (cũng chạy trong CI).
+- Có test theo `docs/12` mục 10 cho phần vừa đổi (logic mới, bug đã sửa, thao tác có kiểm quyền). Thiếu thì chạy skill `thiet-ke-test` trước. Kiểm nhanh: `node scripts/check-tests.mjs origin/staging` và `node scripts/check-test-weakening.mjs origin/staging` (không xóa/skip test, không tắt lint; cả hai cũng chạy trong CI).
 - Tài liệu đi cùng code (`docs/15` mục 4, `docs/14`): quy tắc nghiệp vụ thêm/sửa đã vào `docs/14`; sơ đồ bị ảnh hưởng đã cập nhật (skill `so-do`); quyết định khó đảo ngược có ADR. `node scripts/check-docs.mjs` xanh (cũng chạy trong CI).
 - `commands.check` xanh.
 - `commands.e2e` xanh nếu có sửa giao diện và dự án có khai báo lệnh này.
