@@ -1,10 +1,16 @@
 #!/bin/sh
 # Chặn đẩy thẳng (hoặc xóa) main và staging từ máy này (docs/11).
 # Repo private trên GitHub Free không có branch protection, nên đây là lớp chặn duy nhất: mọi thay đổi đi qua PR.
+# Ngoại lệ: tạo nhánh lần đầu (trên remote chưa có nhánh đó, sha remote toàn số 0), để đẩy main và tạo staging
+# khi mới lập repo (README bước 4). Đã có rồi thì mọi lần đẩy sau đều phải qua PR.
 # git truyền vào stdin mỗi dòng: <ref local> <sha local> <ref remote> <sha remote>.
-while read -r _local_ref _local_sha remote_ref _remote_sha; do
+ZERO=0000000000000000000000000000000000000000
+while read -r _local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main | refs/heads/staging)
+      if [ "$remote_sha" = "$ZERO" ] && [ "$local_sha" != "$ZERO" ]; then
+        continue
+      fi
       branch="${remote_ref#refs/heads/}"
       echo "✗ Không đẩy thẳng lên '$branch'. Làm trên nhánh riêng (node scripts/git-flow.mjs start) rồi mở PR (node scripts/git-flow.mjs ship), xem docs/11." >&2
       exit 1
