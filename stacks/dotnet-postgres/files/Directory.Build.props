@@ -1,0 +1,28 @@
+<!-- Settings shared by every project. Change them here, not in each .csproj. -->
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>{{SLUG_PASCAL}}.$(MSBuildProjectName)</RootNamespace>
+    <AssemblyName>{{SLUG_PASCAL}}.$(MSBuildProjectName)</AssemblyName>
+    <IsPackable>false</IsPackable>
+
+    <!-- A warning is a failed build: the check command must stay clean. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- IDE0005 (unused using) only runs in the build when documentation files are generated.
+         CS1591 (missing XML comment) is turned off in .globalconfig. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Restore fails when a package, direct or transitive, has a known vulnerability of moderate or higher. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>moderate</NuGetAuditLevel>
+
+    <!-- Lets Linux (CI, Docker) restore and build the Windows-only desktop project. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+</Project>

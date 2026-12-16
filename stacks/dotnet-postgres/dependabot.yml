@@ -1,0 +1,33 @@
+# Gói NuGet (Directory.Packages.props) và công cụ dotnet (.config/dotnet-tools.json).
+- package-ecosystem: nuget
+  directory: /
+  target-branch: staging
+  schedule:
+    interval: weekly
+    day: monday
+    timezone: Asia/Ho_Chi_Minh
+  open-pull-requests-limit: 5
+  commit-message:
+    prefix: chore(deps)
+  groups:
+    minor-and-patch:
+      update-types: ["minor", "patch"]
+# Image gốc trong Dockerfile (dotnet sdk, aspnet) và docker-compose.yml (postgres).
+- package-ecosystem: docker
+  directory: /
+  target-branch: staging
+  schedule:
+    interval: weekly
+    day: monday
+    timezone: Asia/Ho_Chi_Minh
+  commit-message:
+    prefix: chore(docker)
+- package-ecosystem: docker-compose
+  directory: /
+  target-branch: staging
+  schedule:
+    interval: weekly
+    day: monday
+    timezone: Asia/Ho_Chi_Minh
+  commit-message:
+    prefix: chore(docker)

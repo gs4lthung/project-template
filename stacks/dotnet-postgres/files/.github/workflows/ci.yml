@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+
+# Quyền tối thiểu cho GITHUB_TOKEN: CI chỉ cần đọc code.
+permissions:
+  contents: read
+
+# Action ghim theo SHA của commit (thẻ phiên bản có thể bị dời sang code khác); Dependabot tự cập nhật SHA và chú thích.
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet tool restore
+      # Restore cũng kiểm lỗ hổng gói (NuGetAudit trong Directory.Build.props): có lỗ hổng từ mức moderate thì đỏ.
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build --no-restore
+      # Test server dựng PostgreSQL thật bằng Testcontainers; runner Ubuntu có sẵn Docker.
+      - run: dotnet test --no-build
+      # Dockerfile còn build được: lỗi ở đây chỉ lộ ra lúc deploy nếu không kiểm ở CI.
+      - run: docker build --tag {{SLUG}}-server:ci .

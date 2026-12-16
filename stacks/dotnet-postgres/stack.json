@@ -1,0 +1,15 @@
+{
+  "name": "dotnet-postgres",
+  "description": "C# .NET 10: ASP.NET Core + EF Core + PostgreSQL, WPF desktop app, xUnit v3 + Testcontainers, Docker Compose + Caddy on Ubuntu",
+  "commands": {
+    "install": "dotnet tool restore && dotnet restore && node scripts/hooks/setup.mjs",
+    "dev": "dotnet run --project src/Server",
+    "format": "dotnet format",
+    "check": "dotnet format --verify-no-changes && dotnet build --no-restore && dotnet test --no-build",
+    "stopCheck": "dotnet build --no-restore && dotnet test --no-build --project tests/Core.Tests",
+    "preCommit": "dotnet format whitespace --verify-no-changes"
+  },
+  "fileHooks": [{ "match": "\\.cs$", "run": ["dotnet", "format", "whitespace", "--folder", "--include", "{file}"] }],
+  "ignoreSegments": ["bin", "obj", "TestResults", "StrykerOutput"],
+  "tests": { "files": "^tests/.*\\.cs$", "markers": "\\[(Fact|Theory)\\b" }
+}

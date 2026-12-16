@@ -1,0 +1,6 @@
+<Window x:Class="{{SLUG_PASCAL}}.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{{TEN_DU_AN}}" Width="420" Height="200">
+  <TextBlock x:Name="Status" Margin="16" FontSize="16" TextWrapping="Wrap" />
+</Window>

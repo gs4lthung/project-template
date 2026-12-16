@@ -15,8 +15,17 @@ import { parseArgs } from "node:util";
 const TEMPLATE_ROOT = import.meta.dirname;
 const CORE_DIR = path.join(TEMPLATE_ROOT, "core");
 const STACKS_DIR = path.join(TEMPLATE_ROOT, "stacks");
-/** Token trong nội dung file. Tên mã có hai dạng: `ten-ma` (gói, image, file) và `ten_ma` (tên crate Rust, module). */
-const TOKENS = { name: "{{TEN_DU_AN}}", slug: "{{SLUG}}", slugSnake: "{{SLUG_SNAKE}}", owner: "{{CHU_SO_HUU}}" };
+/**
+ * Token trong nội dung file. Tên mã có ba dạng: `ten-ma` (gói, image, file), `ten_ma` (tên crate Rust, module) và
+ * `TenMa` (namespace, assembly .NET).
+ */
+const TOKENS = {
+  name: "{{TEN_DU_AN}}",
+  slug: "{{SLUG}}",
+  slugSnake: "{{SLUG_SNAKE}}",
+  slugPascal: "{{SLUG_PASCAL}}",
+  owner: "{{CHU_SO_HUU}}",
+};
 /** Chủ CODEOWNERS khi không có --owner và không hỏi được gh: giữ chỗ dễ thấy để sửa tay. */
 const OWNER_PLACEHOLDER = "@ten-github-cua-ban";
 /** Tên file chứa chuỗi này được đổi thành tên mã khi chép (ví dụ deploy/__SLUG__.service). */
@@ -58,6 +67,13 @@ function slugify(text) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+
+/** "ultravel-api" → "UltravelApi"; phần bắt đầu bằng số giữ nguyên ("api-2" → "Api2"). */
+export const pascalCase = (slug) =>
+  slug
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
 
 const toDestination = (relative, slug) => relative.replaceAll(SLUG_IN_PATH, slug);
 
@@ -299,7 +315,7 @@ function init({ stack, name, slug: slugOption, owner: ownerOption, target, force
   fillTokens({
     target,
     files: [...written, "AGENTS.md", "README.md"],
-    values: { name, slug, slugSnake: slug.replaceAll("-", "_"), owner },
+    values: { name, slug, slugSnake: slug.replaceAll("-", "_"), slugPascal: pascalCase(slug), owner },
   });
   writeTemplateMeta({
     target,

@@ -1,0 +1,42 @@
+# Production on the Ubuntu server: `docker compose up -d --build`.
+# Development: `docker compose up -d db` starts PostgreSQL only; run the server with `dotnet run --project src/Server`.
+# The server listens on 127.0.0.1 only; Caddy on the host terminates HTTPS and proxies to it.
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: {{SLUG_SNAKE}}
+      POSTGRES_USER: {{SLUG_SNAKE}}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-password}
+    # Port open on the machine only, for development and for backups. Never 0.0.0.0.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Data lives in a named volume, so it survives rebuilds. Back it up with pg_dump (docs/stack/trien-khai.md).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U {{SLUG_SNAKE}} -d {{SLUG_SNAKE}}"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 512m
+
+  server:
+    build: .
+    image: {{SLUG}}-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file: .env
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database={{SLUG_SNAKE}};Username={{SLUG_SNAKE}};Password=${POSTGRES_PASSWORD:-dev-only-password}
+    # Keep a runaway process from taking the whole server down.
+    mem_limit: 512m
+    cpus: 1.0
+
+volumes:
+  db-data:
