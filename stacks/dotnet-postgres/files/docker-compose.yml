@@ -1,5 +1,5 @@
 # Production on the Ubuntu server: `docker compose up -d --build`.
-# Development: `docker compose up -d db` starts PostgreSQL only; run the server with `dotnet run --project src/Server`.
+# Development: `cp .env.example .env` once, then `docker compose up -d db` starts PostgreSQL only; run the server with `dotnet run --project src/Server`.
 # The server listens on 127.0.0.1 only; Caddy on the host terminates HTTPS and proxies to it.
 services:
   db:
@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_DB: {{SLUG_SNAKE}}
       POSTGRES_USER: {{SLUG_SNAKE}}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
     # Port open on the machine only, for development and for backups. Never 0.0.0.0.
     ports:
       - "127.0.0.1:5432:5432"
@@ -33,7 +33,7 @@ services:
       - "127.0.0.1:8080:8080"
     env_file: .env
     environment:
-      ConnectionStrings__Default: Host=db;Port=5432;Database={{SLUG_SNAKE}};Username={{SLUG_SNAKE}};Password=${POSTGRES_PASSWORD:-dev-only-password}
+      ConnectionStrings__Default: Host=db;Port=5432;Database={{SLUG_SNAKE}};Username={{SLUG_SNAKE}};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
     # Keep a runaway process from taking the whole server down.
     mem_limit: 512m
     cpus: 1.0

@@ -10,3 +10,7 @@ trim_trailing_whitespace = true
 
 [*.md]
 trim_trailing_whitespace = false
+
+# C# and XAML: 4 spaces, the .NET convention.
+[*.{cs,xaml}]
+indent_size = 4

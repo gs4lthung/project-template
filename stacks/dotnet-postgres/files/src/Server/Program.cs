@@ -19,8 +19,13 @@ builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>(tags: ["ready
 builder.Services.AddProblemDetails();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    // Caddy runs on the same machine and is the only client of the app.
+    // Only Caddy can reach the app: the port is bound to 127.0.0.1 (docker-compose.yml). Inside Docker the request
+    // comes from the bridge gateway, not loopback, so the default "trust loopback only" would ignore Caddy's headers
+    // and every request would look like plain http (wrong sign-in redirect URLs).
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 64 * 1024);
 
