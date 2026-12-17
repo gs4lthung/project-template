@@ -14,3 +14,9 @@ trim_trailing_whitespace = false
 # C# and XAML: 4 spaces, the .NET convention.
 [*.{cs,xaml}]
 indent_size = 4
+
+# EF Core migrations are written by `dotnet ef migrations add`, not by hand: analyzers treat them as generated code
+# (CA1861 and similar fire on EF's own output). Analyzers and `dotnet format` both skip them, so review them in the PR.
+# The Dockerfile copies this file, so the image build sees the same setting.
+[**/Migrations/*.cs]
+generated_code = true

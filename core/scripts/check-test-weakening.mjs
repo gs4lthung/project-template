@@ -5,12 +5,23 @@
 // Cảnh báo (không chặn, hiện trên PR để người review xem kỹ): sửa file cấu hình test, lint, kiểu, mutation, CI.
 // Có chủ đích (xóa test trùng, tắt một luật có lý do): ghi "[nới kiểm tra]" kèm lý do trong mô tả PR (biến PR_BODY).
 import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { readStack, ROOT } from "./lib/stack.mjs";
 
 const DEFAULT_BASE = "origin/staging";
 const SKIP_MARKER = "[nới kiểm tra]";
 const SELF = "scripts/check-test-weakening.mjs";
 const IGNORED_FILE = /(?:\.md$|^docs\/|(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|Cargo\.lock|packages\.lock\.json)$)/;
+// Dòng tắt cảnh báo do công cụ sinh code tự viết, không phải người thêm vào: chỉ bỏ qua đúng dòng đó, trong đúng loại
+// file đó. `dotnet ef migrations add` viết dòng này vào mọi file Designer và ModelSnapshot (stack dotnet-postgres).
+const GENERATED_SUPPRESSIONS = [
+  {
+    file: /(?:^|\/)Migrations\/[^/]+(?:\.Designer|ModelSnapshot)\.cs$/,
+    line: /^\s*#pragma warning disable 612, 618\s*$/,
+  },
+];
+const isGeneratedSuppression = (file, line) =>
+  GENERATED_SUPPRESSIONS.some((generated) => generated.file.test(file) && generated.line.test(line));
 
 const TEST_CASE = [
   /^\s*(?:it|test)(?:\.(?:each|concurrent)\b[^(]*)?\s*\(/,
@@ -59,7 +70,7 @@ function diffByFile(base) {
 
 const matchesAny = (patterns) => (line) => patterns.some((pattern) => pattern.test(line));
 
-function analyze(files, testCasePatterns) {
+export function analyze(files, testCasePatterns) {
   const isTestCase = matchesAny(testCasePatterns);
   const errors = [];
   const warnings = [];
@@ -69,7 +80,7 @@ function analyze(files, testCasePatterns) {
     netCases += added.filter(isTestCase).length - removed.filter(isTestCase).length;
     for (const line of added.filter(matchesAny(SKIPPED_TEST)))
       errors.push({ file, message: `thêm skip/only: ${line.trim()}` });
-    for (const line of added.filter(matchesAny(SUPPRESSION)))
+    for (const line of added.filter(matchesAny(SUPPRESSION)).filter((line) => !isGeneratedSuppression(file, line)))
       errors.push({ file, message: `thêm comment tắt kiểm tra: ${line.trim()}` });
     if (CHECK_CONFIG.test(file))
       warnings.push({ file, message: "sửa cấu hình kiểm tra: xem kỹ có hạ ngưỡng hay tắt luật không" });
@@ -114,4 +125,5 @@ function main() {
   process.exitCode = 1;
 }
 
-main();
+// Chạy khi gọi trực tiếp; import từ test thì chỉ lấy hàm.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
