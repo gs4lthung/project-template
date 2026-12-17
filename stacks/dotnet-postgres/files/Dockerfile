@@ -1,7 +1,7 @@
 # Build: restore first (cached while no .csproj or props file changes), then publish the server only.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY global.json Directory.Build.props Directory.Packages.props .globalconfig ./
+COPY global.json Directory.Build.props Directory.Packages.props .globalconfig .editorconfig ./
 COPY src/Core/Core.csproj src/Core/
 COPY src/Server/Server.csproj src/Server/
 RUN dotnet restore src/Server/Server.csproj
