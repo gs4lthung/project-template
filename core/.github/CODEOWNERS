@@ -46,3 +46,11 @@ package-lock.json                 {{CHU_SO_HUU}}
 pnpm-lock.yaml                    {{CHU_SO_HUU}}
 Cargo.toml                        {{CHU_SO_HUU}}
 Cargo.lock                        {{CHU_SO_HUU}}
+# .NET: EF Core migrations, security headers, package and SDK versions, analyzer rules.
+**/Migrations/                    {{CHU_SO_HUU}}
+**/SecurityHeaders.cs             {{CHU_SO_HUU}}
+Directory.Build.props             {{CHU_SO_HUU}}
+Directory.Packages.props          {{CHU_SO_HUU}}
+.globalconfig                     {{CHU_SO_HUU}}
+global.json                       {{CHU_SO_HUU}}
+/.config/                         {{CHU_SO_HUU}}

@@ -1,0 +1,3 @@
+# Test projects only. Test method names read as sentences: Split_needs_at_least_one_part.
+[*.cs]
+dotnet_diagnostic.CA1707.severity = none

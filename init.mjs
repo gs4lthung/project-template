@@ -15,8 +15,17 @@ import { parseArgs } from "node:util";
 const TEMPLATE_ROOT = import.meta.dirname;
 const CORE_DIR = path.join(TEMPLATE_ROOT, "core");
 const STACKS_DIR = path.join(TEMPLATE_ROOT, "stacks");
-/** Token trong nội dung file. Tên mã có hai dạng: `ten-ma` (gói, image, file) và `ten_ma` (tên crate Rust, module). */
-const TOKENS = { name: "{{TEN_DU_AN}}", slug: "{{SLUG}}", slugSnake: "{{SLUG_SNAKE}}", owner: "{{CHU_SO_HUU}}" };
+/**
+ * Token trong nội dung file. Tên mã có ba dạng: `ten-ma` (gói, image, file), `ten_ma` (tên crate Rust, module) và
+ * `TenMa` (namespace, assembly .NET).
+ */
+const TOKENS = {
+  name: "{{TEN_DU_AN}}",
+  slug: "{{SLUG}}",
+  slugSnake: "{{SLUG_SNAKE}}",
+  slugPascal: "{{SLUG_PASCAL}}",
+  owner: "{{CHU_SO_HUU}}",
+};
 /** Chủ CODEOWNERS khi không có --owner và không hỏi được gh: giữ chỗ dễ thấy để sửa tay. */
 const OWNER_PLACEHOLDER = "@ten-github-cua-ban";
 /** Tên file chứa chuỗi này được đổi thành tên mã khi chép (ví dụ deploy/__SLUG__.service). */
@@ -59,6 +68,13 @@ function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
+/** "ultravel-api" → "UltravelApi"; phần bắt đầu bằng số giữ nguyên ("api-2" → "Api2"). */
+export const pascalCase = (slug) =>
+  slug
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+
 const toDestination = (relative, slug) => relative.replaceAll(SLUG_IN_PATH, slug);
 
 function listStacks() {
@@ -81,10 +97,21 @@ const PROJECT_NOTES_HEADING = "## Ghi chú riêng của dự án (có từ trư�
 /** "/node_modules", "node_modules/" và "node_modules" cùng nghĩa với thư mục ở gốc: so sánh sau khi bỏ "/" hai đầu. */
 const normalizeIgnoreLine = (line) => line.trim().replace(/^\/|\/$/g, "");
 
-/** Nối các dòng của `incoming` mà `existing` chưa có (gitignore, gitattributes): giữ nguyên dòng cũ và thứ tự. */
+/**
+ * Nối các dòng của `incoming` mà `existing` chưa có (gitignore, gitattributes): giữ nguyên dòng cũ và thứ tự.
+ * Dòng phủ định (`!.env.example`) đã có sẵn vẫn được nối lại nếu một dòng đứng trước nó trong `incoming` được nối:
+ * gitignore lấy dòng khớp cuối cùng, nên `.env*` nối vào sau `!.env.example` cũ sẽ ignore luôn file mẫu.
+ */
 export function appendMissingLines(existing, incoming) {
   const present = new Set(existing.split(/\r?\n/).map(normalizeIgnoreLine));
-  const missing = incoming.split(/\r?\n/).filter((line) => line.trim() && !present.has(normalizeIgnoreLine(line)));
+  let appendedBefore = false;
+  const missing = incoming.split(/\r?\n/).filter((line) => {
+    if (!line.trim()) return false;
+    const isMissing = !present.has(normalizeIgnoreLine(line));
+    const reapplyNegation = line.trim().startsWith("!") && appendedBefore;
+    if (isMissing && !line.trim().startsWith("#")) appendedBefore = true;
+    return isMissing || reapplyNegation;
+  });
   // Chỉ còn thiếu comment (tiêu đề nhóm) thì thôi: nối vào chỉ để lại một tiêu đề rỗng.
   const hasRealLine = missing.some((line) => !line.trim().startsWith("#"));
   return hasRealLine ? `${existing.trimEnd()}\n\n${missing.join("\n")}\n` : existing;
@@ -299,7 +326,7 @@ function init({ stack, name, slug: slugOption, owner: ownerOption, target, force
   fillTokens({
     target,
     files: [...written, "AGENTS.md", "README.md"],
-    values: { name, slug, slugSnake: slug.replaceAll("-", "_"), owner },
+    values: { name, slug, slugSnake: slug.replaceAll("-", "_"), slugPascal: pascalCase(slug), owner },
   });
   writeTemplateMeta({
     target,

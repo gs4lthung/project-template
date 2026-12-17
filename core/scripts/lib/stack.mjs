@@ -33,7 +33,8 @@ export function listProjectFiles() {
   return [...new Set(files.filter(Boolean))].filter((file) => existsSync(path.join(ROOT, file)));
 }
 
-const FEATURE_DIR = /^(.*?(?:^|\/)features\/[^/]+)\//;
+// `Features/` viết hoa là quy ước thư mục của C# (namespace theo thư mục).
+const FEATURE_DIR = /^(.*?(?:^|\/)[Ff]eatures\/[^/]+)\//;
 
 /** Thư mục tính năng chứa file (ví dụ `apps/web/features/orders`), hoặc undefined nếu file không nằm trong tính năng nào. */
 export function featureOf(file) {

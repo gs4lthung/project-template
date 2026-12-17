@@ -1,0 +1,12 @@
+<!-- Windows desktop app (WPF). Builds on Linux thanks to EnableWindowsTargeting, but only runs on Windows.
+     No Windows app in this project: delete src/Desktop and its line in the .slnx file. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+  </ItemGroup>
+</Project>

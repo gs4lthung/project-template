@@ -16,12 +16,22 @@ permissions:
 
 # Action ghim theo SHA (lấy bằng gh api, không gõ từ trí nhớ: core/docs/09 D5).
 jobs:
+  # Test các hàm của init.mjs (gộp .gitignore…): nhanh, không cần dựng stack.
+  init:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test tools/*.test.mjs
+
   stack:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        stack: [nextjs-cloudflare, nextjs-npm, rust-axum]
+        stack: [nextjs-cloudflare, nextjs-npm, rust-axum, dotnet-postgres]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -36,6 +46,10 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
+      - if: matrix.stack == 'dotnet-postgres'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
       # nextjs-npm chạy cả e2e (Chrome có sẵn trên runner); nextjs-cloudflare cần Postgres nên chưa.
       - run: node tools/test-stack.mjs ${{ matrix.stack }} ${{ matrix.stack == 'nextjs-npm' && '--e2e' || '' }}
 

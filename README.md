@@ -31,6 +31,7 @@ Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng
 | `nextjs-cloudflare` | Next.js (vinext) trên Cloudflare Workers, pnpm monorepo, TypeScript strict, Tailwind, Drizzle + Postgres, Vitest, Playwright                                                                                            |
 | `nextjs-npm`        | Một app Next.js (App Router), npm, TypeScript strict, Tailwind, Prettier, ESLint `strictTypeChecked`, Vitest, Playwright trên bản build. **Áp lên app có sẵn** (dự án mới: chạy `create-next-app` trước rồi `--target`) |
 | `rust-axum`         | Rust + Axum + SQLx (SQLite), clippy `-D warnings`, test gọi thẳng router, Docker; máy Windows thiếu MSVC thì cargo tự chạy trong Docker                                                                                 |
+| `dotnet-postgres`   | C# .NET 10: ASP.NET Core + EF Core + PostgreSQL, app Windows WPF, xUnit v3 + Testcontainers (PostgreSQL thật, cần Docker), Docker Compose + Caddy trên Ubuntu |
 
 Thêm stack khác (Python, Go…): xem `stacks/_mau/README.md`. Lõi không phải sửa.
 
@@ -76,13 +77,14 @@ Sau đó: format toàn bộ trong **một commit riêng** và ghi hash vào `.gi
   `AGENTS.stack.md` của stack.
 - `dependabot.yml` và `gitignore` của stack được nối vào file của lõi; `docs/` của stack chép vào `docs/stack/`.
 - Token trong nội dung file: `{{TEN_DU_AN}}` → `--name`; `{{SLUG}}` → tên mã (`ultravel-api`, dùng cho tên gói,
-  image, service); `{{SLUG_SNAKE}}` → `ultravel_api` (tên crate, module). Tên file chứa `__SLUG__` được đổi theo tên
+  image, service); `{{SLUG_SNAKE}}` → `ultravel_api` (tên crate, module); `{{SLUG_PASCAL}}` → `UltravelApi` (namespace, assembly .NET). Tên file chứa `__SLUG__` được đổi theo tên
   mã (ví dụ `deploy/__SLUG__.service`). File nhị phân không bị đụng tới.
 
 ## Kiểm stack
 
 ```bash
 node tools/test-stack.mjs <stack>   # dựng vào thư mục tạm → install → format → check, như người dùng thật
+node --test tools/*.test.mjs        # test các hàm của init.mjs (gộp .gitignore, AGENTS.md…)
 ```
 
 CI của repo này (`.github/workflows/template.yml`) chạy lệnh trên cho mọi stack khi push, khi mở PR và hằng tuần

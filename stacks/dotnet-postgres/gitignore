@@ -1,0 +1,9 @@
+# Stack dotnet-postgres
+bin/
+obj/
+TestResults/
+*.user
+.vs/
+.idea/
+# Báo cáo của Stryker.NET
+StrykerOutput/

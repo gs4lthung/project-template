@@ -10,18 +10,20 @@ import { readStack, ROOT } from "./lib/stack.mjs";
 const DEFAULT_BASE = "origin/staging";
 const SKIP_MARKER = "[nới kiểm tra]";
 const SELF = "scripts/check-test-weakening.mjs";
-const IGNORED_FILE = /(?:\.md$|^docs\/|(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|Cargo\.lock)$)/;
+const IGNORED_FILE = /(?:\.md$|^docs\/|(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|Cargo\.lock|packages\.lock\.json)$)/;
 
 const TEST_CASE = [
   /^\s*(?:it|test)(?:\.(?:each|concurrent)\b[^(]*)?\s*\(/,
   /#\[(?:tokio::)?test\]/,
   /^\s*(?:async\s+)?def test_/,
+  /\[(?:Fact|Theory)\b/,
 ];
 const SKIPPED_TEST = [
   /\b(?:it|test|describe)\.(?:skip|only|fixme)\b/,
   /\b(?:xit|xtest|xdescribe|fit|fdescribe)\s*\(/,
   /#\[ignore\b/,
   /@pytest\.mark\.(?:skip|xfail)|@unittest\.skip/,
+  /\[(?:Fact|Theory)\s*\([^)]*\bSkip(?:When|Unless)?\s*=|\bAssert\.Skip(?:When|Unless)?\s*\(/,
 ];
 const SUPPRESSION = [
   /eslint-disable/,
@@ -30,9 +32,12 @@ const SUPPRESSION = [
   /#\s*(?:noqa|type:\s*ignore)/,
   /\b(?:istanbul|c8|v8) ignore\b/,
   /biome-ignore/,
+  /#pragma\s+warning\s+disable/,
+  /\[(?:assembly:\s*)?SuppressMessage\(/,
+  /<NoWarn>/,
 ];
 const CHECK_CONFIG =
-  /(?:^|\/)(?:(?:stryker|vitest|playwright|eslint|jest)\.config\.[a-z]+|\.eslintrc[^/]*|tsconfig[^/]*\.json|\.?clippy\.toml|rustfmt\.toml|mutants\.toml|\.prettierrc[^/]*|\.gitleaks\.toml|pyproject\.toml|stack\.json)$|^\.github\/workflows\//;
+  /(?:^|\/)(?:(?:stryker|vitest|playwright|eslint|jest)\.config\.[a-z]+|\.eslintrc[^/]*|tsconfig[^/]*\.json|\.?clippy\.toml|rustfmt\.toml|mutants\.toml|\.prettierrc[^/]*|\.gitleaks\.toml|pyproject\.toml|stack\.json|\.editorconfig|\.globalconfig|Directory\.Build\.(?:props|targets)|stryker-config\.json|global\.json)$|^\.github\/workflows\//;
 
 const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 

@@ -1,0 +1,23 @@
+name: Audit
+
+# Lỗ hổng của gói NuGet được công bố bất cứ lúc nào, kể cả khi code không đổi: chạy theo lịch hằng tuần để bắt gói đang
+# dùng vừa bị báo lỗi (docs/stack/bao-mat.md mục 6). Trên PR, `dotnet restore` của CI đã kiểm (NuGetAudit).
+on:
+  schedule:
+    - cron: "0 1 * * 1" # 08:00 thứ Hai giờ Việt Nam
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nuget-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # --force-evaluate: hỏi lại nguồn lỗ hổng thay vì dùng kết quả cache. Có lỗ hổng từ mức moderate thì đỏ.
+      - run: dotnet restore --force-evaluate
+      - run: dotnet list package --vulnerable --include-transitive

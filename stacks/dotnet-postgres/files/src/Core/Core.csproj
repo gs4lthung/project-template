@@ -1,0 +1,6 @@
+<!-- Pure business logic: no ASP.NET Core, no EF Core, no I/O, no system clock. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="$(AssemblyName).Tests" />
+  </ItemGroup>
+</Project>

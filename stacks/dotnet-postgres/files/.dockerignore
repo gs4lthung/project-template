@@ -1,0 +1,7 @@
+**/bin
+**/obj
+**/TestResults
+StrykerOutput
+.git
+.env
+.env.*
