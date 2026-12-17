@@ -20,7 +20,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
 
     /// <summary>Starts the app against a new empty database. Migrations run at startup, as in production.</summary>
-    public WebApplicationFactory<Program> CreateApp()
+    public WebApplicationFactory<Program> CreateApp(params (string Key, string Value)[] settings)
     {
         var database = $"test_{Interlocked.Increment(ref _databaseCount)}";
         var connectionString = new Npgsql.NpgsqlConnectionStringBuilder(_container.GetConnectionString())
@@ -31,6 +31,10 @@ public sealed class PostgresFixture : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:Default", connectionString);
+            foreach (var (key, value) in settings)
+            {
+                builder.UseSetting(key, value);
+            }
         });
     }
 

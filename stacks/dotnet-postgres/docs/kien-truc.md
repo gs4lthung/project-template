@@ -65,6 +65,7 @@ Thứ tự trong `Program.cs`:
 | `ConnectionStrings:Default` (`ConnectionStrings__Default`) | dev: `appsettings.Development.json` | Production: Compose ghép từ `POSTGRES_PASSWORD` |
 | `Database:MigrateOnStartup`                     | `true`                |                                                           |
 | `ASPNETCORE_HTTP_PORTS`                         | `8080` (trong Docker) | Cổng chỉ map ra `127.0.0.1`                               |
+| `ForwardedHeaders:KnownProxies`                 | Compose: `172.30.250.1` | IP được tin header `X-Forwarded-*` (gateway của mạng Compose, tức Caddy); trống thì chỉ loopback |
 | `ASPNETCORE_ENVIRONMENT`                        | `Production`          | `Development` ở máy dev (`dotnet run` tự đặt)             |
 | `Logging:LogLevel:Default`                      | `Information`         | Không để `Debug` ở production                             |
 

@@ -18,7 +18,7 @@
 ## 3. Header
 
 - Server đặt `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` (`SecurityHeaders.cs`). HSTS đặt ở Caddy.
-- Sau Caddy: `UseForwardedHeaders` để server biết IP và scheme thật. Chỉ tin header từ Caddy cùng máy.
+- Sau Caddy: `UseForwardedHeaders` để server biết IP và scheme thật. Chỉ tin header từ gateway của mạng Compose (`ForwardedHeaders__KnownProxies`, `docker-compose.yml` cố định subnet `172.30.250.0/24`, gateway `.1`): request của Caddy qua cổng `127.0.0.1:8080` đi vào container từ địa chỉ đó. Container khác (`db`) có địa chỉ khác nên không giả được IP hay `https`. Không đặt biến này (máy dev, test) thì chỉ tin loopback. Đổi subnet thì đổi cả gateway và biến (`ForwardedHeadersSetup.cs`, `ForwardedHeadersTests.cs`).
 - Có giao diện web: thêm `Content-Security-Policy` phù hợp, chống CSRF (antiforgery) cho form dùng cookie.
 
 ## 4. Secret

@@ -34,9 +34,21 @@ services:
     env_file: .env
     environment:
       ConnectionStrings__Default: Host=db;Port=5432;Database={{SLUG_SNAKE}};Username={{SLUG_SNAKE}};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      # Trust X-Forwarded-* only from the network gateway: Caddy's requests through the 127.0.0.1 port mapping arrive
+      # from it. Other containers have other addresses and cannot fake the client IP or https.
+      ForwardedHeaders__KnownProxies: 172.30.250.1
     # Keep a runaway process from taking the whole server down.
     mem_limit: 512m
     cpus: 1.0
+
+# Fixed subnet and gateway, so the server knows which address is Caddy (ForwardedHeaders__KnownProxies).
+# Change both if 172.30.250.0/24 is already used on the host.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.250.0/24
+          gateway: 172.30.250.1
 
 volumes:
   db-data:

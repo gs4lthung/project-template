@@ -1,7 +1,6 @@
 using {{SLUG_PASCAL}}.Server;
 using {{SLUG_PASCAL}}.Server.Data;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,16 +16,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>(tags: ["ready"]);
 builder.Services.AddProblemDetails();
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    // Only Caddy can reach the app: the port is bound to 127.0.0.1 (docker-compose.yml). Inside Docker the request
-    // comes from the bridge gateway, not loopback, so the default "trust loopback only" would ignore Caddy's headers
-    // and every request would look like plain http (wrong sign-in redirect URLs).
-    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.ForwardLimit = 1;
-    options.KnownIPNetworks.Clear();
-    options.KnownProxies.Clear();
-});
+var knownProxies = ForwardedHeadersSetup.ParseKnownProxies(
+    builder.Configuration[ForwardedHeadersSetup.KnownProxiesKey]);
+builder.Services.Configure<ForwardedHeadersOptions>(options => ForwardedHeadersSetup.Apply(options, knownProxies));
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 64 * 1024);
 
 var app = builder.Build();
