@@ -149,11 +149,36 @@ function update({ target, from }) {
     const newMeta = { ...meta, version: newCommit, tree: git(["rev-parse", "HEAD^{tree}"]) };
     // Giữ thứ tự khóa như init ghi, để diff chỉ thấy đúng giá trị đổi.
     const ordered = { version: newMeta.version, tree: newMeta.tree, ...newMeta };
-    writeFileSync(path.join(project, TEMPLATE_META_FILE), `${JSON.stringify(newMeta, null, 2)}\n`);
+    writeFileSync(path.join(project, TEMPLATE_META_FILE), `${JSON.stringify(ordered, null, 2)}\n`);
     printReport({ report, baseCommit, newCommit });
+    printProjectChecks(project);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
+}
+
+/** Kiểm tra lõi chạy trong CI của dự án (tests.yml). Bản mới có thể thêm luật mà code cũ chưa đạt: báo ngay ở đây
+ *  để sửa trong cùng lần cập nhật, thay vì bất ngờ thấy CI đỏ ở PR tính năng kế tiếp. */
+const PROJECT_CHECKS = ["scripts/check-docs.mjs", "scripts/check-boundaries.mjs"];
+const CHECK_TIMEOUT_MS = 60_000;
+
+function printProjectChecks(project) {
+  const results = PROJECT_CHECKS.filter((script) => existsSync(path.join(project, script))).map((script) => {
+    const result = spawnSync(process.execPath, [script], { cwd: project, encoding: "utf8", timeout: CHECK_TIMEOUT_MS });
+    // Không chạy được (quá giờ, lỗi spawn) thì nói rõ, để không lẫn với lỗi luật.
+    const output = result.error
+      ? `Không chạy được: ${result.error.message}`
+      : `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
+    return { script, ok: result.status === 0, output };
+  });
+  if (!results.length) return;
+  console.log("\nKiểm tra của dự án với luật mới (CI chạy các kiểm tra này trên mọi PR):");
+  for (const { script, ok, output } of results)
+    console.log(`  ${ok ? "✓" : "✗"} ${script}\n    ${output.replaceAll("\n", "\n    ")}`);
+  if (results.some(({ ok }) => !ok))
+    console.log(
+      "  Sửa các lỗi trên trong cùng lần cập nhật (thường là thêm README.md và dòng bản đồ cho thư mục tính năng).",
+    );
 }
 
 function printReport({ report, baseCommit, newCommit }) {
