@@ -84,6 +84,7 @@ Sau đó: format toàn bộ trong **một commit riêng** và ghi hash vào `.gi
 
 ```bash
 node tools/test-stack.mjs <stack>   # dựng vào thư mục tạm → install → format → check, như người dùng thật
+node --test tools/*.test.mjs        # test các hàm của init.mjs (gộp .gitignore, AGENTS.md…)
 ```
 
 CI của repo này (`.github/workflows/template.yml`) chạy lệnh trên cho mọi stack khi push, khi mở PR và hằng tuần

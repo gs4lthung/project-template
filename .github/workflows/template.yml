@@ -16,6 +16,16 @@ permissions:
 
 # Action ghim theo SHA (lấy bằng gh api, không gõ từ trí nhớ: core/docs/09 D5).
 jobs:
+  # Test các hàm của init.mjs (gộp .gitignore…): nhanh, không cần dựng stack.
+  init:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test tools/*.test.mjs
+
   stack:
     runs-on: ubuntu-latest
     strategy:

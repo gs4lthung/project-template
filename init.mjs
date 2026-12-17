@@ -97,10 +97,21 @@ const PROJECT_NOTES_HEADING = "## Ghi chú riêng của dự án (có từ trư�
 /** "/node_modules", "node_modules/" và "node_modules" cùng nghĩa với thư mục ở gốc: so sánh sau khi bỏ "/" hai đầu. */
 const normalizeIgnoreLine = (line) => line.trim().replace(/^\/|\/$/g, "");
 
-/** Nối các dòng của `incoming` mà `existing` chưa có (gitignore, gitattributes): giữ nguyên dòng cũ và thứ tự. */
+/**
+ * Nối các dòng của `incoming` mà `existing` chưa có (gitignore, gitattributes): giữ nguyên dòng cũ và thứ tự.
+ * Dòng phủ định (`!.env.example`) đã có sẵn vẫn được nối lại nếu một dòng đứng trước nó trong `incoming` được nối:
+ * gitignore lấy dòng khớp cuối cùng, nên `.env*` nối vào sau `!.env.example` cũ sẽ ignore luôn file mẫu.
+ */
 export function appendMissingLines(existing, incoming) {
   const present = new Set(existing.split(/\r?\n/).map(normalizeIgnoreLine));
-  const missing = incoming.split(/\r?\n/).filter((line) => line.trim() && !present.has(normalizeIgnoreLine(line)));
+  let appendedBefore = false;
+  const missing = incoming.split(/\r?\n/).filter((line) => {
+    if (!line.trim()) return false;
+    const isMissing = !present.has(normalizeIgnoreLine(line));
+    const reapplyNegation = line.trim().startsWith("!") && appendedBefore;
+    if (isMissing && !line.trim().startsWith("#")) appendedBefore = true;
+    return isMissing || reapplyNegation;
+  });
   // Chỉ còn thiếu comment (tiêu đề nhóm) thì thôi: nối vào chỉ để lại một tiêu đề rỗng.
   const hasRealLine = missing.some((line) => !line.trim().startsWith("#"));
   return hasRealLine ? `${existing.trimEnd()}\n\n${missing.join("\n")}\n` : existing;
