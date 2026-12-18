@@ -39,10 +39,12 @@ Chưa đạt thì sửa cho đạt, không đi tiếp.
 
 ## 3. Đẩy và mở PR
 
-1. `node scripts/git-flow.mjs ship`: đẩy nhánh, mở PR vào `staging` hoặc cập nhật PR đang mở.
+1. `node scripts/git-flow.mjs ship`: gộp `origin/staging` mới nhất vào nhánh, chạy `commands.check` nếu có gộp, đẩy nhánh, mở PR vào `staging` hoặc cập nhật PR đang mở.
+   - **Có xung đột:** `ship` dừng và liệt kê file. Tự giải quyết theo `docs/11` mục 5 (giữ ý của cả hai bên; migration tạo lại, không sửa tay; giữ dòng của cả hai bên trong `docs/10`, `docs/14`), `git add` từng file, `git commit --no-edit`, chạy lại `ship`. Chỉ dừng hỏi chủ dự án khi hai bên đổi cùng một quy tắc nghiệp vụ, quyền hay dữ liệu theo hai cách khác nhau.
+   - `commands.check` đỏ sau khi gộp: sửa gốc lỗi, commit, chạy lại `ship`. Gộp có đổi code đáng kể (không chỉ tài liệu) thì gọi lại subagent theo tầng rủi ro ở bước 1 cho phần gộp.
 2. Viết lại tiêu đề và nội dung PR bằng `gh pr edit <url> --title … --body-file <file trong scratchpad>`:
    - Tiêu đề theo dạng commit, có các mã YC.
-   - Nội dung theo các mục của `.github/pull_request_template.md`: đổi gì và vì sao (mỗi YC một đoạn); tầng rủi ro (theo bước 1; có `reviewer` thì lấy theo nó); bằng chứng (lệnh và kết quả thật của `commands.check`, e2e, báo cáo `verifier` nếu có); bảng ca test (`docs/12` mục 8); phương án đã cân nhắc và loại bỏ; điều **chưa** kiểm tra được; chỗ cần người review xem kỹ (gồm phát hiện của `reviewer` chưa xử lý); dòng ghi công cuối PR mà phiên làm việc yêu cầu. Bỏ các comment hướng dẫn của mẫu.
+   - Nội dung theo các mục của `.github/pull_request_template.md`: đổi gì và vì sao (mỗi YC một đoạn); tầng rủi ro (theo bước 1; có `reviewer` thì lấy theo nó); bằng chứng (lệnh và kết quả thật của `commands.check`, e2e, báo cáo `verifier` nếu có); bảng ca test (`docs/12` mục 8); phương án đã cân nhắc và loại bỏ; điều **chưa** kiểm tra được; chỗ cần người review xem kỹ (gồm phát hiện của `reviewer` chưa xử lý, và xung đột đã tự giải quyết: file nào, giữ gì của mỗi bên); dòng ghi công cuối PR mà phiên làm việc yêu cầu. Bỏ các comment hướng dẫn của mẫu.
 
 Đạt khi có link PR và nội dung PR khớp với các commit.
 

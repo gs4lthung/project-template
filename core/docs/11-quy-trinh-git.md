@@ -62,6 +62,16 @@ Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên modu
   3. Deny rule trong `.claude/settings.json`: Claude Code không chạy được `git push --force`, push thẳng `main`/`staging`, `--no-verify` (bỏ qua hook), `git remote add`, `gh pr merge`.
 - Gộp PR và phát hành (`release`) là quyền của chủ dự án: agent chỉ báo link PR và trạng thái CI.
 - Trước khi commit: `commands.check` xanh, và `commands.e2e` xanh nếu có sửa giao diện.
+- **Xung đột với `staging`: agent tự giải quyết.** `ship` gộp `origin/staging` mới nhất vào nhánh trước khi đẩy (merge, không rebase: rebase buộc đẩy ép, mà đẩy ép bị chặn). Gộp sạch thì `ship` tự chạy `commands.check` rồi mới đẩy. Có xung đột thì `ship` dừng và liệt kê file; agent:
+  1. Đọc cả hai bên của từng chỗ xung đột (`git diff`, `git log -p origin/staging -- <file>`) để hiểu mỗi bên muốn gì, rồi giữ **ý của cả hai bên**, không chọn bừa một bên cho xong.
+  2. Theo loại file:
+     - **Migration và snapshot của ORM:** không sửa tay chỗ xung đột. Lấy bản của `staging`, bỏ migration của nhánh, tạo lại migration từ model đã gộp (migration đã vào `staging` thì không bao giờ sửa).
+     - **Lockfile:** lấy bản của `staging`, chạy `commands.install` để sinh lại.
+     - **Bảng và danh sách dòng nối thêm** (`docs/10`, `docs/14`, `docs/09`, danh sách hằng hay enum): giữ dòng của cả hai bên. Hai bên cùng lấy một mã (YC, NV, W, số migration) thì đổi mã của nhánh sang số kế tiếp, và sửa mọi chỗ nhắc tới mã đó.
+     - **Code:** gộp cả hai thay đổi, rồi đọc lại cả hàm cho nhất quán, không chỉ đoạn có dấu xung đột.
+  3. `git add` từng file, `git commit --no-edit`, chạy lại `ship` (nó chạy `commands.check` trước khi đẩy). Đỏ thì sửa gốc lỗi như mọi lần.
+  4. **Dừng và hỏi chủ dự án** chỉ khi hai bên đổi cùng một quy tắc nghiệp vụ, quyền, hay dữ liệu theo hai cách khác nhau: chọn bên nào là đổi nghiệp vụ. Hỏi bằng các phương án cụ thể; trong lúc chờ thì `git merge --abort` để nhánh không ở trạng thái gộp dở.
+  5. Ghi vào PR (mục "Cần người review xem kỹ"): file nào xung đột, đã giữ gì của mỗi bên.
 - **PR của Dependabot:**
   - Duyệt như PR thường (CI xanh, đọc changelog với bản major).
   - PR đỏ vì lockfile lệch (Dependabot không sinh đúng lockfile): **không gộp**. Gom các bản nâng vào một nhánh của mình, cài lại, kiểm thử, mở PR như thường; PR của Dependabot tự đóng khi `staging` đã có phiên bản mới (`docs/09` D1).
