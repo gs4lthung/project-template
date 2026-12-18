@@ -28,3 +28,71 @@ jobs:
       - run: dotnet test --no-build
       # Dockerfile còn build được: lỗi ở đây chỉ lộ ra lúc deploy nếu không kiểm ở CI.
       - run: docker build --tag {{SLUG}}-server:ci .
+
+  # Thử deploy thật: dựng Compose như trên máy chủ bằng deploy/deploy.sh, mật khẩu dùng một lần. Bắt lỗi ở Compose,
+  # Dockerfile, migration hay script deploy làm hỏng lần deploy (hoặc máy dev) trước khi gộp.
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Deploy script passes shellcheck
+        run: shellcheck deploy/deploy.sh
+      - name: Local development needs only POSTGRES_PASSWORD for the database
+        run: |
+          POSTGRES_PASSWORD="$(openssl rand -hex 24)" docker compose -p devcheck up -d --wait db
+          docker compose -p devcheck down -v
+      - name: Deploy refuses an example password before starting anything
+        run: |
+          umask 077
+          printf 'POSTGRES_PASSWORD=%s\nAPP_DB_PASSWORD=change-me-to-another-long-random-password\n' "$(openssl rand -hex 24)" > .env
+          if bash deploy/deploy.sh 2> err.txt; then echo "deploy.sh accepted the example password"; exit 1; fi
+          grep -q "APP_DB_PASSWORD in .env is still the example value" err.txt
+          test -z "$(docker compose ps -a -q)"   # refused before any container was created
+      - name: Deploy with throwaway passwords
+        run: |
+          umask 077
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+            echo "APP_DB_PASSWORD=$(openssl rand -hex 32)"
+            echo "ASPNETCORE_ENVIRONMENT=Production"
+          } > .env
+          cp .env .env.good
+          bash deploy/deploy.sh
+          curl -fsS http://127.0.0.1:8080/health/ready
+      - name: Running the script again changes nothing and keeps serving
+        run: |
+          bash deploy/deploy.sh
+          curl -fsS http://127.0.0.1:8080/health/ready
+      - name: A bad key on update stops before Docker and leaves the server running
+        run: |
+          server() { docker inspect --format '{{.Id}} {{.State.StartedAt}}' "$(docker compose ps -q server)"; }
+          before="$(server)"
+          sed -i 's/^APP_DB_PASSWORD=.*/APP_DB_PASSWORD=short/' .env
+          if bash deploy/deploy.sh 2> err.txt; then echo "deploy.sh accepted a short password"; exit 1; fi
+          cat err.txt
+          grep -q "APP_DB_PASSWORD in .env is shorter than 32 characters" err.txt
+          after="$(server)"; echo "before: $before"; echo "after:  $after"
+          test "$after" = "$before"
+          curl -fsS http://127.0.0.1:8080/health/ready
+      - name: A failed migrate leaves the running server container in place
+        run: |
+          # A wrong owner password passes the .env checks but makes migrate fail to log in.
+          server() { docker inspect --format '{{.Id}} {{.State.StartedAt}}' "$(docker compose ps -q server)"; }
+          before="$(server)"
+          cp .env.good .env
+          sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
+          if bash deploy/deploy.sh 2> err.txt; then echo "deploy.sh succeeded with a wrong owner password"; exit 1; fi
+          cat err.txt
+          grep -q "migrate failed; the running server container was not replaced" err.txt
+          after="$(server)"; echo "before: $before"; echo "after:  $after"
+          test "$after" = "$before"
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/health/ready && break; sleep 3; done
+          curl -fsS http://127.0.0.1:8080/health/ready
+          cp .env.good .env
+      - name: Logs when something failed
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Clean up
+        if: always()
+        run: docker compose down -v

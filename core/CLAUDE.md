@@ -2,7 +2,7 @@
 
 ## Riêng cho Claude Code
 
-- Luôn trả lời người dùng bằng **tiếng Việt**.
+- Trả lời người dùng bằng ngôn ngữ họ đang viết (mặc định **tiếng Việt**). Dự án có người dùng nói ngôn ngữ khác thì ghi rõ trong `AGENTS.md` ngôn ngữ nào dùng cho code, chữ hiển thị và tài liệu.
 - Hook trong `.claude/settings.json` tự format và lint file vừa sửa, theo lệnh khai báo trong `stack.json`. Có lỗi thì sửa ngay, không bỏ qua.
 - Báo hoàn thành một thay đổi code thì kèm kết quả thật của `commands.check` (lệnh và kết quả, không chỉ "đã pass"). Đã có kết quả xanh trên đúng trạng thái code hiện tại (của bạn hay của hook Stop) thì không chạy lại.
 - Hook Stop chạy `commands.stopCheck` khi bạn định dừng mà còn thay đổi chưa commit; đỏ thì bạn bị chặn lại để sửa. Sửa đúng gốc lỗi, không xóa hay skip test, không tắt lint (CI cũng chặn việc này, `docs/12` mục 9).

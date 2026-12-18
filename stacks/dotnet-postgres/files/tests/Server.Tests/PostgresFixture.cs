@@ -26,6 +26,9 @@ public sealed class PostgresFixture : IAsyncLifetime
         var connectionString = new Npgsql.NpgsqlConnectionStringBuilder(_container.GetConnectionString())
         {
             Database = database,
+            // Each test has its own database, so a connection pool would keep idle connections open per test until
+            // PostgreSQL's limit (100) is hit ("53300: too many clients") once the suite is large enough.
+            Pooling = false,
         }.ConnectionString;
         return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
