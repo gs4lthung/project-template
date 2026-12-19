@@ -1,4 +1,4 @@
-# Production on the Ubuntu server: `docker compose up -d --build`.
+# Production on the Ubuntu server: `deploy/deploy.sh` (checks .env, builds, migrates, then replaces the server).
 # Development: `cp .env.example .env` once, then `docker compose up -d db` starts PostgreSQL only; run the server with `dotnet run --project src/Server`.
 # The server listens on 127.0.0.1 only; Caddy on the host terminates HTTPS and proxies to it.
 services:
@@ -22,18 +22,42 @@ services:
       retries: 5
     mem_limit: 512m
 
+  # One-off, before every server start: migrations as the database owner, then the server's login
+  # ({{SLUG_SNAKE}}_app) with least privilege (src/Server/Data/MigrateCommand.cs). Only this container gets the owner
+  # password.
+  migrate:
+    build: .
+    image: {{SLUG}}-server
+    command: ["migrate"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database={{SLUG_SNAKE}};Username={{SLUG_SNAKE}};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      # Optional to Compose (`:-`), so `docker compose up -d db` for local development needs only POSTGRES_PASSWORD.
+      # Missing or shorter than 32 characters: migrate exits 2 with a message and the server does not start.
+      Database__AppPassword: ${APP_DB_PASSWORD:-}
+    mem_limit: 512m
+
   server:
     build: .
     image: {{SLUG}}-server
     restart: unless-stopped
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8080:8080"
     env_file: .env
     environment:
-      ConnectionStrings__Default: Host=db;Port=5432;Database={{SLUG_SNAKE}};Username={{SLUG_SNAKE}};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      # The server's own login: reads and writes the tables, no schema changes, owns nothing.
+      ConnectionStrings__Default: Host=db;Port=5432;Database={{SLUG_SNAKE}};Username={{SLUG_SNAKE}}_app;Password=${APP_DB_PASSWORD:-}
+      # env_file passes all of .env; blank the owner password and its app copy so the server process never holds them.
+      POSTGRES_PASSWORD: ""
+      APP_DB_PASSWORD: ""
+      # The migrate container did it; this login could not.
+      Database__MigrateOnStartup: "false"
       # Trust X-Forwarded-* only from the network gateway: Caddy's requests through the 127.0.0.1 port mapping arrive
       # from it. Other containers have other addresses and cannot fake the client IP or https.
       ForwardedHeaders__KnownProxies: 172.30.250.1

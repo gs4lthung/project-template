@@ -55,15 +55,16 @@ Thứ tự trong `Program.cs`:
 1. Đọc cấu hình (appsettings → biến môi trường); thiếu `ConnectionStrings:Default` thì dừng.
 2. Đăng ký `AppDbContext`, health check, `ProblemDetails`, forwarded headers (Caddy), giới hạn body 64 KB.
 3. Middleware: forwarded headers → exception handler → status code pages → security headers → endpoint.
-4. `Database:MigrateOnStartup` (mặc định `true`): chạy migration trước khi nhận request. Chỉ đúng khi có **một** instance server.
+4. `Database:MigrateOnStartup` (mặc định `true`, cho dev và test): chạy migration trước khi nhận request. Production tắt: lệnh `migrate` (`src/Server/Data/MigrateCommand.cs`) chạy trong container riêng bằng user chủ database, server dùng login giới hạn `<tên mã>_app` và chỉ kiểm schema lúc khởi động (`SchemaCheck`): thiếu migration thì dừng.
 5. `RunAsync`: Docker gửi SIGTERM thì ASP.NET Core ngừng nhận request mới, chờ request đang chạy xong (mặc định 30 giây).
 
 ## 5. Cấu hình
 
 | Khóa (biến môi trường)                          | Mặc định              | Ghi chú                                                   |
 | ----------------------------------------------- | --------------------- | --------------------------------------------------------- |
-| `ConnectionStrings:Default` (`ConnectionStrings__Default`) | dev: `appsettings.Development.json` | Production: Compose ghép từ `POSTGRES_PASSWORD` |
-| `Database:MigrateOnStartup`                     | `true`                |                                                           |
+| `ConnectionStrings:Default` (`ConnectionStrings__Default`) | dev: `appsettings.Development.json` | Production: server dùng login `<tên mã>_app` với `APP_DB_PASSWORD`; chỉ container `migrate` dùng user chủ với `POSTGRES_PASSWORD` |
+| `Database:MigrateOnStartup`                     | `true`                | Compose đặt `false` cho server: container `migrate` làm việc này |
+| `Database:AppPassword` (`APP_DB_PASSWORD` trong `.env`) | trống | Chỉ container `migrate`: mật khẩu login `<tên mã>_app`, ít nhất 32 ký tự |
 | `ASPNETCORE_HTTP_PORTS`                         | `8080` (trong Docker) | Cổng chỉ map ra `127.0.0.1`                               |
 | `ForwardedHeaders:KnownProxies`                 | Compose: `172.30.250.1` | IP được tin header `X-Forwarded-*` (gateway của mạng Compose, tức Caddy); trống thì chỉ loopback |
 | `ASPNETCORE_ENVIRONMENT`                        | `Production`          | `Development` ở máy dev (`dotnet run` tự đặt)             |

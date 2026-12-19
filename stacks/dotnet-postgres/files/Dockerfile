@@ -19,5 +19,7 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     DOTNET_gcServer=0
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD curl -fsS http://127.0.0.1:8080/health || exit 1
+# Readiness, not liveness: "healthy" means the server also reaches its database, so a server that cannot (wrong
+# password, migrate skipped) shows as unhealthy in `docker compose ps` and deploy/deploy.sh does not report success.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 CMD curl -fsS http://127.0.0.1:8080/health/ready || exit 1
 ENTRYPOINT ["dotnet", "{{SLUG_PASCAL}}.Server.dll"]

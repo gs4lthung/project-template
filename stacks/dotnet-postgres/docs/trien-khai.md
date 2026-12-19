@@ -26,21 +26,32 @@ sudo ufw allow 22,80,443/tcp && sudo ufw enable
 
 ```bash
 git clone <repo> && cd <repo>
-cp .env.example .env && chmod 600 .env   # đặt POSTGRES_PASSWORD dài, ngẫu nhiên
-docker compose up -d --build
-curl -fsS http://127.0.0.1:8080/health/ready
+cp .env.example .env && chmod 600 .env   # đặt POSTGRES_PASSWORD và APP_DB_PASSWORD dài, ngẫu nhiên (openssl rand -hex 32)
+bash deploy/deploy.sh                    # kiểm .env → build → migrate → thay server; báo "done" khi /health/ready ổn
 sudo cp deploy/Caddyfile /etc/caddy/Caddyfile   # sửa domain
 sudo systemctl reload caddy
 ```
 
-- Cập nhật: `git pull && docker compose up -d --build server`. Migration chạy khi server khởi động.
+- **Cập nhật: `git pull && bash deploy/deploy.sh`.** Thứ tự:
+  1. Kiểm hai mật khẩu trong `.env`: có, đủ 32 ký tự, chỉ chữ số hex, không phải giá trị mẫu. Không in giá trị ra.
+  2. Build image trong khi server cũ vẫn chạy.
+  3. `migrate` bằng user chủ database: áp migration, tạo hoặc cập nhật login của server.
+  4. Thay server, chờ `/health/ready`.
+
+  Lỗi trước bước 4 thì server cũ vẫn chạy. Nhưng database dùng chung: migration đã áp thì giữ nguyên, nên migration phải tương thích với code cũ (thêm trước, xóa ở bản sau).
+- Server tự kiểm schema khi khởi động: database thiếu migration (bỏ qua `migrate`) thì server dừng với lời nhắc chạy `deploy/deploy.sh`. Database chưa kết nối được thì server vẫn chạy và `/health/ready` trả 503. `HEALTHCHECK` của image gọi `/health/ready`, nên `docker compose ps` báo `unhealthy` khi server không tới được database.
+- **Hai user database:** chủ database chỉ dùng cho PostgreSQL, container `migrate` và sao lưu. Server kết nối bằng `<tên mã>_app`: không superuser, không sở hữu bảng nào, đọc ghi bảng nghiệp vụ, không đổi được schema. Bảng chỉ được thêm (ví dụ audit log): thêm `REVOKE UPDATE, DELETE, TRUNCATE` cho bảng đó trong `src/Server/Data/MigrateCommand.cs`.
+- Đổi mật khẩu server: sửa `APP_DB_PASSWORD` trong `.env`, rồi `bash deploy/deploy.sh` (`migrate` đặt lại mật khẩu, server khởi động lại với mật khẩu mới). Vài giây giữa hai bước, `/health/ready` có thể trả 503.
+- Mật khẩu chỉ dùng chữ số hex (`openssl rand -hex 32`): `;` làm hỏng chuỗi kết nối, `$` bị Compose hiểu là biến.
+- **Không dùng `docker compose up -d --build` trực tiếp khi cập nhật:** nó thay server trước khi biết `migrate` có thành công không. Không dùng `--no-deps server` tự tay: nó bỏ qua `migrate` (server sẽ từ chối chạy trên database thiếu migration).
+- Máy dev: `docker compose up -d db` chỉ cần `POSTGRES_PASSWORD`; server chạy bằng `dotnet run` với một user và migration lúc khởi động (`Database:MigrateOnStartup` mặc định `true`).
 - Xem log: `docker compose logs -f server`.
 - **`Dockerfile` hai giai đoạn:** giai đoạn build dùng `dotnet/sdk:10.0`, restore trước bằng các file `.csproj`/`.props` để Docker cache lớp gói, rồi mới chép code và `dotnet publish`. Giai đoạn chạy dùng `dotnet/aspnet:10.0`, thêm `curl` cho `HEALTHCHECK`, chạy bằng `$APP_UID`.
 
 | Khóa trong Compose   | Giá trị                | Vì sao                                                          |
 | -------------------- | ---------------------- | --------------------------------------------------------------- |
 | `ports`              | `127.0.0.1:8080:8080`  | Không ra Internet; Caddy chuyển tiếp vào                        |
-| `depends_on`         | `db: service_healthy`  | Server chỉ khởi động (và migrate) khi PostgreSQL sẵn sàng       |
+| `depends_on`         | `migrate` xong; `migrate` chờ `db: service_healthy` | Server chỉ khởi động khi migration đã chạy xong và login của nó đã có |
 | `env_file`           | `.env`                 | Secret không nằm trong image hay repo                           |
 | `volumes`            | `db-data`              | Dữ liệu sống qua mỗi lần build lại                              |
 | `mem_limit`, `cpus`  | `512m`, `1.0`          | Chặn tiến trình hỏng chiếm hết máy                              |
