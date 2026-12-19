@@ -1,9 +1,11 @@
 // Quy trình nhánh (xem docs/11-quy-trinh-git.md):
 //   node scripts/git-flow.mjs start feat ten-tinh-nang   → tạo nhánh feat/ten-tinh-nang từ staging mới nhất
-//   node scripts/git-flow.mjs ship                       → đẩy nhánh hiện tại lên origin và mở PR vào staging
+//   node scripts/git-flow.mjs ship                       → gộp staging mới nhất vào nhánh, chạy commands.check nếu có gộp,
+//                                                          đẩy nhánh hiện tại lên origin và mở PR vào staging
 //   node scripts/git-flow.mjs release                    → mở PR staging → main để phát hành
 // Stack có thể đặt lệnh tắt (ví dụ pnpm git:start) gọi tới file này.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { readStack, ROOT } from "./lib/stack.mjs";
 
 const BRANCH_TYPES = ["feat", "fix", "chore", "docs", "refactor"];
 const INTEGRATION_BRANCH = "staging";
@@ -108,14 +110,79 @@ function start([type, ...words]) {
   console.log(`✓ Đang ở nhánh ${branch} (tách từ ${INTEGRATION_BRANCH})`);
 }
 
+function isAncestor(ancestor, commit) {
+  try {
+    execFileSync("git", ["merge-base", "--is-ancestor", ancestor, commit], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function refExists(ref) {
+  try {
+    execFileSync("git", ["rev-parse", "--verify", "--quiet", ref], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Gộp staging mới nhất vào nhánh trước khi đẩy, để xung đột lộ ra (và được giải quyết) ở máy chứ không nằm chờ trên
+ * PR. Dùng merge, không rebase: rebase buộc phải đẩy ép, mà đẩy ép bị chặn (docs/11 mục 5).
+ * Xung đột thì dừng, liệt kê file; agent giải quyết theo docs/11 mục 5, commit, rồi chạy lại ship.
+ */
+function mergeIntegration() {
+  const target = `origin/${INTEGRATION_BRANCH}`;
+  git("fetch", "origin", INTEGRATION_BRANCH);
+  if (isAncestor(target, "HEAD")) return;
+  try {
+    execFileSync("git", ["merge", "--no-edit", target], { stdio: "inherit" });
+  } catch {
+    const conflicted = git("diff", "--name-only", "--diff-filter=U");
+    if (!conflicted) fail(`Gộp ${target} lỗi (xem thông báo ở trên).`);
+    fail(
+      `Gộp ${target} có xung đột ở:\n  ${conflicted.split("\n").join("\n  ")}\n` +
+        `Giải quyết theo docs/11 mục 5 (giữ ý của cả hai bên), "git add" từng file, "git commit --no-edit", ` +
+        `rồi chạy lại ship: ship tự chạy commands.check trước khi đẩy. Muốn bỏ lần gộp này: git merge --abort.`,
+    );
+  }
+}
+
+/**
+ * Commit sắp đẩy có commit gộp (gộp staging sạch, hoặc vừa giải quyết xung đột): code của hai bên chưa từng chạy
+ * chung, nên chạy commands.check trước khi đẩy. Không có gộp thì không chạy lại (hook Stop và CI đã kiểm).
+ */
+function checkMergedCode(branch) {
+  const base = refExists(`origin/${branch}`) ? `origin/${branch}` : `origin/${INTEGRATION_BRANCH}`;
+  if (!git("rev-list", "--merges", `${base}..HEAD`)) return;
+  const check = readStack()?.commands?.check;
+  if (!check) return;
+  console.log(`Nhánh có commit gộp từ ${INTEGRATION_BRANCH}: chạy commands.check trước khi đẩy (${check})`);
+  // Lệnh lấy từ stack.json của chính repo (không phải input ngoài) và là một dòng lệnh shell (có &&), nên chạy qua
+  // shell như hook Stop (scripts/hooks/stop-check.mjs).
+  const result = spawnSync(check, { cwd: ROOT, stdio: "inherit", shell: true });
+  if (result.status !== 0) {
+    fail(
+      `commands.check đỏ sau khi gộp ${INTEGRATION_BRANCH}. Sửa gốc lỗi (gộp có thể đem theo dependency mới: chạy ` +
+        `commands.install), commit, rồi chạy lại ship. Chưa đẩy gì.`,
+    );
+  }
+}
+
 function ship() {
   const branch = git("branch", "--show-current");
   if (!branch) fail("Đang ở trạng thái detached HEAD. Chuyển về một nhánh tính năng trước.");
   if (PROTECTED.includes(branch))
     fail(`Không đẩy thẳng lên ${branch}. Tạo nhánh bằng node scripts/git-flow.mjs start trước.`);
+  if (refExists("MERGE_HEAD"))
+    fail(`Đang gộp dở (còn xung đột). Giải quyết, "git add", "git commit --no-edit" rồi chạy lại ship.`);
   if (git("status", "--porcelain")) fail("Còn thay đổi chưa commit. Commit xong rồi chạy lại.");
   if (!hasRemote()) fail("Chưa có remote origin. Chạy: git remote add origin <url-repo>");
 
+  mergeIntegration();
+  checkMergedCode(branch);
   run("git", ["push", "-u", "origin", "HEAD"]);
   if (!hasGh()) {
     console.log(`Chưa cài GitHub CLI (gh): tự mở PR vào ${INTEGRATION_BRANCH} trên GitHub.`);
