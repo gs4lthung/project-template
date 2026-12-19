@@ -118,3 +118,9 @@ nhận bản mới, đã sửa thì gộp (đụng cùng chỗ thì để dấu 
 - Repo tạo bằng "Use this template" có commit khác template nhưng cùng tree: update tự tìm commit gốc theo tree.
 - Dự án dựng trước khi có `.template.json`: tạo tay file này (`stack`, `name`, `slug`, `ownFiles`) rồi chạy với
   `--from <commit template gần ngày áp>`.
+
+## Báo lỗi, đề xuất tính năng
+
+Mở issue bằng mẫu **Báo lỗi** hoặc **Đề xuất tính năng** (`.github/ISSUE_TEMPLATE/`). Issue mới tự gắn `cho-duyet`;
+chủ repo đổi sang `da-duyet` khi đồng ý làm, hoặc đóng kèm lý do. Quy trình và cách mở PR: `.github/CONTRIBUTING.md`.
+Hai thứ này chỉ thuộc repo template: init xóa khi dựng dự án.
