@@ -39,6 +39,8 @@ const TEMPLATE_ONLY = [
   "update.mjs",
   "TEMPLATE.md",
   ".github/workflows/template.yml",
+  ".github/ISSUE_TEMPLATE",
+  ".github/CONTRIBUTING.md",
 ];
 /** Dự án ghi lại đã dựng từ phiên bản template nào, để update.mjs biết gốc khi gộp ba bên. */
 export const TEMPLATE_META_FILE = ".template.json";
