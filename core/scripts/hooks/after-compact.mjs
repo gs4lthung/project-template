@@ -5,7 +5,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { ROOT } from "../lib/stack.mjs";
+import { issueFromBranch, requestId } from "../git-flow.mjs";
+import { readStack, ROOT } from "../lib/stack.mjs";
 
 const MAX_FILES = 40;
 const RECENT_COMMITS = 5;
@@ -29,6 +30,16 @@ function openRequests() {
     .filter((line) => /^\|\s*YC-\d+/.test(line) && /\|\s*đang làm\s*\|\s*$/.test(line));
 }
 
+/** Làm nhóm (docs/17): yêu cầu đang làm là issue gắn ở tên nhánh, không nằm trong docs/10. */
+function currentRequests(branch) {
+  if (!readStack()?.lamNhom) return list(openRequests(), 10, "(không có dòng nào ở trạng thái đang làm)");
+  const issue = issueFromBranch(branch);
+  return issue
+    ? `Issue #${issue} (${requestId(issue)}): đọc lại bằng gh issue view ${issue}`
+    : "(nhánh không gắn issue; xem: gh issue list --assignee @me)";
+}
+
+const branch = git(["branch", "--show-current"]);
 const changed = git(["status", "--short"]).split("\n").filter(Boolean);
 const commits = git(["log", `-${RECENT_COMMITS}`, "--format=%h %s"])
   .split("\n")
@@ -37,10 +48,10 @@ const commits = git(["log", `-${RECENT_COMMITS}`, "--format=%h %s"])
 const context = [
   "Hội thoại vừa được nén. Trạng thái hiện tại (đọc lại file trước khi sửa, không dựa vào trí nhớ):",
   "",
-  `Nhánh: ${git(["branch", "--show-current"]) || "(HEAD rời)"}`,
+  `Nhánh: ${branch || "(HEAD rời)"}`,
   "",
-  "Yêu cầu đang làm (docs/10):",
-  list(openRequests(), 10, "(không có dòng nào ở trạng thái đang làm)"),
+  "Yêu cầu đang làm:",
+  currentRequests(branch),
   "",
   "File đang thay đổi (git status):",
   list(changed, MAX_FILES, "(không có thay đổi chưa commit)"),

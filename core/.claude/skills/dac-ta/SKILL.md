@@ -13,7 +13,7 @@ Agent viết code rất nhanh, còn sửa đúng ý thì chậm: phần đáng �
 
 Làm từ đầu dễ lệch ý nhất: agent lấp mọi chỗ người dùng chưa nói bằng phỏng đoán, rồi xây cả khối trên đó. Mục tiêu của bước này là đưa các phỏng đoán ra sớm, khi sửa còn rẻ.
 
-Đọc trước: dòng YC trong `docs/10`, `docs/16-so-thich.md` (gu của chủ dự án), `README.md` của tính năng liên quan, `docs/14` (NV đang hiệu lực), code hiện tại.
+Đọc trước: dòng YC trong `docs/10` (làm nhóm: issue, `gh issue view <số>`), `docs/16-so-thich.md` (gu của chủ dự án), `README.md` của tính năng liên quan, `docs/14` (NV đang hiệu lực), code hiện tại.
 
 1. **Nhắc lại điều đã hiểu** trong 3–5 dòng ("Tôi hiểu bạn muốn…"), kèm danh sách **giả định** đang dùng. Người dùng sửa chỗ sai dễ hơn tự nghĩ ra mọi điều cần nói.
 2. **Hỏi đúng trọng tâm**: chỉ hỏi câu mà câu trả lời khác nhau sẽ cho ra sản phẩm khác nhau, câu ảnh hưởng lớn hỏi trước. Thường là:

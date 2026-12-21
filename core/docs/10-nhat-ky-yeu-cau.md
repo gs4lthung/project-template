@@ -2,6 +2,9 @@
 
 Ghi lại mọi yêu cầu thay đổi của chủ dự án: tính năng, giao diện, nghiệp vụ, thương hiệu, quy trình. Mục đích: biết **ai muốn gì, vì sao, đã làm chưa, nằm ở nhánh nào**, kể cả khi đổi AI agent hay mở chat mới.
 
+> **Dự án làm nhóm** (`"lamNhom": true` trong `stack.json`): không dùng bảng này. Mỗi yêu cầu là một GitHub issue, mã
+> YC là số issue (issue #42 → `YC-042`), xem [docs/17 mục 2](./17-lam-viec-nhom.md).
+
 ## Quy tắc ghi (bắt buộc với AI agent)
 
 1. Khi người dùng yêu cầu một thay đổi, **thêm một dòng vào đầu bảng** trước khi bắt tay làm, trạng thái `đang làm`.
