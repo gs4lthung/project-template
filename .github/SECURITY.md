@@ -11,7 +11,8 @@ Nên ghi:
 - Cách tái hiện và tác động (lộ secret, chạy lệnh tùy ý, vượt hook bảo vệ nhánh…).
 - Phiên bản template (`version` trong `.template.json` hoặc commit).
 
-Chủ repo phản hồi trong vòng 7 ngày. Lỗ hổng được vá xong mới công bố.
+Template do một người duy trì, không cam kết thời hạn cố định: chủ repo cố gắng phản hồi trong 14 ngày. Lỗ hổng
+được vá xong mới công bố.
 
 Phạm vi: chính template (lõi, stack, init/update). Lỗi trong dự án bạn dựng từ template mà không do template gây ra
 thì báo cho chủ dự án đó.

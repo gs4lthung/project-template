@@ -128,4 +128,5 @@ template: init xóa khi dựng dự án.
 
 ## License
 
-MIT, xem `LICENSE`.
+MIT-0 (MIT không bắt ghi nguồn), xem `LICENSE`: dùng, sửa, bán đều được, không cần giữ dòng bản quyền. Vì vậy
+init xóa `LICENSE` khi dựng dự án, chủ dự án tự chọn license riêng.
