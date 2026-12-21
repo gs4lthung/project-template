@@ -1,5 +1,5 @@
-# Lõi: dùng chung mọi stack. init nối thêm phần của stack (stacks/<stack>/gitignore) ở cuối.
-# Mọi biến thể file môi trường đều không commit, trừ file mẫu.
+# Core: shared by every stack. init appends the stack's part (stacks/<stack>/gitignore) at the end.
+# Never commit any environment file variant, except the example file.
 .env*
 !.env.example
 .claude/settings.local.json

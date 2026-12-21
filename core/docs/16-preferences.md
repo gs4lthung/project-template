@@ -1,31 +1,31 @@
-# Sở thích của chủ dự án
+# Project owner preferences
 
-Gu và cách làm chủ dự án muốn, rút ra từ những lần họ sửa hay chọn. Mục đích: AI agent (và người mới) làm đúng ý ngay từ đầu, không phải sửa lại cùng một chỗ ở mỗi phiên.
+The taste and ways of working the project owner wants, drawn from their corrections and choices. Purpose: AI agents (and newcomers) get it right the first time, instead of fixing the same thing every session.
 
-## Cách dùng
+## How to use
 
-- Đọc file này trước khi làm tính năng mới, giao diện, hay viết đặc tả (skill `spec`).
-- Chủ dự án sửa theo kiểu "không, tôi muốn X hơn", hoặc chọn một phương án giữa nhiều phương án, mà điều đó còn đúng cho lần sau: thêm một dòng vào đúng nhóm bên dưới, kèm lý do nếu họ nói. Hỏi lại nếu không chắc đó là sở thích chung hay chỉ cho lần này.
-- Điều kiểm được bằng máy (lint, test) thì đưa vào công cụ thay vì ghi ở đây. Quy tắc nghiệp vụ ghi ở `docs/14`, không ghi ở đây.
-- Dòng nào không còn đúng thì xóa, không để mâu thuẫn.
+- Read this file before building a new feature or UI, or writing a spec (the `spec` skill).
+- When the project owner corrects you with "no, I prefer X", or picks one option among several, and it will still hold next time: add a line to the right group below, with the reason if they gave one. Ask if you are unsure whether it is a general preference or only for this time.
+- Things a machine can check (lint, tests) go into the tools instead of here. Business rules go in `docs/14`, not here.
+- Delete lines that no longer hold; do not leave contradictions.
 
-## Giao diện
+## UI
 
-- <ví dụ: tối giản, nhiều khoảng trắng; không dùng icon trang trí; giống phong cách trang X>
+- <example: minimal, lots of whitespace; no decorative icons; like the style of site X>
 
-## Chữ và cách diễn đạt
+## Wording and tone
 
-- <ví dụ: thông báo ngắn, xưng "bạn"; nút ghi động từ ("Lưu", không phải "OK")>
+- <example: short messages, address the user as "you"; buttons use verbs ("Save", not "OK")>
 
-## Tính năng và phạm vi
+## Features and scope
 
-- <ví dụ: ưu tiên chạy được sớm hơn đầy đủ; không thêm đăng nhập bằng mạng xã hội nếu chưa được hỏi>
+- <example: prefer working early over complete; do not add social login unless asked>
 
-## Code và công cụ
+## Code and tools
 
-- <ví dụ: không thêm thư viện cho việc vài dòng code làm được>
+- <example: do not add a library for something a few lines of code can do>
 
-## Cách làm việc với chủ dự án
+## Working with the project owner
 
-- Câu trả lời của chủ dự án nhiều khi còn mơ hồ: không rõ thì hỏi lại bằng các cách hiểu cụ thể, không tự đoán. Câu nào chủ dự án quên trả lời thì giữ lại và nhắc lại, không tự chọn thay.
-- <ví dụ: hỏi trắc nghiệm có gợi ý; báo cáo ngắn, kết quả trước, chi tiết sau>
+- The project owner's answers are often still ambiguous: if unclear, ask back with concrete readings; do not guess. If the project owner forgets to answer a question, keep it and ask again; do not choose for them.
+- <example: multiple-choice questions with a recommendation; short reports, results first, details after>

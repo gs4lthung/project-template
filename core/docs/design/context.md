@@ -1,20 +1,21 @@
 # C4 Context: {{PROJECT_NAME}}
 
-> **Mẫu** từ template: thay người dùng và hệ thống ngoài bằng của dự án, rồi đổi tình trạng trong
-> [README](./README.md). Câu hỏi sơ đồ trả lời: hệ thống phục vụ ai, phụ thuộc vào hệ thống ngoài nào.
+> **Template** from the project template: replace the users and external systems with the project's own, then change
+> the status in the [README](./README.md). The question this diagram answers: who the system serves, which external
+> systems it depends on.
 
 ```mermaid
 flowchart LR
-  customer["Khách hàng<br/><i>Người dùng</i><br/>Xem và gửi yêu cầu"]
-  admin["Quản trị viên<br/><i>Người dùng nội bộ</i><br/>Quản lý dữ liệu"]
-  system["{{PROJECT_NAME}}<br/><i>Hệ thống đang xây</i>"]
-  email["Dịch vụ email<br/><i>Hệ thống ngoài</i>"]
-  payment["Cổng thanh toán<br/><i>Hệ thống ngoài</i>"]
+  customer["Customer<br/><i>User</i><br/>Browses and submits requests"]
+  admin["Administrator<br/><i>Internal user</i><br/>Manages data"]
+  system["{{PROJECT_NAME}}<br/><i>System being built</i>"]
+  email["Email service<br/><i>External system</i>"]
+  payment["Payment gateway<br/><i>External system</i>"]
 
-  customer -->|"Dùng qua trình duyệt (HTTPS)"| system
-  admin -->|"Quản trị (HTTPS, đăng nhập)"| system
-  system -->|"Gửi thông báo (API)"| email
-  system -->|"Tạo giao dịch, nhận webhook"| payment
+  customer -->|"Uses via browser (HTTPS)"| system
+  admin -->|"Administers (HTTPS, login)"| system
+  system -->|"Sends notifications (API)"| email
+  system -->|"Creates transactions, receives webhooks"| payment
 
   classDef person fill:#08427b,stroke:#052e56,color:#fff
   classDef internal fill:#1168bd,stroke:#0b4884,color:#fff
@@ -24,12 +25,12 @@ flowchart LR
   class email,payment external
 ```
 
-| Phần tử         | Vai trò                | Ghi chú (quy tắc BR, ADR, dữ liệu nhạy cảm đi qua) |
-| --------------- | ---------------------- | -------------------------------------------------- |
-| Khách hàng      | Người dùng công khai   |                                                    |
-| Quản trị viên   | Người dùng nội bộ      |                                                    |
-| Dịch vụ email   | Hệ thống ngoài (ví dụ) | Xóa nếu không dùng                                 |
-| Cổng thanh toán | Hệ thống ngoài (ví dụ) | Xóa nếu không dùng                                 |
+| Element         | Role                      | Notes (BR rules, ADRs, sensitive data passing through) |
+| --------------- | ------------------------- | ------------------------------------------------------ |
+| Customer        | Public user               |                                                        |
+| Administrator   | Internal user             |                                                        |
+| Email service   | External system (example) | Delete if unused                                       |
+| Payment gateway | External system (example) | Delete if unused                                       |
 
-**Nguồn sự thật:** biến môi trường của dịch vụ ngoài (`.env.example`), code gọi API ngoài, `docs/13` (danh sách dịch vụ
-bên thứ ba).
+**Source of truth:** external service environment variables (`.env.example`), code calling external APIs, `docs/13`
+(list of third-party services).

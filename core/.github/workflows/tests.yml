@@ -1,9 +1,9 @@
-name: Test và truy vết
+name: Tests and traceability
 
-# - Commit fix(...) phải đi kèm test tái hiện lỗi (docs/12 mục 5). Mẫu nhận diện file test: stack.json → tests.
-# - Không xóa/skip test, không thêm comment tắt lint hay tắt kiểm tra kiểu để cho qua (docs/12 mục 9).
-# - Mã BR/REQ/ADR nhắc trong code phải có trong sổ; quy tắc BR đang hiệu lực phải có test (docs/14).
-# - Tính năng không import vào bên trong tính năng khác (docs/06); PR lớn thì cảnh báo (docs/11 mục 2).
+# - fix(...) commits must come with a test reproducing the bug (docs/12 section 5). Test file patterns: stack.json → tests.
+# - Do not delete/skip tests or add comments disabling lint or type checks to get through (docs/12 section 9).
+# - BR/REQ/ADR codes mentioned in code must exist in the registers; active BRs must have tests (docs/14).
+# - Features do not import into other features' internals (docs/06); large PRs get a warning (docs/11 section 2).
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -18,32 +18,32 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Lấy commit đầu nhánh (không phải commit merge tạm của GitHub) và đủ lịch sử để so với nhánh đích.
+          # Check out the branch head (not GitHub's temporary merge commit) with enough history to compare with the base branch.
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      # Mô tả PR đi qua biến môi trường, không chèn thẳng vào lệnh shell (tránh chèn lệnh từ nội dung PR).
-      - name: Commit fix có test
+      # The PR description goes through an env variable, not straight into the shell command (avoids command injection from PR content).
+      - name: Fix commits have tests
         run: node scripts/check-tests.mjs "origin/$BASE_REF"
         env:
           BASE_REF: ${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
-      # Các bước sau vẫn chạy khi bước trước đỏ (!cancelled()), để một lần CI báo đủ mọi lỗi thay vì từng cái một.
-      - name: Không làm yếu kiểm tra
+      # Later steps still run when an earlier one fails (!cancelled()), so one CI run reports every error instead of one at a time.
+      - name: No weakened checks
         if: ${{ !cancelled() }}
         run: node scripts/check-test-weakening.mjs "origin/$BASE_REF"
         env:
           BASE_REF: ${{ github.base_ref }}
           PR_BODY: ${{ github.event.pull_request.body }}
-      - name: Truy vết code ↔ tài liệu
+      - name: Code ↔ docs traceability
         if: ${{ !cancelled() }}
         run: node scripts/check-docs.mjs
-      - name: Ranh giới tính năng
+      - name: Feature boundaries
         if: ${{ !cancelled() }}
         run: node scripts/check-boundaries.mjs
-      - name: Kích thước PR (chỉ cảnh báo)
+      - name: PR size (warning only)
         if: ${{ !cancelled() }}
         run: node scripts/check-pr-size.mjs "origin/$BASE_REF"
         env:

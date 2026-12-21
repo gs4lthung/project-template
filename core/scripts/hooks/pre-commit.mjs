@@ -1,5 +1,5 @@
-// Hook pre-commit của git: quét secret trong phần sắp commit (secret-scan.mjs), rồi chạy stack.json → commands.preCommit
-// (ví dụ "pnpm exec lint-staged").
+// Git pre-commit hook: scans staged changes for secrets (secret-scan.mjs), then runs stack.json → commands.preCommit
+// (e.g. "pnpm exec lint-staged").
 import { spawnSync } from "node:child_process";
 import { readStack, ROOT } from "../lib/stack.mjs";
 import { scanStagedSecrets } from "./secret-scan.mjs";

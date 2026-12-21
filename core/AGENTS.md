@@ -1,57 +1,57 @@
-# Hướng dẫn cho AI agent: {{PROJECT_NAME}}
+# Instructions for AI agents: {{PROJECT_NAME}}
 
-Quy tắc cho mọi agent (và người) làm việc trong repo này. File này chỉ ghi điều không tự suy ra được từ code; chi tiết nằm ở `docs/`. Điều máy đã chặn (lint, hook, CI, deny rule) chỉ nhắc một dòng.
+Rules for every agent (and person) working in this repo. This file only records what cannot be inferred from the code; details live in `docs/`. Anything a machine already blocks (lint, hook, CI, deny rule) gets one line.
 
-## Đọc khi cần
+## Read when needed
 
-| Khi                                            | Đọc                                                            |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| Viết hay sửa code                              | `docs/06-coding-standards.md`                                  |
-| Gặp lỗi (trước khi sửa)                        | `docs/09-known-issues.md`, `docs/stack/known-issues.md`        |
-| Viết test                                      | `docs/12-testing-standards.md`, `docs/stack/testing.md`        |
-| Đụng tới quyền, input, dữ liệu cá nhân, secret | `docs/13-security-standards.md`                                |
-| Đổi nghiệp vụ (mã BR)                          | `docs/14-business-rules.md`                                    |
-| Sửa một tính năng                              | `README.md` trong thư mục của tính năng                        |
-| Nhánh, commit, PR                              | `docs/11-git-workflow.md`                                      |
-| Nhiều người cùng làm (`team` trong stack.json) | `docs/17-teamwork.md`                                          |
-| Sơ đồ, quyết định kỹ thuật (ADR), đặc tả       | `docs/15-design-diagrams.md`, `docs/decisions/`, `docs/specs/` |
-| Làm tính năng mới, giao diện                   | `docs/16-preferences.md` (gu của chủ dự án)                    |
+| When                                                | Read                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| Writing or changing code                            | `docs/06-coding-standards.md`                                  |
+| Hitting an error (before fixing)                    | `docs/09-known-issues.md`, `docs/stack/known-issues.md`        |
+| Writing tests                                       | `docs/12-testing-standards.md`, `docs/stack/testing.md`        |
+| Touching permissions, input, personal data, secrets | `docs/13-security-standards.md`                                |
+| Changing business logic (BR codes)                  | `docs/14-business-rules.md`                                    |
+| Changing a feature                                  | `README.md` in the feature's folder                            |
+| Branches, commits, PRs                              | `docs/11-git-workflow.md`                                      |
+| Several people working (`team` in stack.json)       | `docs/17-teamwork.md`                                          |
+| Diagrams, technical decisions (ADR), specs          | `docs/15-design-diagrams.md`, `docs/decisions/`, `docs/specs/` |
+| New features, UI                                    | `docs/16-preferences.md` (the project owner's taste)           |
 
 <!-- STACK:DOCS -->
 
-## Lệnh
+## Commands
 
-Lệnh thật nằm trong `stack.json` (`commands.install`, `dev`, `check`, `e2e`): đọc ở đó, không đoán. Git: `node scripts/git-flow.mjs start <loại> <tên>` (nhánh từ `staging`), `ship` (đẩy nhánh, mở PR vào `staging`), `release` (PR `staging` → `main`).
+The real commands live in `stack.json` (`commands.install`, `dev`, `check`, `e2e`): read them there, do not guess. Git: `node scripts/git-flow.mjs start <type> <name>` (branch from `staging`), `ship` (push the branch, open a PR into `staging`), `release` (PR `staging` → `main`).
 
-## Cách làm
+## How to work
 
-- Mỗi yêu cầu thay đổi: thêm một dòng vào đầu `docs/10-requirements-log.md` (trạng thái `đang làm`) **trước khi làm**, xong thì cập nhật. Dự án làm nhóm: yêu cầu là issue thay cho `docs/10`, và trước khi sửa chạy `node scripts/git-flow.mjs who <file|hàm>`; người khác đang sửa cùng hàm thì dừng, báo người dùng (`docs/17`). Yêu cầu không nhỏ hay làm từ đầu thì viết đặc tả trước (`docs/specs/`): nhắc lại điều đã hiểu, hỏi trắc nghiệm có phương án đề xuất, làm lát đầu tiên rồi dừng cho chủ dự án xem.
-- Yêu cầu hay câu trả lời của chủ dự án hiểu được theo nhiều cách cho ra kết quả khác nhau: hỏi lại bằng các cách hiểu cụ thể ("ý bạn là (a) … hay (b) …?"), không tự đoán rồi làm. Câu đã hỏi mà chưa được trả lời thì giữ lại và nhắc lại ở tin nhắn kế tiếp, không tự chọn thay.
-- Chủ dự án sửa theo kiểu "tôi muốn X hơn" mà còn đúng cho lần sau: ghi vào `docs/16-preferences.md`.
-- Quy tắc nghiệp vụ là hàm thuần (không I/O, giờ hiện tại truyền vào) có unit test. Vỏ ngoài theo thứ tự: kiểm quyền → validate → đọc → hàm thuần → ghi (transaction nếu nhiều lệnh) → audit.
-- Code của một tính năng nằm chung một thư mục cùng test và `README.md`. Trước khi sửa, đọc bản đồ tính năng (`docs/design/README.md`) để tìm đúng chỗ. Tính năng khác chỉ dùng qua phần công khai của nó (máy chặn import vào bên trong); cần đụng tính năng khác thì nói rõ vì sao.
-- Sửa bug: viết test tái hiện, thấy đỏ, rồi mới sửa. Thao tác có kiểm quyền thì có ca bảo mật.
-- Code cũ trông thừa hay lạ: tìm lý do trước (mã BR/REQ/ADR trong comment, `git log -S`, `git blame`, `docs/09`). Đề xuất đổi phải nêu được lý do ban đầu; không tìm ra thì hỏi chủ dự án.
-- Chọn công nghệ phổ biến; thứ ít phổ biến phải có ADR. Dependency mới: nói lý do, kiểm tra đúng tên, lượt dùng, người bảo trì.
-- Comment giải thích _vì sao_. Quy tắc nghiệp vụ không hiển nhiên ghi mã: `// BR-012: <vì sao>`. Code tiếng Anh, chữ hiển thị và comment nghiệp vụ tiếng Việt.
-- Làm đúng phạm vi yêu cầu, chọn giải pháp đơn giản nhất.
+- For each change request: add a line at the top of `docs/10-requirements-log.md` (status `in progress`) **before starting**, and update it when done. In team mode the request is an issue instead of `docs/10`, and before editing run `node scripts/git-flow.mjs who <file|function>`; if someone else is changing the same function, stop and tell the user (`docs/17`). For a non-trivial request or a project from scratch, write a spec first (`docs/specs/`): restate what you understood, ask multiple-choice questions with a recommended option, build the first slice, then stop for the project owner to review.
+- If a request or answer from the project owner can be read several ways that lead to different results: ask back with concrete readings ("do you mean (a) … or (b) …?"); do not guess and proceed. If a question you asked is still unanswered, keep it and repeat it in your next message; do not choose for them.
+- When the project owner corrects you with "I prefer X" and it will hold next time: record it in `docs/16-preferences.md`.
+- Business rules are pure functions (no I/O, current time passed in) with unit tests. The outer shell, in order: check permissions → validate → read → pure function → write (transaction if several statements) → audit.
+- A feature's code lives in one folder together with its tests and `README.md`. Before editing, read the feature map (`docs/design/README.md`) to find the right place. Other features are used only through their public API (the machine blocks imports into their internals); if you must touch another feature, say why.
+- Fixing a bug: write a test that reproduces it, see it fail, then fix. Operations with permission checks get a security case.
+- Old code that looks redundant or odd: find the reason first (BR/REQ/ADR code in comments, `git log -S`, `git blame`, `docs/09`). A proposed change must state the original reason; if you cannot find it, ask the project owner.
+- Choose popular technology; anything less common needs an ADR. New dependency: give the reason, check the exact name, downloads, maintainers.
+- Comments explain _why_. Non-obvious business rules get a code: `// BR-012: <why>`. Code, comments and docs in English. User-facing text in the project's language: declare it in this file.
+- Stay within the scope of the request; choose the simplest solution.
 
-## Không được làm
+## Do not
 
-- Tắt lint, ép kiểu cho qua, xóa hay skip test để xanh (CI chặn).
-- `--no-verify`, đọc file env hay khóa riêng, đổi remote. Lệnh bị chặn thì báo người dùng, không đi đường vòng.
-- Đặt secret trong code hay commit. Sửa migration đã chạy (tạo migration mới). Nối chuỗi để tạo truy vấn.
-- Commit thẳng `main`/`staging`, tự gộp PR.
-- Ghi file có chữ tiếng Việt có dấu bằng shell (`sed`, heredoc, `node -e`, `echo >`): dùng Edit/Write (`docs/09` W1).
+- Disable lint, force types through, delete or skip tests to go green (CI blocks this).
+- `--no-verify`, reading env files or private keys, changing remotes. If a command is blocked, tell the user; do not work around it.
+- Put secrets in code or commits. Edit a migration that has already run (create a new one). Build queries by string concatenation.
+- Commit directly to `main`/`staging`, merge PRs yourself.
+- Write files containing non-ASCII text (accented letters such as Vietnamese) with the shell (`sed`, heredoc, `node -e`, `echo >`): use Edit/Write (`docs/09` W1).
 
-## Định nghĩa xong
+## Definition of done
 
-1. `commands.check` xanh, đã chạy thử luồng bị ảnh hưởng; sửa giao diện thì `commands.e2e` xanh.
-2. Logic mới có test (ca biên, nhánh lỗi); bug có test regression; thao tác có kiểm quyền có ca bảo mật.
-3. Đã đi checklist bảo mật (`docs/13` mục 12).
-4. Docs theo kịp: nghiệp vụ → `docs/14`, sơ đồ → `docs/design/` hoặc `README.md` của tính năng, quyết định khó đảo ngược → ADR; `node scripts/check-docs.mjs` xanh. Lỗi mới mất trên 10 phút → thêm vào `docs/09`.
-5. Cập nhật trạng thái trong `docs/10` (làm nhóm: PR có `Closes #<issue>`, `ship` tự thêm).
-6. Tự hoàn tất, không chờ bảo: commit → `node scripts/git-flow.mjs ship` → theo dõi CI → báo cáo (`docs/11` mục 5).
+1. `commands.check` is green and the affected flow has been run; for UI changes `commands.e2e` is green.
+2. New logic has tests (edge cases, error branches); bugs have a regression test; operations with permission checks have a security case.
+3. The security checklist has been followed (`docs/13` section 12).
+4. Docs are up to date: business logic → `docs/14`, diagrams → `docs/design/` or the feature's `README.md`, hard-to-reverse decisions → ADR; `node scripts/check-docs.mjs` is green. A new error that cost over 10 minutes → add it to `docs/09`.
+5. Update the status in `docs/10` (team mode: the PR has `Closes #<issue>`, `ship` adds it).
+6. Finish on your own, without being told: commit → `node scripts/git-flow.mjs ship` → watch CI → report (`docs/11` section 5).
 
 ## Stack
 

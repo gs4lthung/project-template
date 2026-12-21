@@ -1,26 +1,26 @@
-# ADR-NNNN: <Quyết định, một câu>
+# ADR-NNNN: <Decision, one sentence>
 
-- **Trạng thái:** đề xuất · chấp nhận · bị thay bởi ADR-MMMM
-- **Ngày:** YYYY-MM-DD
-- **Người quyết định:** <chủ dự án / nhóm>
-- **Liên quan:** REQ-<số>, BR-<số>, ADR-<số> (nếu có)
+- **Status:** proposed · accepted · superseded by ADR-MMMM
+- **Date:** YYYY-MM-DD
+- **Decided by:** <project owner / team>
+- **Related:** REQ-<n>, BR-<n>, ADR-<n> (if any)
 
-## Bối cảnh
+## Context
 
-Vấn đề cần quyết, ràng buộc lúc đó (ngân sách, hạ tầng, thời hạn, quy mô dữ liệu, kỹ năng của nhóm). Viết sao cho người
-không có mặt lúc đó vẫn hiểu.
+The problem to decide and the constraints at the time (budget, infrastructure, deadline, data scale, team skills).
+Write it so someone who was not there still understands.
 
-## Quyết định
+## Decision
 
-Chọn gì, áp dụng tới đâu.
+What was chosen and how far it applies.
 
-## Các phương án đã loại
+## Rejected alternatives
 
-| Phương án | Vì sao không chọn |
-| --------- | ----------------- |
-|           |                   |
+| Alternative | Why not chosen |
+| ----------- | -------------- |
+|             |                |
 
-## Hệ quả
+## Consequences
 
-- Được gì.
-- Mất gì, giới hạn chấp nhận (và khi nào nên xem lại quyết định này: ví dụ khi dữ liệu vượt X, khi có nhu cầu Y).
+- What we gain.
+- What we lose, accepted limitations (and when to revisit this decision: e.g. when data exceeds X, when Y is needed).

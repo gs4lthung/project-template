@@ -1,9 +1,9 @@
-# Claude trên GitHub, chạy bằng gói thuê bao Claude (Pro/Max), không tốn tiền API (docs/11 mục 8).
-# - Gắn nhãn "claude-review" vào PR: Claude review theo vai .claude/agents/reviewer.md, nhận xét ngay trên dòng code.
-# - Viết "@claude <yêu cầu>" trong comment của PR hoặc issue: Claude trả lời, hoặc sửa và đẩy lên nhánh của PR.
-# Chỉ chạy khi có người gọi (không tự chạy mỗi PR) để tiết kiệm hạn mức của gói. Chưa có secret thì job bỏ qua, không đỏ.
-# Bật: chạy `claude setup-token` ở máy (cần gói Pro/Max), lưu token vào Settings → Secrets → Actions với tên
-# CLAUDE_CODE_OAUTH_TOKEN, và cài Claude GitHub App (https://github.com/apps/claude) cho repo.
+# Claude on GitHub, running on a Claude subscription (Pro/Max), no API cost (docs/11 section 8).
+# - Add the "claude-review" label to a PR: Claude reviews in the role of .claude/agents/reviewer.md, commenting inline.
+# - Write "@claude <request>" in a PR or issue comment: Claude replies, or makes changes and pushes to the PR's branch.
+# Runs only when called (not on every PR) to save the subscription quota. Without the secret the job is skipped, not red.
+# Enable: run `claude setup-token` locally (needs Pro/Max), save the token in Settings → Secrets → Actions as
+# CLAUDE_CODE_OAUTH_TOKEN, and install the Claude GitHub App (https://github.com/apps/claude) on the repo.
 name: Claude
 
 on:
@@ -27,9 +27,9 @@ jobs:
     env:
       HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
-      - name: Chưa có token
+      - name: No token yet
         if: env.HAS_TOKEN != 'true'
-        run: echo "::notice::Chưa có secret CLAUDE_CODE_OAUTH_TOKEN, bỏ qua (xem đầu file claude.yml)."
+        run: echo "::notice::Secret CLAUDE_CODE_OAUTH_TOKEN is not set, skipping (see the top of claude.yml)."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.HAS_TOKEN == 'true'
         with:
@@ -40,16 +40,16 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           track_progress: true
           prompt: |
-            Review PR #${{ github.event.pull_request.number }} của repo ${{ github.repository }}, nhắm nhánh ${{ github.event.pull_request.base.ref }}.
-            Làm đúng vai trong .claude/agents/reviewer.md: đọc file đó trước, đối chiếu diff với đặc tả trong docs/specs/ (nếu PR có nêu mã REQ), docs/14, docs/13 mục 12, docs/12 và .github/CODEOWNERS.
-            Mỗi phát hiện đăng bằng inline comment trên đúng dòng, ghi mức (chặn / nên sửa), kịch bản gây sai và căn cứ.
-            Tổng kết (tầng rủi ro đề xuất, số phát hiện theo mức, những gì đã kiểm) viết vào câu trả lời cuối cùng: action tự đăng nó vào comment theo dõi tiến độ, không cần comment riêng.
-            Viết bằng tiếng Việt. Không sửa code, không commit.
+            Review PR #${{ github.event.pull_request.number }} of repo ${{ github.repository }}, targeting branch ${{ github.event.pull_request.base.ref }}.
+            Act exactly in the role of .claude/agents/reviewer.md: read that file first, check the diff against the spec in docs/specs/ (if the PR names a REQ code), docs/14, docs/13 section 12, docs/12 and .github/CODEOWNERS.
+            Post each finding as an inline comment on the exact line, with severity (blocking / should fix), the failing scenario and the basis.
+            Put the summary (proposed risk tier, number of findings by severity, what was checked) in your final answer: the action posts it to the progress-tracking comment, no separate comment needed.
+            Write in the language of the PR description. Do not edit code, do not commit.
           claude_args: >-
             --allowedTools "Read,Grep,Glob,mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
 
   mention:
-    # Chỉ người có quyền trong repo gọi được: repo public thì người lạ không dùng được hạn mức của bạn.
+    # Only people with repo access can call it: on a public repo, strangers cannot use your quota.
     if: >-
       github.event_name != 'pull_request' &&
       contains(github.event.comment.body, '@claude') &&
@@ -65,9 +65,9 @@ jobs:
     env:
       HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
-      - name: Chưa có token
+      - name: No token yet
         if: env.HAS_TOKEN != 'true'
-        run: echo "::notice::Chưa có secret CLAUDE_CODE_OAUTH_TOKEN, bỏ qua (xem đầu file claude.yml)."
+        run: echo "::notice::Secret CLAUDE_CODE_OAUTH_TOKEN is not set, skipping (see the top of claude.yml)."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.HAS_TOKEN == 'true'
         with:

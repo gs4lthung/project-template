@@ -1,15 +1,15 @@
 @AGENTS.md
 
-## Riêng cho Claude Code
+## Claude Code specifics
 
-- Trả lời người dùng bằng ngôn ngữ họ đang viết (mặc định **tiếng Việt**). Dự án có người dùng nói ngôn ngữ khác thì ghi rõ trong `AGENTS.md` ngôn ngữ nào dùng cho code, chữ hiển thị và tài liệu.
-- Hook trong `.claude/settings.json` tự format và lint file vừa sửa, theo lệnh khai báo trong `stack.json`. Có lỗi thì sửa ngay, không bỏ qua.
-- Báo hoàn thành một thay đổi code thì kèm kết quả thật của `commands.check` (lệnh và kết quả, không chỉ "đã pass"). Đã có kết quả xanh trên đúng trạng thái code hiện tại (của bạn hay của hook Stop) thì không chạy lại.
-- Hook Stop chạy `commands.stopCheck` khi bạn định dừng mà còn thay đổi chưa commit; đỏ thì bạn bị chặn lại để sửa. Sửa đúng gốc lỗi, không xóa hay skip test, không tắt lint (CI cũng chặn việc này, `docs/12` mục 9).
-- Một số lệnh bị chặn hẳn bởi deny rule trong `.claude/settings.json` (đẩy ép, đẩy thẳng `main`/`staging`, `--no-verify`, gộp PR, đọc file env). Bị chặn thì dừng và báo người dùng, không tìm đường vòng (`docs/13` mục 14).
-- Yêu cầu không nhỏ (làm từ đầu, nhiều file, đổi nghiệp vụ, dữ liệu hay quyền, còn mơ hồ) thì dùng skill `spec` trước khi code: nhắc lại điều đã hiểu, hỏi bằng công cụ hỏi có lựa chọn (phương án đề xuất đứng đầu), ghi `docs/specs/REQ-<số>-*.md` có mục "Xong khi" kiểm được.
-- Quy tắc chi tiết theo vùng file ở `.claude/rules/` (giao diện, database, ngôn ngữ, test) được tự nạp khi bạn đọc hay sửa file khớp `paths:`. Quy tắc mới chỉ đúng cho một vùng file thì thêm vào đó, không thêm vào `AGENTS.md`.
-- Subagent `reviewer` (chỉ đọc, đối chiếu diff với đặc tả, BR, bảo mật) và `verifier` (chạy kiểm tra và luồng thật, thu bằng chứng) ở `.claude/agents/`; skill `finish` gọi chúng theo tầng rủi ro (Thấp: không gọi; Vừa: `reviewer`; Cao: cả hai). Đừng tự thêm vòng tự kiểm hay subagent ngoài chỗ đó: tốn token mà không tăng độ đúng.
-- Viết hoặc thiết kế test (tính năng mới, sửa bug, người dùng hỏi về test case) thì dùng skill `test-design`: lập bảng ca blackbox, whitebox, regression, bảo mật, hiệu năng rồi viết test theo `docs/12`.
-- Vẽ hoặc cập nhật sơ đồ (người dùng hỏi, hoặc thay đổi thuộc bảng `docs/15` mục 4) thì dùng skill `diagram`: đối chiếu code thật, Mermaid, không icon.
-- Thay đổi đạt "định nghĩa xong" thì chạy ngay skill `finish` (commit, đẩy, mở PR, theo dõi CI, báo cáo).
+- Reply in the language the user writes in. If the project has users who speak other languages, state in `AGENTS.md` which language is used for code, user-facing text and docs.
+- Hooks in `.claude/settings.json` format and lint the file you just edited, using the commands declared in `stack.json`. Fix errors right away; do not skip them.
+- When reporting a code change as done, include the real result of `commands.check` (command and output, not just "passed"). If there is already a green result for the exact current code state (yours or the Stop hook's), do not rerun it.
+- The Stop hook runs `commands.stopCheck` when you are about to stop with uncommitted changes; if it is red, you are held back to fix it. Fix the root cause; do not delete or skip tests or disable lint (CI blocks this too, `docs/12` section 9).
+- Some commands are blocked outright by deny rules in `.claude/settings.json` (force push, pushing directly to `main`/`staging`, `--no-verify`, merging PRs, reading env files). If blocked, stop and tell the user; do not look for a workaround (`docs/13` section 14).
+- For a non-trivial request (from scratch, many files, changes to business logic, data or permissions, still ambiguous), use the `spec` skill before coding: restate what you understood, ask with the multiple-choice question tool (recommended option first), write `docs/specs/REQ-<n>-*.md` with a testable "Done when" section.
+- Detailed rules per file area live in `.claude/rules/` (UI, database, language, tests) and load automatically when you read or edit files matching `paths:`. A new rule that only applies to one file area goes there, not in `AGENTS.md`.
+- Subagents `reviewer` (read-only, checks the diff against the spec, BRs, security) and `verifier` (runs checks and the real flow, collects evidence) live in `.claude/agents/`; the `finish` skill calls them by risk tier (Low: none; Medium: `reviewer`; High: both). Do not add self-check loops or subagents beyond that: it costs tokens without improving correctness.
+- When writing or designing tests (new feature, bug fix, the user asks about test cases), use the `test-design` skill: build a table of blackbox, whitebox, regression, security and performance cases, then write tests per `docs/12`.
+- When drawing or updating diagrams (the user asks, or the change falls under the table in `docs/15` section 4), use the `diagram` skill: check against the real code, Mermaid, no icons.
+- When a change meets the "Definition of done", run the `finish` skill right away (commit, push, open a PR, watch CI, report).

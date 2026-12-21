@@ -1,92 +1,92 @@
 ---
 name: spec
-description: Viết đặc tả ngắn trước khi code một thay đổi không nhỏ: nhắc lại điều đã hiểu, hỏi trắc nghiệm đúng trọng tâm, ghi docs/specs/REQ-<số>-<tên>.md (Mục tiêu, Bối cảnh, Ràng buộc, Xong khi, lát cắt), dừng cho người dùng xem sau lát đầu tiên. Dùng khi làm tính năng hay dự án từ đầu, yêu cầu chạm nhiều file, đổi nghiệp vụ, đổi dữ liệu hay quyền, hoặc còn mơ hồ; người dùng nói "lên kế hoạch", "spec", "đặc tả".
+description: Write a short spec before coding a non-trivial change: restate what you understood, ask focused multiple-choice questions, write docs/specs/REQ-<n>-<name>.md (Goal, Context, Constraints, Done when, slices), stop for the user to review after the first slice. Use when building a feature or project from scratch, when a request touches many files, changes business logic, data or permissions, or is still ambiguous; when the user says "plan", "spec", "lên kế hoạch", "đặc tả".
 ---
 
-# Viết đặc tả trước khi code
+# Write a spec before coding
 
-Agent viết code rất nhanh, còn sửa đúng ý thì chậm: phần đáng đầu tư là thống nhất **làm gì và thế nào là xong** trước khi viết. Đặc tả ngắn để người đọc hết và review được; kế hoạch dài hàng nghìn dòng không ai review thật.
+Agents write code very fast, but fixing it to match intent is slow: the part worth investing in is agreeing on **what to build and what done means** before writing. Keep the spec short so people read all of it and can review it; plans thousands of lines long never get a real review.
 
-**Không cần đặc tả:** sửa chữ, sửa lỗi nhỏ đã rõ nguyên nhân, thay đổi một file. Khi đó làm luôn.
+**No spec needed:** text fixes, small bugs with a known cause, single-file changes. Just do them.
 
-## 1. Phỏng vấn
+## 1. Interview
 
-Làm từ đầu dễ lệch ý nhất: agent lấp mọi chỗ người dùng chưa nói bằng phỏng đoán, rồi xây cả khối trên đó. Mục tiêu của bước này là đưa các phỏng đoán ra sớm, khi sửa còn rẻ.
+Building from scratch drifts from intent most easily: the agent fills every gap the user left with guesses, then builds everything on top of them. The goal of this step is to surface those guesses early, while fixing them is cheap.
 
-Đọc trước: dòng REQ trong `docs/10` (làm nhóm: issue, `gh issue view <số>`), `docs/16-preferences.md` (gu của chủ dự án), `README.md` của tính năng liên quan, `docs/14` (BR đang hiệu lực), code hiện tại.
+Read first: the REQ line in `docs/10` (team mode: the issue, `gh issue view <n>`), `docs/16-preferences.md` (the project owner's taste), the related feature's `README.md`, `docs/14` (active BRs), the current code.
 
-1. **Nhắc lại điều đã hiểu** trong 3–5 dòng ("Tôi hiểu bạn muốn…"), kèm danh sách **giả định** đang dùng. Người dùng sửa chỗ sai dễ hơn tự nghĩ ra mọi điều cần nói.
-2. **Hỏi đúng trọng tâm**: chỉ hỏi câu mà câu trả lời khác nhau sẽ cho ra sản phẩm khác nhau, câu ảnh hưởng lớn hỏi trước. Thường là:
-   - Ai dùng, trong tình huống nào, kết quả mong muốn là gì?
-   - Giống cái gì (app, trang, ảnh chụp)? Điều gì **không** muốn?
-   - Ca biên và ca lỗi: dữ liệu rỗng, trùng, quá giới hạn, không có quyền, làm hai lần?
-   - Điều gì không được đổi (dữ liệu cũ, API đang có người dùng)? Ưu tiên gì khi phải đánh đổi (nhanh, đẹp, đầy đủ)?
-   - Làm sao biết là xong (người dùng sẽ thử thế nào)?
-3. **Mỗi câu là trắc nghiệm**: 2–4 phương án cụ thể, phương án đề xuất đứng đầu kèm lý do ngắn (Claude Code: dùng công cụ hỏi có lựa chọn). Câu mở chỉ dùng khi không đoán nổi phương án.
-4. **Tối đa khoảng 4 câu mỗi lượt, 2 lượt.** Điều chưa kịp hỏi thì chọn phương án phổ biến, đơn giản nhất và ghi vào mục "Tự chọn" của đặc tả để người dùng sửa sau. Người dùng trả lời "tùy bạn" cũng làm vậy.
-5. **Câu đã hỏi mà người dùng quên trả lời thì giữ lại, không tự chọn.** Ghi vào mục "Còn chờ trả lời" của đặc tả, làm tiếp phần không phụ thuộc vào nó, và nhắc lại ở đầu tin nhắn kế tiếp (nguyên câu hỏi cùng các phương án) cho đến khi người dùng trả lời hoặc nói "tùy bạn". Câu đó chặn phần việc sắp làm thì dừng chờ.
-6. **Câu trả lời mơ hồ thì hỏi lại, không đoán** (lượt hỏi lại không tính vào giới hạn trên). Mơ hồ là khi câu trả lời hiểu được theo hai cách cho ra sản phẩm khác nhau, hoặc dùng từ cảm tính ("đẹp hơn", "chuyên nghiệp", "như bình thường"). Hỏi lại bằng cách nêu cụ thể các cách hiểu: "Ý bạn là (a) … hay (b) …?", hoặc "Tôi hiểu là …, đúng không?". Đừng hỏi lại nguyên câu cũ.
+1. **Restate what you understood** in 3–5 lines ("I understand you want…"), with the list of **assumptions** you are using. Users correct wrong points more easily than they think of everything they need to say.
+2. **Ask focused questions**: only ask questions whose different answers lead to different products; high-impact questions first. Usually:
+   - Who uses it, in what situation, what outcome do they want?
+   - What is it like (app, page, screenshot)? What do they **not** want?
+   - Edge and error cases: empty data, duplicates, over limits, no permission, done twice?
+   - What must not change (existing data, APIs with users)? What wins in a trade-off (speed, looks, completeness)?
+   - How will we know it is done (how will the user try it)?
+3. **Every question is multiple choice**: 2–4 concrete options, the recommended one first with a short reason (Claude Code: use the multiple-choice question tool). Use open questions only when you cannot guess the options.
+4. **At most about 4 questions per round, 2 rounds.** For anything not asked, pick the most common, simplest option and record it in the spec's "Own choices" section for the user to correct later. Do the same when the user answers "up to you".
+5. **If the user forgets to answer a question, keep it; do not choose for them.** Record it in the spec's "Awaiting answers" section, continue with the parts that do not depend on it, and repeat it at the top of your next message (the full question with its options) until the user answers or says "up to you". If the question blocks the next piece of work, stop and wait.
+6. **If an answer is ambiguous, ask back; do not guess** (follow-up rounds do not count toward the limit above). Ambiguous means the answer can be read two ways that lead to different products, or uses subjective words ("nicer", "professional", "as usual"). Ask back by stating the concrete readings: "Do you mean (a) … or (b) …?", or "I take it as …, right?". Do not repeat the original question verbatim.
 
-Không hỏi điều đọc code hay `docs/16` là biết. Giao diện hay luồng còn mơ hồ: đưa 2–3 hướng ngắn (bố cục, luồng màn hình bằng chữ hay sơ đồ) cho người dùng chọn thay vì hỏi họ mô tả.
+Do not ask what reading the code or `docs/16` would tell you. If the UI or flow is unclear: offer 2–3 short directions (layout, screen flow in words or a diagram) for the user to choose from instead of asking them to describe it.
 
-## 2. Ghi đặc tả
+## 2. Write the spec
 
-File `docs/specs/REQ-<số>-<tên-ngắn>.md`, **dưới khoảng 200 dòng**:
+File `docs/specs/REQ-<n>-<short-name>.md`, **under about 200 lines**:
 
 ```markdown
-# REQ-<số>: <tên>
+# REQ-<n>: <name>
 
-## Mục tiêu
+## Goal
 
-<một đoạn: ai, cần gì, vì sao>
+<one paragraph: who, needs what, why>
 
-## Bối cảnh
+## Context
 
-<code và tính năng liên quan (đường dẫn), BR đang áp dụng, quyết định đã có (ADR)>
+<related code and features (paths), applicable BRs, existing decisions (ADRs)>
 
-## Ràng buộc
+## Constraints
 
-- <điều không được đổi, giới hạn kỹ thuật, bảo mật, hiệu năng>
+- <what must not change, technical limits, security, performance>
 
-## Xong khi
+## Done when
 
-- [ ] <điều kiện kiểm được: input → kết quả, kể cả ca lỗi và ca không có quyền>
+- [ ] <testable condition: input → result, including error and no-permission cases>
 
-## Phạm vi file
+## File scope
 
-- Sửa: <file, thư mục sẽ sửa hay thêm>
-- Bị ảnh hưởng: <chỗ khác đang dùng code sắp đổi (tìm bằng grep), sẽ kiểm hay sửa theo>
+- Change: <files and folders to change or add>
+- Affected: <other places using the code being changed (found with grep), to be checked or updated>
 
-## Lát cắt
+## Slices
 
-1. <lát mỏng chạy được đầu-cuối (giao diện → logic → dữ liệu), không làm theo từng tầng>
+1. <a thin slice that runs end to end (UI → logic → data), not layer by layer>
 
-## Quy tắc nghiệp vụ mới hoặc đổi
+## New or changed business rules
 
-<BR-<số> thêm/sửa, sẽ ghi vào docs/14>
+<BR-<n> added/changed, to be recorded in docs/14>
 
-## Ngoài phạm vi
+## Out of scope
 
-- <thứ người dùng có thể nghĩ là có nhưng lần này không làm>
+- <things the user might expect but that are not in this round>
 
-## Còn chờ trả lời
+## Awaiting answers
 
-- <câu đã hỏi mà người dùng chưa trả lời, kèm phương án; nhắc lại cho đến khi có câu trả lời>
+- <questions asked but not yet answered, with options; repeat until answered>
 
-## Tự chọn
+## Own choices
 
-- <điều agent tự quyết vì chưa kịp hỏi hoặc người dùng nói "tùy bạn", kèm lý do>
+- <what the agent decided because there was no time to ask or the user said "up to you", with the reason>
 ```
 
-"Phạm vi file" lấy từ code thật, không đoán: đọc bản đồ tính năng (`docs/design/README.md`), rồi grep tên hàm, bảng, route sắp đổi để tìm mọi chỗ đang dùng. Ở dự án lớn đây là chỗ hay sai nhất: sửa một nơi mà không biết còn nơi khác phụ thuộc. Khi làm, cần sửa file ngoài danh sách thì cập nhật đặc tả và nói rõ lý do.
+"File scope" comes from the real code, not guesses: read the feature map (`docs/design/README.md`), then grep the functions, tables and routes being changed to find every place that uses them. In large projects this is where things go wrong most: changing one place without knowing others depend on it. While working, if you need to change a file outside the list, update the spec and say why.
 
-Mỗi điều "Xong khi" phải kiểm được bằng test hoặc chạy thử: đó là đầu vào cho skill `test-design` và cho subagent `reviewer`, `verifier`.
+Every "Done when" item must be testable by a test or a manual run: it is the input for the `test-design` skill and for the `reviewer` and `verifier` subagents.
 
-## 3. Chốt và làm
+## 3. Agree and build
 
-- Đưa đặc tả cho người dùng xem; sửa đến khi họ đồng ý. Ghi quyết định vào cột "Quyết định / kết quả" của dòng REQ.
-- Thay đổi lớn: bắt đầu phần code trong **phiên mới** (hoặc sau `/clear`) chỉ với đặc tả, để ngữ cảnh không còn phần thảo luận lan man.
-- Làm từng lát cắt, mỗi lát có test và commit riêng. Phát hiện đặc tả sai thì sửa đặc tả trước, không lặng lẽ làm khác.
-- **Dừng sau lát cắt đầu tiên** của tính năng hay dự án làm từ đầu: báo người dùng cách chạy thử hay xem (lệnh, đường dẫn trang, ảnh chụp), hỏi có đúng hướng không rồi mới làm tiếp. Lệch lúc này mới mất khoảng một phần mười công sức.
-- Người dùng sửa theo kiểu "tôi muốn X hơn" mà còn đúng cho lần sau: ghi vào `docs/16-preferences.md`.
-- Xong: phần mô tả lâu dài (hành vi, BR, sơ đồ) đưa vào `README.md` của tính năng; file đặc tả giữ lại làm lịch sử "vì sao làm vậy".
+- Show the spec to the user; revise until they agree. Record decisions in the "Decision / result" column of the REQ line.
+- Large changes: start the coding in a **new session** (or after `/clear`) with only the spec, so the context no longer holds the rambling discussion.
+- Build slice by slice, each slice with its own tests and commit. If you find the spec is wrong, fix the spec first; do not quietly do something different.
+- **Stop after the first slice** of a feature or project built from scratch: tell the user how to try or view it (command, page path, screenshot), ask whether it is on track, and only then continue. A drift caught now costs only about a tenth of the effort.
+- When the user corrects you with "I prefer X" and it will hold next time: record it in `docs/16-preferences.md`.
+- Done: the lasting description (behavior, BRs, diagrams) goes into the feature's `README.md`; the spec file stays as the history of "why it was done this way".

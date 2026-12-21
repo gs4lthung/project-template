@@ -1,29 +1,30 @@
-# Sơ đồ thiết kế: {{PROJECT_NAME}}
+# Design diagrams: {{PROJECT_NAME}}
 
-Sơ đồ của dự án, viết bằng Mermaid (GitHub tự vẽ khi mở file). Quy chuẩn: [15-design-diagrams.md](../15-design-diagrams.md).
-Vẽ hay cập nhật: skill `diagram`.
+The project's diagrams, written in Mermaid (GitHub renders them when opening the file). Standard:
+[15-design-diagrams.md](../15-design-diagrams.md). To draw or update: the `diagram` skill.
 
-Đọc theo thứ tự: context → container → deployment → các sơ đồ còn lại khi cần. Tình trạng: `mẫu` (chưa phản ánh dự án)
-· `đúng với code` (kèm commit hoặc REQ lần kiểm gần nhất).
+Read in order: context → container → deployment → the other diagrams when needed. Status: `template` (does not reflect
+the project yet) · `matches code` (with the commit or REQ of the last check).
 
-## Sơ đồ toàn hệ thống
+## System-wide diagrams
 
-| Sơ đồ        | File                             | Tình trạng                                       |
-| ------------ | -------------------------------- | ------------------------------------------------ |
-| C4 Context   | [context.md](./context.md)       | Mẫu: thay bằng người dùng và hệ thống ngoài thật |
-| C4 Container | [container.md](./container.md)   | Theo khung của stack: cập nhật khi thêm khối     |
-| Deployment   | [deployment.md](./deployment.md) | Theo khung của stack: điền domain, nơi chạy thật |
+| Diagram      | File                             | Status                                                         |
+| ------------ | -------------------------------- | -------------------------------------------------------------- |
+| C4 Context   | [context.md](./context.md)       | Template: replace with the real users and external systems     |
+| C4 Container | [container.md](./container.md)   | From the stack's skeleton: update when adding blocks           |
+| Deployment   | [deployment.md](./deployment.md) | From the stack's skeleton: fill in the real domain and hosting |
 
-Thêm sơ đồ toàn hệ thống mới (component, use case, domain, ERD, data flow) thì thêm một dòng vào bảng này.
+When adding a new system-wide diagram (component, use case, domain, ERD, data flow), add a row to this table.
 
-## Bản đồ tính năng
+## Feature map
 
-Đọc bảng này trước khi sửa để biết tính năng nằm ở đâu và đụng tới những gì, thay vì lục cả repo. Chi tiết (BR áp
-dụng, sơ đồ state, sequence, activity) ở `README.md` trong thư mục của từng tính năng, cạnh code.
+Read this table before editing to know where a feature lives and what it touches, instead of searching the whole repo.
+Details (applicable BRs, state, sequence, activity diagrams) are in the `README.md` in each feature's folder, next to the
+code.
 
-Thêm hay đổi tên thư mục `features/<tên>/` thì thêm hay sửa dòng ở đây trong cùng PR: `node scripts/check-docs.mjs`
-báo lỗi khi thư mục tính năng chưa có dòng hoặc chưa có `README.md`. Cột "Dùng tính năng" ghi tính năng khác mà nó gọi
-(chỉ qua phần công khai, `docs/06`).
+When adding or renaming a `features/<name>/` folder, add or fix its row here in the same PR: `node scripts/check-docs.mjs`
+fails when a feature folder has no row or no `README.md`. The "Uses features" column lists other features it calls
+(only through their public API, `docs/06`).
 
-| Tính năng | Thư mục | Làm gì | Dùng tính năng | Sơ đồ trong README |
-| --------- | ------- | ------ | -------------- | ------------------ |
+| Feature | Folder | What it does | Uses features | Diagrams in README |
+| ------- | ------ | ------------ | ------------- | ------------------ |

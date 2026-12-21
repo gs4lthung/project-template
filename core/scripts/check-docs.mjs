@@ -1,10 +1,10 @@
-// Truy vết code ↔ tài liệu (docs/14): mã quy tắc, yêu cầu, quyết định nhắc trong code phải có trong sổ; quy tắc nghiệp
-// vụ đang hiệu lực phải có test chứa mã của nó.
+// Code ↔ docs traceability (docs/14): rule, requirement and decision codes cited in code must exist in the registers;
+// every active business rule must have a test containing its code.
 //   node scripts/check-docs.mjs
-// Mã nhận diện: BR-<3+ chữ số> (docs/14), REQ-<3+ chữ số> (docs/10), ADR-<4 chữ số> (file docs/decisions/<số>-*.md).
-// Chỉ quét file code (bỏ docs/ và *.md: tài liệu có mã ví dụ). Test nhận diện theo stack.json → tests.
-// Bản đồ tính năng (docs/15 mục 2): mỗi thư mục `features/<x>/` có README.md và có một dòng trong bảng tính năng của
-// docs/design/README.md, để agent đọc bản đồ là biết sửa ở đâu thay vì lục cả repo.
+// Recognized codes: BR-<3+ digits> (docs/14), REQ-<3+ digits> (docs/10), ADR-<4 digits> (file docs/decisions/<n>-*.md).
+// Scans code files only (skips docs/ and *.md: docs contain example codes). Tests are recognized via stack.json → tests.
+// Feature map (docs/15 section 2): every `features/<x>/` folder has a README.md and a row in the feature table of
+// docs/design/README.md, so an agent reading the map knows where to edit instead of searching the whole repo.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { featureOf, listProjectFiles, readStack, ROOT } from "./lib/stack.mjs";
@@ -12,7 +12,7 @@ import { featureOf, listProjectFiles, readStack, ROOT } from "./lib/stack.mjs";
 const RULES_FILE = "docs/14-business-rules.md";
 const REQUESTS_FILE = "docs/10-requirements-log.md";
 const DECISIONS_DIR = "docs/decisions";
-const ACTIVE_STATUS = "hiệu lực";
+const ACTIVE_STATUS = "active";
 const REFERENCE = /\b(BR-\d{3,}|REQ-\d{3,}|ADR-\d{4})\b/g;
 const SKIPPED = (file) => file.startsWith("docs/") || file.endsWith(".md");
 const FEATURE_MAP = "docs/design/README.md";
@@ -22,25 +22,25 @@ const readText = (file) => {
   return existsSync(full) ? readFileSync(full, "utf8") : "";
 };
 
-/** Lỗi bản đồ tính năng: thư mục tính năng thiếu README.md hoặc chưa có trong bảng của docs/design/README.md. */
+/** Feature map errors: feature folder missing README.md or missing from the table in docs/design/README.md. */
 function featureMapErrors(files) {
   const features = [...new Set(files.map(featureOf).filter(Boolean))];
   const map = readText(FEATURE_MAP);
   return features.flatMap((feature) => [
     ...(files.includes(`${feature}/README.md`)
       ? []
-      : [`${feature}/: thiếu README.md (mô tả, BR áp dụng, sơ đồ; docs/15)`]),
-    ...(!map || map.includes(feature) ? [] : [`${FEATURE_MAP}: bảng tính năng chưa có dòng cho \`${feature}\``]),
+      : [`${feature}/: missing README.md (description, applicable BRs, diagram; docs/15)`]),
+    ...(!map || map.includes(feature) ? [] : [`${FEATURE_MAP}: feature table has no row for \`${feature}\``]),
   ]);
 }
 
-/** Đọc file code; file nhị phân (có byte 0) trả về rỗng. */
+/** Reads a code file; binary files (containing a 0 byte) return empty. */
 function readCode(file) {
   const buffer = readFileSync(path.join(ROOT, file));
   return buffer.includes(0) ? "" : buffer.toString("utf8");
 }
 
-/** Hàng bảng markdown bắt đầu bằng mã: trả về Map mã → ô cuối (trạng thái). */
+/** Markdown table rows starting with a code: returns Map code → last cell (status). */
 function tableIds(text, prefix) {
   const rows = text.split("\n").filter((line) => line.startsWith(`| ${prefix}-`));
   return new Map(
@@ -69,7 +69,7 @@ function main() {
   const rules = tableIds(readText(RULES_FILE), "BR");
   const known = new Set([...rules.keys(), ...tableIds(readText(REQUESTS_FILE), "REQ").keys(), ...decisionIds()]);
   const stack = readStack();
-  // Làm nhóm (docs/17): mã REQ là số issue GitHub, không nằm trong docs/10; kiểm offline được thì chỉ còn dạng mã.
+  // Team mode (docs/17): REQ codes are GitHub issue numbers, not in docs/10; offline we can only check the format.
   const isKnown = (id) => known.has(id) || (Boolean(stack?.team) && id.startsWith("REQ-"));
   const tests = stack?.tests;
   const files = listProjectFiles();
@@ -82,21 +82,21 @@ function main() {
     text.split("\n").forEach((line, index) => {
       for (const [id] of line.matchAll(REFERENCE)) {
         if (!isKnown(id))
-          errors.push(`${file}:${index + 1}: ${id} không có trong sổ (docs/14, docs/10, docs/decisions)`);
+          errors.push(`${file}:${index + 1}: ${id} not found in registers (docs/14, docs/10, docs/decisions)`);
         if (testFile) testedRules.add(id);
       }
     });
   }
   for (const [id, status] of rules) {
     if (status.startsWith(ACTIVE_STATUS) && !testedRules.has(id))
-      errors.push(`${RULES_FILE}: ${id} đang hiệu lực nhưng không có test nào chứa mã này (tên test hoặc comment)`);
+      errors.push(`${RULES_FILE}: ${id} is active but no test contains this code (test name or comment)`);
   }
 
   if (errors.length) {
-    console.error(`✗ Truy vết code ↔ tài liệu: ${errors.length} lỗi\n  ${errors.join("\n  ")}`);
+    console.error(`✗ Code ↔ docs traceability: ${errors.length} errors\n  ${errors.join("\n  ")}`);
     process.exit(1);
   }
-  console.log(`✓ Truy vết code ↔ tài liệu: ${rules.size} quy tắc BR, mã nhắc trong code đều có trong sổ.`);
+  console.log(`✓ Code ↔ docs traceability: ${rules.size} BR rules, all codes cited in code exist in the registers.`);
 }
 
 main();

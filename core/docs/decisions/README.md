@@ -1,19 +1,20 @@
-# Quyết định kỹ thuật (ADR)
+# Technical decisions (ADR)
 
-Mỗi quyết định kỹ thuật **khó đảo ngược hoặc dễ bị hỏi lại** là một file ngắn: chọn công nghệ, DB, cách xác thực, cách
-triển khai, cấu trúc dữ liệu chính, chấp nhận một giới hạn, bỏ một hướng làm. Mục đích: năm năm sau người mới (hay AI
-agent) biết **vì sao** chọn vậy và **đã cân nhắc những gì**, thay vì đoán rồi làm lại từ đầu.
+Each technical decision that is **hard to reverse or likely to be questioned** gets a short file: choice of technology,
+DB, authentication approach, deployment approach, main data structures, accepting a limitation, abandoning an approach.
+Purpose: five years later a newcomer (or AI agent) knows **why** it was chosen and **what was considered**, instead of
+guessing and redoing it from scratch.
 
-## Quy tắc
+## Rules
 
-- Tạo file `NNNN-ten-ngan.md` (số tăng dần, 4 chữ số) từ [0000-template.md](./0000-template.md), trong cùng PR với thay đổi.
-  Trong code và tài liệu khác gọi là `ADR-NNNN`.
-- Phần **các phương án đã loại và vì sao** là phần quan trọng nhất: không bỏ trống.
-- Quyết định đã chấp nhận thì **không sửa nội dung**. Đổi ý thì viết ADR mới, ghi `Thay thế ADR-NNNN`, và sửa trạng thái
-  ADR cũ thành `bị thay bởi ADR-MMMM`.
-- Không viết ADR cho việc nhỏ, dễ đổi (tên biến, thư viện tiện ích thay được trong một buổi).
+- Create `NNNN-short-name.md` (increasing number, 4 digits) from [0000-template.md](./0000-template.md), in the same PR as
+  the change. In code and other docs refer to it as `ADR-NNNN`.
+- The **rejected alternatives and why** section is the most important: never leave it empty.
+- Do not edit the content of an accepted decision. To change course, write a new ADR stating `Supersedes ADR-NNNN`, and
+  change the old ADR's status to `superseded by ADR-MMMM`.
+- No ADR for small, easily changed things (variable names, a utility library you can replace in an afternoon).
 
-## Mục lục
+## Index
 
-| ADR | Quyết định | Trạng thái | Ngày |
-| --- | ---------- | ---------- | ---- |
+| ADR | Decision | Status | Date |
+| --- | -------- | ------ | ---- |

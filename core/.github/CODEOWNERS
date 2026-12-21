@@ -1,12 +1,12 @@
-# Vùng rủi ro cao: thay đổi ở đây cần người phụ trách xem kỹ (docs/11 mục 6).
-# - GitHub tự thêm người phụ trách làm reviewer khi PR đụng tới các đường dẫn dưới.
-# - Subagent reviewer và skill finish đọc file này: PR đụng vùng nào ở đây là tầng rủi ro Cao trong mẫu PR.
-# - Bắt buộc người phụ trách duyệt mới được gộp: node scripts/protect-branches.mjs --code-owners (chỉ khi nhóm có từ
-#   2 người: GitHub không cho tác giả tự duyệt PR của mình).
-# Cú pháp như .gitignore; dòng khớp SAU CÙNG thắng. Đường dẫn không có trong dự án thì GitHub bỏ qua.
-# Thêm vùng riêng của dự án (module thanh toán, phân quyền…) ở cuối file. Người phụ trách: @ten hoặc @to-chuc/nhom.
+# High-risk areas: changes here need careful review by a code owner (docs/11 section 6).
+# - GitHub adds the code owners as reviewers when a PR touches the paths below.
+# - The reviewer subagent and the finish skill read this file: a PR touching any area here is risk tier High in the PR template.
+# - Require code owner approval before merging: node scripts/protect-branches.mjs --code-owners (only when the team has
+#   2 or more people: GitHub does not let authors approve their own PRs).
+# Syntax like .gitignore; the LAST matching line wins. GitHub ignores paths that do not exist in the project.
+# Add the project's own areas (payment module, permissions…) at the end. Code owner: @name or @org/team.
 
-# Lớp thi hành: hook, CI, quyền của agent, lệnh kiểm tra
+# Enforcement layer: hooks, CI, agent permissions, check commands
 /.github/                         {{OWNER}}
 /.githooks/                       {{OWNER}}
 /.claude/                         {{OWNER}}
@@ -15,24 +15,24 @@
 /AGENTS.md                        {{OWNER}}
 /CLAUDE.md                        {{OWNER}}
 
-# Quy tắc nghiệp vụ, bảo mật, quyết định kiến trúc
+# Business rules, security, architecture decisions
 /docs/13-security-standards.md     {{OWNER}}
 /docs/14-business-rules.md     {{OWNER}}
 /docs/decisions/                 {{OWNER}}
 
-# Dữ liệu: schema và migration
+# Data: schema and migrations
 migrations/                       {{OWNER}}
 /packages/db/                     {{OWNER}}
 **/schema.ts                      {{OWNER}}
 
-# Xác thực, phân quyền, thanh toán
+# Authentication, authorization, payments
 **/auth/                          {{OWNER}}
 **/*auth*.*                       {{OWNER}}
 **/permissions/                   {{OWNER}}
 **/payment*/                      {{OWNER}}
 **/billing/                       {{OWNER}}
 
-# Bảo mật triển khai và hạ tầng
+# Deployment security and infrastructure
 **/security-headers.*             {{OWNER}}
 /deploy/                          {{OWNER}}
 Dockerfile                        {{OWNER}}
@@ -40,7 +40,7 @@ docker-compose.yml                {{OWNER}}
 **/wrangler.*                     {{OWNER}}
 **/next.config.*                  {{OWNER}}
 
-# Phụ thuộc (chuỗi cung ứng)
+# Dependencies (supply chain)
 package.json                      {{OWNER}}
 package-lock.json                 {{OWNER}}
 pnpm-lock.yaml                    {{OWNER}}

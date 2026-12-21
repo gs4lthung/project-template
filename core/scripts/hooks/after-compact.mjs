@@ -1,7 +1,7 @@
-// Hook SessionStart (sau khi nén hội thoại): đưa lại *trạng thái việc đang làm* cho Claude để không mất mạch.
-// Không lặp lại quy tắc: Claude Code tự nạp lại CLAUDE.md (và AGENTS.md qua @import) sau khi nén, in thêm chỉ tốn
-// ngữ cảnh và nạp hai bản (tài liệu Memory của Claude Code). Phần nén mất là trạng thái: nhánh, yêu cầu đang làm,
-// file đang sửa, commit vừa làm.
+// SessionStart hook (after the conversation is compacted): gives Claude back the *state of the current work* so it
+// does not lose the thread. Does not repeat rules: Claude Code reloads CLAUDE.md (and AGENTS.md via @import) after
+// compaction; printing them again only costs context and loads two copies (Claude Code Memory docs). What compaction
+// loses is state: branch, requests in progress, files being edited, recent commits.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -18,25 +18,25 @@ function git(args) {
 
 function list(lines, limit, empty) {
   if (!lines.length) return empty;
-  const extra = lines.length > limit ? `\n… và ${lines.length - limit} dòng khác` : "";
+  const extra = lines.length > limit ? `\n… and ${lines.length - limit} more lines` : "";
   return lines.slice(0, limit).join("\n") + extra;
 }
 
-/** Các dòng yêu cầu đang làm trong docs/10. */
+/** Request rows in progress in docs/10. */
 function openRequests() {
   if (!existsSync(REQUEST_LOG)) return [];
   return readFileSync(REQUEST_LOG, "utf8")
     .split("\n")
-    .filter((line) => /^\|\s*REQ-\d+/.test(line) && /\|\s*đang làm\s*\|\s*$/.test(line));
+    .filter((line) => /^\|\s*REQ-\d+/.test(line) && /\|\s*in progress\s*\|\s*$/.test(line));
 }
 
-/** Làm nhóm (docs/17): yêu cầu đang làm là issue gắn ở tên nhánh, không nằm trong docs/10. */
+/** Team mode (docs/17): the request in progress is the issue in the branch name, not in docs/10. */
 function currentRequests(branch) {
-  if (!readStack()?.team) return list(openRequests(), 10, "(không có dòng nào ở trạng thái đang làm)");
+  if (!readStack()?.team) return list(openRequests(), 10, "(no rows with status in progress)");
   const issue = issueFromBranch(branch);
   return issue
-    ? `Issue #${issue} (${requestId(issue)}): đọc lại bằng gh issue view ${issue}`
-    : "(nhánh không gắn issue; xem: gh issue list --assignee @me)";
+    ? `Issue #${issue} (${requestId(issue)}): reread it with gh issue view ${issue}`
+    : "(branch not linked to an issue; see: gh issue list --assignee @me)";
 }
 
 const branch = git(["branch", "--show-current"]);
@@ -46,18 +46,18 @@ const commits = git(["log", `-${RECENT_COMMITS}`, "--format=%h %s"])
   .filter(Boolean);
 
 const context = [
-  "Hội thoại vừa được nén. Trạng thái hiện tại (đọc lại file trước khi sửa, không dựa vào trí nhớ):",
+  "The conversation was just compacted. Current state (reread files before editing, do not rely on memory):",
   "",
-  `Nhánh: ${branch || "(HEAD rời)"}`,
+  `Branch: ${branch || "(detached HEAD)"}`,
   "",
-  "Yêu cầu đang làm:",
+  "Requests in progress:",
   currentRequests(branch),
   "",
-  "File đang thay đổi (git status):",
-  list(changed, MAX_FILES, "(không có thay đổi chưa commit)"),
+  "Changed files (git status):",
+  list(changed, MAX_FILES, "(no uncommitted changes)"),
   "",
-  "Commit gần nhất:",
-  list(commits, RECENT_COMMITS, "(chưa có commit)"),
+  "Recent commits:",
+  list(commits, RECENT_COMMITS, "(no commits yet)"),
 ].join("\n");
 
 process.stdout.write(

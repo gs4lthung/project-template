@@ -1,35 +1,38 @@
-# Sổ quy tắc nghiệp vụ
+# Business rules register
 
-Quy tắc nghiệp vụ **đang có hiệu lực** của dự án: ai muốn, vì sao, nằm ở code nào, test nào kiểm. Khác với
-[10-requirements-log.md](./10-requirements-log.md) (ghi theo thời gian, ai yêu cầu gì khi nào), sổ này ghi **hiện trạng**:
-người mới đọc sổ này là biết hệ thống đang phải tuân theo những luật gì, kể cả những luật trông vô lý.
+The project's **currently active** business rules: who wants them, why, which code implements them, which test checks
+them. Unlike [10-requirements-log.md](./10-requirements-log.md) (chronological: who asked for what, when), this register
+records the **current state**: a newcomer reading it knows which rules the system must follow, including the ones that
+look unreasonable.
 
-## Quy tắc ghi (bắt buộc với AI agent)
+## Recording rules (mandatory for AI agents)
 
-1. Yêu cầu thay đổi có thêm, sửa hay bỏ một luật nghiệp vụ (giá, giảm giá, quyền, hạn mức, trạng thái, thời hạn, công
-   thức, ngoại lệ cho khách cụ thể…) thì cập nhật sổ này **trong cùng PR** với code.
-2. Mỗi quy tắc một mã `BR-<số>` tăng dần, không dùng lại. Ghi **lý do** theo lời chủ dự án (luật, hợp đồng, sự cố cũ,
-   yêu cầu của đối tác…). Không biết lý do thì hỏi; vẫn không rõ thì ghi "chưa rõ lý do, chủ dự án xác nhận giữ".
-3. Code hiện thực quy tắc có comment `// BR-<số>: <một dòng vì sao>` ở chỗ không hiển nhiên. Tên test kiểm quy tắc chứa
-   mã `BR-<số>` (ví dụ `"BR-012: đơn từ 2 triệu giảm 10%"`): đổi sai quy tắc thì test đỏ kèm lý do.
-4. Quy tắc bị thay hay bỏ: **không xóa dòng**. Đổi trạng thái thành `thay bởi BR-<số>` hoặc `bỏ (REQ-<số>)`, để người sau
-   thấy lịch sử. Xóa luôn code và test của quy tắc đã bỏ.
-5. `node scripts/check-docs.mjs` (chạy trong CI) kiểm: mã BR/REQ/ADR nhắc trong code đều có trong sổ; quy tắc `hiệu lực`
-   có ít nhất một test chứa mã của nó.
+1. A change request that adds, changes or removes a business rule (price, discount, permission, quota, status, deadline,
+   formula, exception for a specific customer…) updates this register **in the same PR** as the code.
+2. Each rule gets an increasing `BR-<n>` code, never reused. Record the **reason** in the project owner's words (law,
+   contract, past incident, partner request…). If the reason is unknown, ask; if still unclear, write "reason unknown,
+   project owner confirmed to keep".
+3. Code implementing the rule has a `// BR-<n>: <one-line why>` comment where it is not obvious. Test names checking the
+   rule contain the `BR-<n>` code (e.g. `"BR-012: orders from 2 million get 10% off"`): changing the rule by mistake turns
+   the test red with the reason.
+4. Replaced or removed rules: **do not delete the row**. Change the status to `replaced by BR-<n>` or `dropped (REQ-<n>)`,
+   so later readers see the history. Do delete the code and tests of a dropped rule.
+5. `node scripts/check-docs.mjs` (runs in CI) checks: BR/REQ/ADR codes mentioned in code exist in the registers; every
+   `active` rule has at least one test containing its code.
 
-Trạng thái: `hiệu lực` · `thay bởi BR-<số>` · `bỏ (REQ-<số>)`.
+Status: `active` · `replaced by BR-<n>` · `dropped (REQ-<n>)`.
 
-## Trước khi xóa hay sửa code trông thừa hoặc lạ
+## Before deleting or changing code that looks redundant or odd
 
-Đoạn code trông vô lý thường là một quy tắc hay một lỗi cũ mà người viết đã quên ghi lại. Trước khi đụng vào:
+Code that looks unreasonable is often a rule or an old bug the author forgot to record. Before touching it:
 
-1. Tìm mã trong comment (`BR-`, `REQ-`, `ADR-`, mã lỗi `docs/09`) rồi tra sổ tương ứng.
-2. `git log -S "<đoạn code đặc trưng>" --oneline` và `git blame <file>`: đọc commit và PR đã thêm nó.
-3. Tìm test kiểm nó (chạy thử bỏ đoạn code xem test nào đỏ).
-4. Vẫn không rõ: **hỏi chủ dự án, không tự xóa**. Tìm ra lý do thì ghi luôn vào sổ này (hoặc comment `vì sao`) để người
-   sau không phải đào lại.
+1. Look for codes in comments (`BR-`, `REQ-`, `ADR-`, `docs/09` issue codes) and look them up in the matching register.
+2. `git log -S "<distinctive code snippet>" --oneline` and `git blame <file>`: read the commit and PR that added it.
+3. Find the test that checks it (try removing the code and see which test goes red).
+4. Still unclear: **ask the project owner, do not delete it yourself**. Once you find the reason, record it here (or in a
+   `why` comment) so the next person does not have to dig again.
 
-## Bảng quy tắc
+## Rules table
 
-| Mã  | Quy tắc | Lý do / nguồn | Code | Test | Trạng thái |
-| --- | ------- | ------------- | ---- | ---- | ---------- |
+| Code | Rule | Reason / source | Code | Test | Status |
+| ---- | ---- | --------------- | ---- | ---- | ------ |

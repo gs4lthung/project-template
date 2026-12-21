@@ -1,5 +1,5 @@
-# Cập nhật phụ thuộc tự động. PR mở vào staging như mọi thay đổi khác (docs/11), phải qua CI và chủ dự án duyệt.
-# Phần GitHub Actions dùng chung cho mọi stack; init nối thêm phần của stack (stacks/<stack>/dependabot.yml) ở cuối.
+# Automatic dependency updates. PRs open into staging like any other change (docs/11) and must pass CI and project owner review.
+# The GitHub Actions part is shared by all stacks; init appends the stack's part (stacks/<stack>/dependabot.yml) at the end.
 version: 2
 updates:
   - package-ecosystem: github-actions

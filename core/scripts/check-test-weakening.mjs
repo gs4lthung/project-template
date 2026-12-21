@@ -1,19 +1,22 @@
-// Chặn việc làm yếu kiểm tra để cho qua (docs/12 mục 9): agent (và người) dưới áp lực "cho xanh" hay xóa hoặc skip
-// test, thêm comment tắt lint, tắt lỗi kiểu, hạ ngưỡng. Đây là chiều ngược lại của check-tests.mjs.
-//   node scripts/check-test-weakening.mjs [nhánh gốc]     mặc định origin/staging; CI truyền nhánh đích của PR
-// Lỗi (chặn PR):  tổng số ca test giảm; thêm skip/only/ignore; thêm comment tắt lint hoặc tắt kiểm tra kiểu.
-// Cảnh báo (không chặn, hiện trên PR để người review xem kỹ): sửa file cấu hình test, lint, kiểu, mutation, CI.
-// Có chủ đích (xóa test trùng, tắt một luật có lý do): ghi "[nới kiểm tra]" kèm lý do trong mô tả PR (biến PR_BODY).
+// Blocks weakening checks to get a pass (docs/12 section 9): under pressure to "make it green", agents (and people)
+// tend to delete or skip tests, add lint-disable comments, silence type errors, lower thresholds. This is the reverse
+// of check-tests.mjs.
+//   node scripts/check-test-weakening.mjs [base branch]     default origin/staging; CI passes the PR's target branch
+// Errors (block the PR): total test cases decrease; skip/only/ignore added; lint-disable or type-check-disable comment added.
+// Warnings (do not block, shown on the PR for careful review): changes to test, lint, type, mutation or CI config.
+// Intentional (removing a duplicate test, disabling a rule for a reason): write "[relax checks]" with a reason in the
+// PR description (env var PR_BODY).
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { readStack, ROOT } from "./lib/stack.mjs";
 
 const DEFAULT_BASE = "origin/staging";
-const SKIP_MARKER = "[nới kiểm tra]";
+const SKIP_MARKER = "[relax checks]";
 const SELF = "scripts/check-test-weakening.mjs";
-const IGNORED_FILE = /(?:\.md$|^docs\/|(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|Cargo\.lock|packages\.lock\.json)$)/;
-// Dòng tắt cảnh báo do công cụ sinh code tự viết, không phải người thêm vào: chỉ bỏ qua đúng dòng đó, trong đúng loại
-// file đó. `dotnet ef migrations add` viết dòng này vào mọi file Designer và ModelSnapshot (stack dotnet-postgres).
+const IGNORED_FILE =
+  /(?:\.md$|^docs\/|(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|Cargo\.lock|packages\.lock\.json)$)/;
+// Warning-suppression lines written by code generators, not by people: ignore only that exact line, in that exact
+// file type. `dotnet ef migrations add` writes this line into every Designer and ModelSnapshot file (dotnet-postgres stack).
 const GENERATED_SUPPRESSIONS = [
   {
     file: /(?:^|\/)Migrations\/[^/]+(?:\.Designer|ModelSnapshot)\.cs$/,
@@ -52,7 +55,7 @@ const CHECK_CONFIG =
 
 const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
-/** Dòng thêm và bớt theo từng file, so điểm tách nhánh với cây làm việc (gồm cả thay đổi chưa commit ở máy). */
+/** Added and removed lines per file, comparing the merge base with the working tree (includes local uncommitted changes). */
 function diffByFile(base) {
   const mergeBase = git("merge-base", base, "HEAD").trim();
   const files = new Map();
@@ -79,13 +82,17 @@ export function analyze(files, testCasePatterns) {
     if (file === SELF || IGNORED_FILE.test(file)) continue;
     netCases += added.filter(isTestCase).length - removed.filter(isTestCase).length;
     for (const line of added.filter(matchesAny(SKIPPED_TEST)))
-      errors.push({ file, message: `thêm skip/only: ${line.trim()}` });
+      errors.push({ file, message: `skip/only added: ${line.trim()}` });
     for (const line of added.filter(matchesAny(SUPPRESSION)).filter((line) => !isGeneratedSuppression(file, line)))
-      errors.push({ file, message: `thêm comment tắt kiểm tra: ${line.trim()}` });
+      errors.push({ file, message: `check-disabling comment added: ${line.trim()}` });
     if (CHECK_CONFIG.test(file))
-      warnings.push({ file, message: "sửa cấu hình kiểm tra: xem kỹ có hạ ngưỡng hay tắt luật không" });
+      warnings.push({
+        file,
+        message: "check config changed: review whether thresholds were lowered or rules disabled",
+      });
   }
-  if (netCases < 0) errors.unshift({ file: "", message: `tổng số ca test giảm ${-netCases} so với nhánh gốc` });
+  if (netCases < 0)
+    errors.unshift({ file: "", message: `total test cases decreased by ${-netCases} against the base branch` });
   return { errors, warnings };
 }
 
@@ -100,7 +107,7 @@ function report({ errors, warnings }) {
   }
 }
 
-/** Mô tả PR bỏ phần comment HTML (hướng dẫn của mẫu PR có nhắc dấu cho qua, không được tính). */
+/** PR description without HTML comments (the PR template's guidance mentions the skip marker; it must not count). */
 const prBody = () => (process.env.PR_BODY ?? "").replace(/<!--[\s\S]*?-->/g, "");
 
 function main() {
@@ -109,21 +116,21 @@ function main() {
   const result = analyze(diffByFile(base), markers ? [...TEST_CASE, new RegExp(markers)] : TEST_CASE);
   report(result);
   if (!result.errors.length) {
-    console.log("✓ Không thấy test bị xóa, bị skip hay kiểm tra bị tắt.");
+    console.log("✓ No tests deleted or skipped, no checks disabled.");
     return;
   }
   if (prBody().includes(SKIP_MARKER)) {
-    console.log(`! Có ${result.errors.length} chỗ nới kiểm tra, mô tả PR ghi ${SKIP_MARKER}: cho qua.`);
+    console.log(`! ${result.errors.length} relaxed checks, PR description says ${SKIP_MARKER}: allowed.`);
     return;
   }
   console.error(
     [
-      `✗ ${result.errors.length} chỗ làm yếu kiểm tra so với ${base}. Sửa đúng gốc lỗi thay vì xóa, skip hay tắt kiểm tra.`,
-      `Nếu có chủ đích (test trùng, luật không hợp), ghi "${SKIP_MARKER}" kèm lý do trong mô tả PR.`,
+      `✗ ${result.errors.length} weakened checks against ${base}. Fix the root cause instead of deleting, skipping or disabling checks.`,
+      `If intentional (duplicate test, unsuitable rule), write "${SKIP_MARKER}" with a reason in the PR description.`,
     ].join("\n"),
   );
   process.exitCode = 1;
 }
 
-// Chạy khi gọi trực tiếp; import từ test thì chỉ lấy hàm.
+// Runs when called directly; importing from a test only takes the functions.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

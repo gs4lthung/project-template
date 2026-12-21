@@ -1,19 +1,19 @@
-// Chặn sửa lỗi mà không có test regression (docs/12 mục 5): nhánh có commit `fix(...)` thì phải thêm hoặc sửa test.
-//   node scripts/check-tests.mjs [nhánh gốc]     mặc định origin/staging; CI truyền nhánh đích của PR
-// Nhận diện test theo stack.json → tests: { files: regex đường dẫn file test, markers: regex dòng thêm vào là test
-// (cho ngôn ngữ đặt test ngay trong file nguồn, như #[test] của Rust) }.
-// Bỏ qua có chủ đích: mô tả PR (biến môi trường PR_BODY) chứa "[không cần test]" kèm lý do.
+// Blocks bug fixes without a regression test (docs/12 section 5): a branch with a `fix(...)` commit must add or change a test.
+//   node scripts/check-tests.mjs [base branch]     default origin/staging; CI passes the PR's target branch
+// Tests are recognized via stack.json → tests: { files: regex for test file paths, markers: regex for added lines that
+// are tests (for languages that put tests in the source file, like Rust's #[test]) }.
+// Intentional skip: the PR description (env var PR_BODY) contains "[no test needed]" with a reason.
 import { execFileSync } from "node:child_process";
 import { readStack, ROOT } from "./lib/stack.mjs";
 
 const DEFAULT_BASE = "origin/staging";
 const FIX_COMMIT = /^fix(\([^)]*\))?!?:/;
-const SKIP_MARKER = "[không cần test]";
+const SKIP_MARKER = "[no test needed]";
 
 const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" }).trim();
 const lines = (text) => text.split("\n").filter(Boolean);
 
-/** File đổi so với nhánh gốc, kể cả thay đổi chưa commit (chạy ở máy trước khi ship). */
+/** Files changed against the base branch, including uncommitted changes (run locally before ship). */
 function changedFiles(base) {
   const committed = lines(git("diff", "--name-only", `${base}...HEAD`));
   const uncommitted = lines(git("status", "--porcelain")).map((line) => line.slice(3));
@@ -31,35 +31,35 @@ function touchesTests({ base, tests }) {
   return Boolean(tests.markers) && addedLines(base).some((line) => new RegExp(tests.markers).test(line));
 }
 
-/** Mô tả PR bỏ phần comment HTML (hướng dẫn của mẫu PR có nhắc dấu cho qua, không được tính). */
+/** PR description without HTML comments (the PR template's guidance mentions the skip marker; it must not count). */
 const prBody = () => (process.env.PR_BODY ?? "").replace(/<!--[\s\S]*?-->/g, "");
 
 function main() {
   const base = process.argv[2] ?? DEFAULT_BASE;
   const tests = readStack()?.tests;
   if (!tests) {
-    console.log("stack.json chưa khai báo tests: bỏ qua kiểm tra.");
+    console.log("stack.json declares no tests: skipping check.");
     return;
   }
   const fixes = lines(git("log", "--format=%s", `${base}..HEAD`)).filter((subject) => FIX_COMMIT.test(subject));
   if (!fixes.length) {
-    console.log("✓ Không có commit fix: không bắt buộc test regression.");
+    console.log("✓ No fix commits: regression test not required.");
     return;
   }
   if (touchesTests({ base, tests })) {
-    console.log(`✓ ${fixes.length} commit fix, có thêm/sửa test.`);
+    console.log(`✓ ${fixes.length} fix commits, tests added/changed.`);
     return;
   }
   if (prBody().includes(SKIP_MARKER)) {
-    console.log(`! ${fixes.length} commit fix không có test, mô tả PR ghi ${SKIP_MARKER}: cho qua.`);
+    console.log(`! ${fixes.length} fix commits without tests, PR description says ${SKIP_MARKER}: allowed.`);
     return;
   }
   console.error(
     [
-      `✗ Có commit fix nhưng không thêm/sửa test nào so với ${base}:`,
+      `✗ Fix commits but no tests added/changed against ${base}:`,
       ...fixes.map((subject) => `  - ${subject}`),
-      "Thêm test tái hiện lỗi (docs/12 mục 5). Bản sửa không test được (sửa chữ, cấu hình) thì ghi",
-      `"${SKIP_MARKER}" kèm lý do trong mô tả PR.`,
+      "Add a test that reproduces the bug (docs/12 section 5). If the fix cannot be tested (text, config), write",
+      `"${SKIP_MARKER}" with a reason in the PR description.`,
     ].join("\n"),
   );
   process.exit(1);

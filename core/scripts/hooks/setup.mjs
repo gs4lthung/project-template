@@ -1,5 +1,5 @@
-// Bật hook git của dự án (.githooks: chặn đẩy thẳng main/staging, chạy pre-commit của stack).
-// Gọi từ lệnh cài đặt của stack (ví dụ "prepare" của pnpm) để mọi máy clone về đều có hook, không cần husky.
+// Enables the project's git hooks (.githooks: blocks pushing directly to main/staging, runs the stack's pre-commit).
+// Called from the stack's install command (e.g. pnpm's "prepare") so every clone gets the hooks, without husky.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";

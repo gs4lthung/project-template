@@ -1,119 +1,119 @@
-# Quy chuẩn kiểm thử
+# Testing standards
 
-> Công cụ, chỗ đặt file và lệnh chạy của từng loại test: `docs/stack/testing.md`. Thiết kế
-> ca test cho một thay đổi: skill `test-design`, hoặc làm tay theo mục 8.
+> Tools, file locations and run commands for each kind of test: `docs/stack/testing.md`. Designing
+> test cases for a change: the `test-design` skill, or by hand following section 8.
 
-## 1. Nguyên tắc
+## 1. Principles
 
-- Test chứng minh **hành vi đúng**, không phải để tăng coverage. Mỗi ca phải nêu được **lỗi nó bắt**; không nêu được thì bỏ.
-- Test trong `commands.check` **nhanh, chắc chắn, độc lập**: không gọi mạng ngoài, không phụ thuộc giờ thật, thứ tự chạy hay dữ liệu của test khác.
-- Kiểm **hành vi quan sát được** (kết quả trả về, dữ liệu ghi xuống), không kiểm chi tiết cài đặt: refactor không đổi hành vi thì test không đỏ.
-- Chỉ mock **biên ngoài hệ thống** (API bên thứ ba, email, thanh toán). Không mock code của dự án; DB dùng bản tạm thật.
+- Tests prove **correct behavior**, not coverage. Each case must name **the bug it catches**; if it cannot, drop it.
+- Tests in `commands.check` are **fast, deterministic, independent**: no external network calls, no dependence on real time, run order or other tests' data.
+- Check **observable behavior** (returned results, data written), not implementation details: a refactor that does not change behavior does not turn tests red.
+- Mock only **the system's outer edges** (third-party APIs, email, payments). Do not mock project code; use a real temporary DB.
 
-## 2. Ba trục phân loại
+## 2. Three classification axes
 
-Mỗi ca mô tả theo cả ba trục, ví dụ "unit · blackbox · regression".
+Describe each case on all three axes, for example "unit · blackbox · regression".
 
-| Trục        | Các loại                                                                                                            |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- |
-| Phạm vi     | **Unit** (hàm thuần của lõi) · **Integration** (vỏ ngoài + DB thật tạm) · **E2E** (luồng người dùng trên bản build) |
-| Thiết kế ca | **Blackbox** (từ đặc tả, mục 3) · **Whitebox** (từ code, mục 4)                                                     |
-| Mục đích    | Chức năng · **Regression** · **Smoke/Sanity** · **Bảo mật/Phân quyền** · **Hiệu năng/Tải** (mục 5–7)                |
+| Axis        | Kinds                                                                                                           |
+| ----------- | --------------------------------------------------------------------------------------------------------------- |
+| Scope       | **Unit** (pure core functions) · **Integration** (shell + real temporary DB) · **E2E** (user flow on the build) |
+| Case design | **Blackbox** (from the spec, section 3) · **Whitebox** (from the code, section 4)                               |
+| Purpose     | Functional · **Regression** · **Smoke/Sanity** · **Security/Permissions** · **Performance/Load** (sections 5–7) |
 
-Kim tự tháp: nhiều unit, vừa phải integration, ít E2E (chỉ luồng chính và luồng tiền). Mỗi ca đặt ở **tầng thấp nhất**
-kiểm được nó. Phải dựng DB hay mock nhiều mới test được một quy tắc nghiệp vụ là dấu hiệu logic nằm sai chỗ: tách ra hàm
-thuần (`docs/06`).
+Pyramid: many unit, a moderate number of integration, few E2E (main flows and money flows only). Put each case at the **lowest layer**
+that can check it. Needing a DB or heavy mocking to test a business rule is a sign the logic is in the wrong place: extract it into a pure
+function (`docs/06`).
 
-## 3. Blackbox: ca từ đặc tả
+## 3. Blackbox: cases from the spec
 
-Nguồn: dòng REQ ở `docs/10`, hợp đồng API, quy tắc nghiệp vụ. Viết được trước khi có code. Đặc tả không trả lời được kết
-quả mong đợi thì hỏi chủ dự án, không đoán.
+Sources: the REQ row in `docs/10`, API contracts, business rules. Can be written before the code exists. If the spec does not answer the
+expected result, ask the project owner; do not guess.
 
-| Kỹ thuật              | Cách làm (ví dụ: đơn ≥ 500.000đ giảm 5%, ≥ 2.000.000đ giảm 10%)                                                                    |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Phân vùng tương đương | Mỗi vùng xử lý giống nhau một ca, cả vùng sai: < 0, 0–499.999, 500.000–1.999.999, ≥ 2.000.000                                      |
-| Giá trị biên          | Ngay dưới, đúng bằng, ngay trên mỗi ranh giới: 499.999 · 500.000 · 500.001 · 0 · -1                                                |
-| Bảng quyết định       | Nhiều điều kiện kết hợp (tổng đơn × mã giảm giá × khách VIP): mỗi tổ hợp có nghĩa một ca                                           |
-| Chuyển trạng thái     | Mọi chuyển hợp lệ và **chuyển bị cấm** (đơn `đã giao` không về `chờ xác nhận`)                                                     |
-| Đoán lỗi              | Rỗng, null, khoảng trắng, chữ có dấu, emoji, rất dài, trùng, gửi hai lần liên tiếp                                                 |
-| Thuộc tính (property) | Quy luật đúng với **mọi** input (đọc lại ra như cũ, kết quả không âm…): công cụ sinh hàng trăm input ngẫu nhiên và thu gọn ca hỏng |
+| Technique           | How (example: orders ≥ 500,000 get 5% off, ≥ 2,000,000 get 10% off)                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Equivalence classes | One case per class handled the same way, including invalid classes: < 0, 0–499,999, 500,000–1,999,999, ≥ 2,000,000                            |
+| Boundary values     | Just below, exactly at, just above each boundary: 499,999 · 500,000 · 500,001 · 0 · -1                                                        |
+| Decision table      | Several combined conditions (order total × discount code × VIP customer): one case per meaningful combination                                 |
+| State transitions   | Every valid transition and **forbidden transitions** (a `delivered` order cannot go back to `pending confirmation`)                           |
+| Error guessing      | Empty, null, whitespace, accented text, emoji, very long, duplicates, submitting twice in a row                                               |
+| Property-based      | Laws that hold for **every** input (round-trips, non-negative results…): a tool generates hundreds of random inputs and shrinks failing cases |
 
-## 4. Whitebox: ca từ code
+## 4. Whitebox: cases from the code
 
-Đọc code tìm đường đi ca blackbox chưa chạm: mỗi nhánh (`if`, `match`, `?:`, `&&`, `||`) cả hai phía; mỗi điều kiện con
-tự quyết định kết quả một lần; vòng lặp 0/1/nhiều lần; mọi nhánh trả lỗi hoặc `return` sớm; ngay tại hằng số và phép so
-sánh code dùng (`<` hay `<=`, làm tròn, tràn số).
+Read the code for paths blackbox cases have not reached: each branch (`if`, `match`, `?:`, `&&`, `||`) both ways; each sub-condition
+deciding the result on its own once; loops 0/1/many times; every error branch or early `return`; right at the constants and comparisons
+the code uses (`<` or `<=`, rounding, overflow).
 
-- **Coverage** chỉ để tìm chỗ hổng: dòng chưa chạy thì hỏi "có ca nào đáng test không", không viết test để tô xanh.
-- **Mutation testing** đo test có thật sự bắt lỗi: công cụ cố tình sửa code (đổi `<` thành `<=`, bỏ một dòng) và chạy
-  test; bản sửa nào test vẫn xanh là chỗ test hở. Chậm, nên chạy theo lịch trên CI, không trong `commands.check`.
+- **Coverage** is only for finding gaps: for an unexecuted line ask "is there a case worth testing", do not write tests to turn it green.
+- **Mutation testing** measures whether tests really catch bugs: a tool deliberately changes the code (turns `<` into `<=`, removes a line) and runs
+  the tests; any mutation that stays green is a gap. It is slow, so run it on a schedule in CI, not in `commands.check`.
 
 ## 5. Regression, smoke, sanity
 
-- **Mỗi bug sửa xong có test tái hiện đúng bug đó**, thấy **đỏ** đúng lý do trước khi sửa. Tên hoặc comment ghi mã REQ
-  hoặc mã `docs/09`. CI chặn PR có commit `fix` mà không thêm/sửa test (mục 9).
-- Toàn bộ test là bộ regression: `commands.check` xanh trước mỗi lần báo "xong". Thay đổi lớn (refactor, nâng thư viện,
-  đổi schema) chạy thêm `commands.e2e` dù không sửa giao diện.
-- **Smoke:** vài kiểm tra nông, dưới 1 phút, sau mỗi build và deploy (app lên, health OK, trang chủ 200). Là test thật
-  trong repo, không phải danh sách bấm tay. Đỏ thì dừng.
-- **Sanity:** sau bản sửa nhỏ, chạy riêng test liên quan (lọc theo tên/file) để lặp nhanh, rồi mới chạy `commands.check`.
+- **Every fixed bug has a test reproducing exactly that bug**, seen **red** for the right reason before the fix. Its name or comment holds the REQ code
+  or the `docs/09` code. CI blocks a PR with a `fix` commit that adds or changes no test (section 9).
+- The whole suite is the regression suite: `commands.check` green before every "done" report. Big changes (refactor, library upgrade,
+  schema change) also run `commands.e2e` even without UI changes.
+- **Smoke:** a few shallow checks, under 1 minute, after every build and deploy (app up, health OK, home page 200). They are real tests
+  in the repo, not a manual click list. If red, stop.
+- **Sanity:** after a small fix, run only the related tests (filtered by name/file) to iterate fast, then run `commands.check`.
 
-## 6. Bảo mật và phân quyền
+## 6. Security and permissions
 
-Bắt buộc cho thao tác có kiểm quyền, nhận input ngoài hoặc đụng dữ liệu cá nhân (`docs/13`). Là integration test đi qua
-tầng kiểm quyền thật, chạy trong `commands.check`.
+Mandatory for operations with permission checks, external input or personal data (`docs/13`). These are integration tests that go through
+the real permission layer, run in `commands.check`.
 
-- **Ma trận quyền:** vai trò (khách, người dùng, chủ sở hữu, quản trị) × thao tác; ô bị cấm phải chặn đúng mã (401/403/404)
-  và dữ liệu không đổi.
-- **Dữ liệu người khác (IDOR):** A đổi id thành của B → bị chặn. Ca hay bị quên nhất.
-- **Input độc hại:** SQL injection, `<script>`, `../`, sai kiểu, trường thừa, body quá lớn, số âm/cực lớn ở tiền và số
-  lượng → từ chối ở biên, không lỗi 500.
-- **Không lộ dữ liệu:** response không có trường nhạy cảm; lỗi 500 không lộ chi tiết. Rate limit và bộ lọc có hiệu lực
-  (test cả cách lách). Thao tác nhạy cảm có bản ghi audit.
-- Ngoài `commands.check`: quét bảo mật app đang chạy (DAST) theo lịch, trên môi trường thử, không trên production.
+- **Permission matrix:** roles (guest, user, owner, admin) × operations; forbidden cells must be blocked with the right code (401/403/404)
+  and data unchanged.
+- **Other people's data (IDOR):** A changes the id to B's → blocked. The most often forgotten case.
+- **Malicious input:** SQL injection, `<script>`, `../`, wrong types, extra fields, oversized bodies, negative/huge numbers in money and
+  quantities → rejected at the edge, no 500 error.
+- **No data leaks:** responses contain no sensitive fields; 500 errors reveal no details. Rate limits and filters work
+  (test the workarounds too). Sensitive operations write an audit record.
+- Outside `commands.check`: scan the running app (DAST) on a schedule, on a test environment, not on production.
 
-## 7. Hiệu năng và tải
+## 7. Performance and load
 
-- **Trong `commands.check`** chỉ kiểm thứ **đếm được**: số truy vấn của một thao tác không tăng theo số bản ghi (N+1),
-  ngân sách kích thước JS/response. Không `assert thời gian < X`: máy CI nhanh chậm thất thường (`docs/09` C3).
-- **Đo tải** chạy riêng, trên bản build giống production: ghi kịch bản, số người dùng đồng thời, thời gian, môi trường,
-  p50/p95/p99, tỉ lệ lỗi. Ngưỡng đặt **trước** khi đo. Không bắn tải vào production hay dịch vụ bên thứ ba khi chưa
-  được chủ dự án đồng ý.
-- **Khả năng tiếp cận** (a11y) kiểm tự động trong E2E trên các trang chính: không có vi phạm mức nghiêm trọng.
+- **In `commands.check`** check only what is **countable**: the number of queries for an operation does not grow with the number of records (N+1),
+  JS/response size budgets. No `assert time < X`: CI machines vary in speed (`docs/09` C3).
+- **Load testing** runs separately, on a production-like build: record the scenario, concurrent users, duration, environment,
+  p50/p95/p99, error rate. Set thresholds **before** measuring. Do not load-test production or third-party services without
+  the project owner's consent.
+- **Accessibility** (a11y) is checked automatically in E2E on the main pages: no critical violations.
 
-## 8. Thiết kế ca test cho một thay đổi
+## 8. Designing test cases for a change
 
-1. Liệt kê hành vi cần đúng, từ REQ, đặc tả và diff của nhánh.
-2. Blackbox (mục 3), rồi whitebox trên code đã viết (mục 4).
-3. Bug → regression; quyền/input ngoài → bảo mật; truy vấn mới → đếm truy vấn; đổi luồng chính → smoke/E2E.
-4. Lập bảng, chọn tầng thấp nhất cho mỗi ca, bỏ ca trùng. Viết test, thấy đỏ, làm cho xanh, `commands.check` xanh.
+1. List the behaviors that must be correct, from the REQ, the spec and the branch diff.
+2. Blackbox (section 3), then whitebox on the written code (section 4).
+3. Bug → regression; permissions/external input → security; new queries → query count; main flow change → smoke/E2E.
+4. Build the table, pick the lowest layer for each case, drop duplicates. Write the test, see red, make it green, `commands.check` green.
 
-Bảng ca test (dán vào mô tả PR):
+Test case table (paste into the PR description):
 
-| #   | Ca test                       | Kỹ thuật             | Tầng        | Mục đích   | Kết quả mong đợi         |
-| --- | ----------------------------- | -------------------- | ----------- | ---------- | ------------------------ |
-| 1   | Tổng đơn 500.000đ             | Blackbox · biên      | Unit        | Chức năng  | Giảm 5% (25.000đ)        |
-| 2   | A sửa đơn của B               | Blackbox · quyền     | Integration | Bảo mật    | 404, đơn của B không đổi |
-| 3   | Mã giảm giá hết hạn (REQ-012) | Whitebox · nhánh lỗi | Unit        | Regression | Từ chối, "mã hết hạn"    |
+| #   | Test case                       | Technique               | Layer       | Purpose    | Expected result          |
+| --- | ------------------------------- | ----------------------- | ----------- | ---------- | ------------------------ |
+| 1   | Order total 500,000             | Blackbox · boundary     | Unit        | Functional | 5% off (25,000)          |
+| 2   | A edits B's order               | Blackbox · permission   | Integration | Security   | 404, B's order unchanged |
+| 3   | Expired discount code (REQ-012) | Whitebox · error branch | Unit        | Regression | Rejected, "code expired" |
 
-## 9. Viết test tốt
+## 9. Writing good tests
 
-- Chuẩn bị → Thực hiện → Kiểm tra, tách bằng dòng trống. Tên test tiếng Việt mô tả hành vi ("từ chối số lượng âm").
-- Một hành vi mỗi test. Dữ liệu dựng bằng hàm tạo có mặc định hợp lệ, mỗi test chỉ ghi phần khác biệt.
-- Giờ, số ngẫu nhiên, id truyền vào hoặc cố định. Không `sleep`: chờ theo điều kiện.
-- Test lúc xanh lúc đỏ là bug: sửa gốc, hoặc cách ly kèm ghi `docs/09`. Không xóa hay nới test đang đỏ để cho qua.
-- PR có commit `fix(...)` mà không đụng file test thì CI (`.github/workflows/tests.yml`) đỏ. Bản sửa thật sự không test
-  được (sửa chữ, cấu hình) thì ghi `[không cần test]` kèm lý do trong mô tả PR.
-- Chiều ngược lại cũng bị chặn (`scripts/check-test-weakening.mjs`): tổng số ca test giảm, thêm `skip`/`only`/
-  `#[ignore]`, thêm comment tắt lint hay tắt kiểm tra kiểu (`eslint-disable`, `@ts-ignore`, `#[allow]`…) thì CI đỏ. Sửa
-  file cấu hình test, lint, mutation, CI thì CI cảnh báo để người review xem có hạ ngưỡng không. Có chủ đích (xóa test
-  trùng, luật không hợp) thì ghi `[nới kiểm tra]` kèm lý do trong mô tả PR. Người review đọc phần đổi test kỹ hơn phần
-  đổi code: agent dưới áp lực "cho xanh" hay sửa test thay vì sửa code.
+- Arrange → Act → Assert, separated by blank lines. Test names describe the behavior ("rejects negative quantity").
+- One behavior per test. Build data with factory functions that have valid defaults; each test sets only what differs.
+- Time, random numbers and ids are passed in or fixed. No `sleep`: wait on a condition.
+- A flaky test is a bug: fix the root cause, or quarantine it and record it in `docs/09`. Do not delete or loosen a red test to get it through.
+- A PR with a `fix(...)` commit that touches no test file turns CI (`.github/workflows/tests.yml`) red. A fix that truly cannot be tested
+  (text, config) gets `[no test needed]` with the reason in the PR description.
+- The opposite direction is blocked too (`scripts/check-test-weakening.mjs`): the total number of test cases drops, `skip`/`only`/
+  `#[ignore]` is added, or a comment disabling lint or type checking is added (`eslint-disable`, `@ts-ignore`, `#[allow]`…) → CI is red. Changing
+  test, lint, mutation or CI config files makes CI warn so the reviewer checks whether thresholds were lowered. If intentional (removing duplicate tests,
+  an unfit rule), write `[relax checks]` with the reason in the PR description. Reviewers read test changes more carefully than code
+  changes: an agent under pressure to "make it green" tends to edit tests instead of code.
 
-## 10. Định nghĩa "xong" về kiểm thử
+## 10. Definition of "done" for testing
 
-1. Logic mới có unit test, gồm ca biên và nhánh lỗi.
-2. Bug đã sửa có test regression, đã thấy đỏ trước khi sửa.
-3. Thao tác có kiểm quyền hoặc nhận input ngoài có ca bảo mật.
-4. Đổi luồng chính hoặc giao diện: E2E/smoke cập nhật, `commands.e2e` xanh.
-5. Mô tả PR có bảng ca test (mục 8) và ghi rõ điều **chưa** test được.
+1. New logic has unit tests, including edge cases and error branches.
+2. Fixed bugs have a regression test, seen red before the fix.
+3. Operations with permission checks or external input have security cases.
+4. Main flow or UI changes: E2E/smoke updated, `commands.e2e` green.
+5. The PR description has the test case table (section 8) and states clearly what was **not** tested.

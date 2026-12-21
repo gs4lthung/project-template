@@ -1,31 +1,31 @@
-## Thay đổi gì và vì sao
+## What changed and why
 
-<!-- Mỗi mã REQ một đoạn ngắn. Có đặc tả thì dẫn link docs/specs/REQ-<số>-*.md. -->
+<!-- One short paragraph per REQ code. If there is a spec, link docs/specs/REQ-<n>-*.md. -->
 
-## Tầng rủi ro
+## Risk tier
 
-<!-- Chọn một, xóa các dòng còn lại. Người review đọc theo tầng, không theo người viết (người hay AI). -->
+<!-- Pick one, delete the other lines. Reviewers read by tier, not by author (person or AI). -->
 
-- **Cao**: quyền, đăng nhập, tiền, migration hay xóa dữ liệu, secret, CI và hạ tầng, hoặc đụng đường dẫn trong `.github/CODEOWNERS`. Chủ dự án đọc từng dòng, chạy `/security-review`.
-- **Vừa**: logic nghiệp vụ, API, truy vấn. Đọc kỹ test và phần logic.
-- **Thấp**: giao diện, chữ, tài liệu, refactor đã có test phủ. Đọc lướt, dựa vào CI.
+- **High**: permissions, login, money, migrations or data deletion, secrets, CI and infrastructure, or touching paths in `.github/CODEOWNERS`. The project owner reads every line and runs `/security-review`.
+- **Medium**: business logic, APIs, queries. Read the tests and the logic carefully.
+- **Low**: UI, text, docs, refactors covered by tests. Skim, rely on CI.
 
-## Bằng chứng
+## Evidence
 
-<!-- Lệnh đã chạy và kết quả thật (số test, exit code), ảnh hoặc video nếu đổi giao diện. Không ghi "đã pass" suông. -->
+<!-- Commands run and real results (test counts, exit code), screenshots or video for UI changes. Never a bare "passed". -->
 
-## Ca test
+## Test cases
 
-<!-- Bảng ca test theo docs/12 mục 8. Sửa bug: test tái hiện lỗi đã đỏ trước khi sửa. -->
+<!-- Test case table per docs/12 section 8. Bug fixes: the test reproducing the bug failed before the fix. -->
 
-## Agent đã cân nhắc
+## Alternatives the agent considered
 
-<!-- Phần do AI viết; các phương án đã cân nhắc và loại bỏ, vì sao; chỗ agent không chắc. -->
+<!-- Written by the AI; alternatives considered and rejected, and why; places the agent is unsure about. -->
 
-## Chưa kiểm tra được
+## Not verified
 
-<!-- Những gì chưa chạy thử hay chưa có test, và vì sao. -->
+<!-- What has not been run or tested yet, and why. -->
 
-## Cần người review xem kỹ
+## Needs careful review
 
-<!-- Chỗ cụ thể (file:dòng) cần góp ý. Có xóa/skip test hay tắt lint thì ghi [nới kiểm tra] kèm lý do. -->
+<!-- Specific places (file:line) that need input. If tests were deleted/skipped or lint disabled, write [relax checks] with the reason. -->

@@ -68,7 +68,7 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/file-hooks.mjs\"",
             "timeout": 90,
-            "statusMessage": "Đang format và lint file vừa sửa..."
+            "statusMessage": "Formatting and linting the edited file..."
           }
         ]
       }
@@ -80,7 +80,7 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/stop-check.mjs\"",
             "timeout": 600,
-            "statusMessage": "Đang chạy kiểm tra nhanh trước khi dừng..."
+            "statusMessage": "Running quick checks before stopping..."
           }
         ]
       }
