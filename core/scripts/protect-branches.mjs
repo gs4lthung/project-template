@@ -1,25 +1,26 @@
-// Bật bảo vệ main và staging phía GitHub (ruleset), lớp chặn mà hook pre-push ở máy không thay được: hook có thể bị bỏ
-// qua (máy chưa cài, agent chạy trên cloud, `--no-verify`), ruleset thì không (docs/11 mục 6).
-//   node scripts/protect-branches.mjs              tạo hoặc cập nhật ruleset "protect-main-staging"
-//   node scripts/protect-branches.mjs --checks "check,traceability"   bắt buộc thêm các job CI này xanh trước khi gộp
-//   node scripts/protect-branches.mjs --code-owners   PR đụng vùng trong .github/CODEOWNERS phải được người phụ trách duyệt.
-//     Chỉ bật khi nhóm có từ 2 người: GitHub không cho tác giả tự duyệt, làm một mình thì không gộp được PR nào.
-// Cần GitHub CLI (gh) đã đăng nhập, quyền admin repo. Repo private trên GitHub Free không có ruleset (API trả 403):
-// khi đó script báo rõ và hook pre-push vẫn là lớp chặn duy nhất.
+// Enable protection for main and staging on GitHub (ruleset), a guard the local pre-push hook cannot replace: the hook
+// can be bypassed (not installed, agent running in the cloud, `--no-verify`), the ruleset cannot (docs/11 section 6).
+//   node scripts/protect-branches.mjs              create or update the ruleset "protect-main-staging"
+//   node scripts/protect-branches.mjs --checks "check,traceability"   also require these CI jobs green before merge
+//   node scripts/protect-branches.mjs --code-owners   PRs touching areas in .github/CODEOWNERS need code owner approval.
+//     Enable only when the team has at least 2 people: GitHub does not let authors approve their own PRs, so working
+//     alone no PR could be merged.
+// Needs GitHub CLI (gh) logged in with repo admin rights. Private repos on GitHub Free have no rulesets (API returns
+// 403): the script then says so and the pre-push hook remains the only guard.
 import { spawnSync } from "node:child_process";
 import { ROOT } from "./lib/stack.mjs";
 
 const RULESET_NAME = "protect-main-staging";
 /**
- * Tên ruleset ở bản template cũ: tìm thấy thì cập nhật (và đổi tên) thay vì tạo ruleset thứ hai. Viết tách chuỗi để
- * bảng đổi tên của template (renames.mjs) không đổi luôn tên cũ này khi chuyển dự án.
+ * Ruleset name in old template versions: if found, update (and rename) it instead of creating a second ruleset. The
+ * string is split so the template's rename table (renames.mjs) does not rename this old name when migrating a project.
  */
 const LEGACY_NAMES = ["bao-ve-" + "main-staging"];
 
 function gh(args, input) {
   const result = spawnSync("gh", args, { cwd: ROOT, encoding: "utf8", input });
   if (result.error) {
-    console.error("✗ Cần GitHub CLI (gh): https://cli.github.com, rồi `gh auth login`.");
+    console.error("✗ GitHub CLI (gh) is required: https://cli.github.com, then `gh auth login`.");
     process.exit(1);
   }
   return result;
@@ -62,7 +63,7 @@ function buildRuleset({ checks, codeOwners }) {
     name: RULESET_NAME,
     target: "branch",
     enforcement: "active",
-    // Không ai được vượt rào, kể cả admin và bot: agent chạy bằng token của người dùng cũng bị chặn.
+    // Nobody may bypass, not even admins and bots: an agent running with the user's token is blocked too.
     bypass_actors: [],
     conditions: { ref_name: { include: ["refs/heads/main", "refs/heads/staging"], exclude: [] } },
     rules,
@@ -72,7 +73,7 @@ function buildRuleset({ checks, codeOwners }) {
 function main() {
   const repo = gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]).stdout.trim();
   if (!repo) {
-    console.error("✗ Không xác định được repo GitHub (đã `git remote add origin` và `gh auth login` chưa?).");
+    console.error("✗ Cannot determine the GitHub repo (did you run `git remote add origin` and `gh auth login`?).");
     process.exit(1);
   }
   const names = JSON.stringify([RULESET_NAME, ...LEGACY_NAMES]);
@@ -86,9 +87,9 @@ function main() {
     const plan = /Upgrade to GitHub Pro|403/.test(list.stderr);
     console.error(
       plan
-        ? "✗ Gói GitHub hiện tại không có ruleset cho repo private (cần GitHub Pro/Team hoặc repo public).\n" +
-            "  Lớp chặn còn lại: hook pre-push ở máy và deny rule trong .claude/settings.json (docs/11 mục 5)."
-        : `✗ Không đọc được ruleset: ${list.stderr.trim()}`,
+        ? "✗ The current GitHub plan has no rulesets for private repos (needs GitHub Pro/Team or a public repo).\n" +
+            "  Remaining guards: the local pre-push hook and deny rules in .claude/settings.json (docs/11 section 5)."
+        : `✗ Cannot read rulesets: ${list.stderr.trim()}`,
     );
     process.exit(1);
   }
@@ -100,11 +101,11 @@ function main() {
     : ["api", "-X", "POST", `repos/${repo}/rulesets`, "--input", "-"];
   const result = gh(args, body);
   if (result.status !== 0) {
-    console.error(`✗ Không ghi được ruleset: ${result.stderr.trim()}`);
+    console.error(`✗ Cannot write ruleset: ${result.stderr.trim()}`);
     process.exit(1);
   }
-  console.log(`✓ ${existingId ? "Đã cập nhật" : "Đã tạo"} ruleset "${RULESET_NAME}" cho main và staging của ${repo}.`);
-  if (codeOwners) console.log("✓ PR đụng vùng trong .github/CODEOWNERS cần người phụ trách duyệt.");
+  console.log(`✓ ${existingId ? "Updated" : "Created"} ruleset "${RULESET_NAME}" for main and staging of ${repo}.`);
+  if (codeOwners) console.log("✓ PRs touching areas in .github/CODEOWNERS need code owner approval.");
 }
 
 main();

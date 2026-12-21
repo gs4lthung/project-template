@@ -1,112 +1,127 @@
-# Làm việc nhóm
+# Teamwork
 
-Áp dụng khi từ 2 người (hoặc agent của nhiều người) cùng làm trên repo. Ba mục tiêu: **biết ai đang làm gì**, **ít
-conflict**, **conflict thì xử lý đúng ý cả hai bên**. Quy trình nhánh, commit, PR vẫn theo [docs/11](./11-git-workflow.md).
+Applies when 2 or more people (or several people's agents) work on the repo. Three goals: **know who is doing what**,
+**few conflicts**, **resolve conflicts the way both sides intended**. The branch, commit and PR process still follows
+[docs/11](./11-git-workflow.md).
 
-Bật chế độ nhóm: thêm `"team": true` vào `stack.json`. Khi đó mã yêu cầu lấy theo số issue (mục 2), `check-docs`
-không đòi mã REQ có trong `docs/10`, `start` nhắc gắn issue.
+Enable team mode: add `"team": true` to `stack.json`. Then requirement codes come from issue numbers (section 2),
+`check-docs` no longer requires REQ codes to exist in `docs/10`, and `start` reminds you to link an issue.
 
-**Tự phát hiện:** workflow `.github/workflows/team.yml` (`scripts/detect-team.mjs`) chạy khi có người được thêm
-vào repo, khi đẩy lên `staging` và hằng tuần. Repo có từ 2 người có quyền ghi, hoặc từ 2 tác giả commit khác nhau (bỏ
-bot) trong 90 ngày, mà chưa bật `team`, thì nó mở **một** issue nhãn `team-mode` gán cho chủ dự án, kèm checklist
-chuyển đổi (bật `team`, chuyển dòng `đang làm` của `docs/10` sang issue, CODEOWNERS, bắt buộc duyệt). Chủ dự án
-quyết; đóng issue thì không bị nhắc lại. Xem ở máy, không mở issue: `node scripts/detect-team.mjs --dry-run`.
+**Auto-detection:** the workflow `.github/workflows/team.yml` (`scripts/detect-team.mjs`) runs when someone is added to
+the repo, on push to `staging`, and weekly. If the repo has 2 or more people with write access, or 2 or more distinct
+commit authors (excluding bots) in 90 days, and `team` is not enabled, it opens **one** issue labeled `team-mode`
+assigned to the project owner, with a switch-over checklist (enable `team`, move `in progress` rows of `docs/10` to
+issues, CODEOWNERS, required reviews). The project owner decides; closing the issue stops the reminders. To check
+locally without opening an issue: `node scripts/detect-team.mjs --dry-run`.
 
-## 1. Nhận việc
+## 1. Claiming work
 
-Mỗi việc là một **GitHub issue**. Issue là chỗ duy nhất trả lời "việc này ai đang làm".
-
-```bash
-node scripts/git-flow.mjs start feat --issue 42          # assign #42 cho mình, tạo nhánh feat/42-<tiêu-đề-issue>
-node scripts/git-flow.mjs start fix gio-hang --issue 42  # hoặc tự đặt tên: fix/42-gio-hang
-```
-
-- **Nhận trước, làm sau.** `start --issue` assign issue cho bạn. Issue đã có người nhận thì lệnh dừng và báo tên.
-- **Commit đầu tiên thì mở PR nháp ngay**: `node scripts/git-flow.mjs ship --draft`. PR nháp cho người khác thấy bạn đang
-  sửa file nào, và `who` (mục 3) tìm ra bạn. Xong việc thì `gh pr ready` để nhờ review.
-- **Đẩy code ít nhất mỗi ngày làm việc** (`ship --draft` lần nữa), kể cả khi chưa xong. Code chỉ nằm ở máy thì người
-  khác không biết bạn đang sửa gì.
-- **Một người, một việc đang làm**, cùng lắm hai. Nhận nhiều việc một lúc là giữ chỗ, làm người khác phải chờ.
-- **Bỏ việc thì nói**: bỏ assign, comment lý do và đã làm tới đâu, để người sau nhận tiếp.
-- **Nhận lại việc của người khác** chỉ khi: họ đồng ý trong issue, hoặc nhánh của họ quá **7 ngày** không có commit và đã
-  comment hỏi mà 2 ngày làm việc không trả lời. Khi đó: `start ... --issue 42 --take-over` (lệnh tự comment báo họ).
-  Làm tiếp trên nhánh của họ nếu dùng được, đừng viết lại từ đầu.
-
-## 2. Mã yêu cầu
-
-Làm một mình, mã REQ lấy từ bảng `docs/10`. Làm nhóm thì bảng đó thành chỗ conflict nhiều nhất (ai cũng chèn vào đầu
-một bảng) và hai người dễ lấy trùng số. Vì vậy:
-
-- Mã REQ = số issue, đệm đủ 3 chữ số: issue #42 → `REQ-042`. GitHub cấp số nên không bao giờ trùng.
-- Thông tin `docs/10` ghi (ai muốn gì, quyết định, trạng thái) nằm trong issue: mô tả, comment, nhãn, trạng thái
-  mở/đóng. Không ghi vào `docs/10` nữa.
-- Đặc tả vẫn là `docs/specs/REQ-042-<tên>.md`, commit vẫn ghi `(REQ-042)`. PR có `Closes #42` (`ship` tự thêm) để
-  issue tự đóng khi gộp.
-
-## 3. Trước khi sửa: ai đang làm chỗ này?
+Each piece of work is a **GitHub issue**. The issue is the only place that answers "who is working on this".
 
 ```bash
-node scripts/git-flow.mjs who src/features/gio-hang   # theo file hoặc thư mục
-node scripts/git-flow.mjs who tinhTongTien             # theo tên hàm, class, hằng
-node scripts/git-flow.mjs who 42-                      # nhánh của issue #42
+node scripts/git-flow.mjs start feat --issue 42        # assign #42 to yourself, create branch feat/42-<issue-title>
+node scripts/git-flow.mjs start fix cart --issue 42    # or name it yourself: fix/42-cart
 ```
 
-Lệnh liệt kê nhánh chưa gộp vào `staging` có sửa chỗ khớp (đường dẫn, dòng code thêm/xóa, tên hàm bao quanh chỗ sửa),
-kèm người làm, PR và lần commit cuối; và issue đang có người nhận có tiêu đề khớp. Chỉ thấy được code **đã đẩy lên**
-(vì vậy mục 1 bắt đẩy mỗi ngày) và nhánh trên repo này (PR từ fork không có).
+- **Claim first, then work.** `start --issue` assigns the issue to you. If someone already claimed it, the command stops
+  and shows their name.
+- **Open a draft PR at the first commit**: `node scripts/git-flow.mjs ship --draft`. The draft PR shows others which
+  files you are changing, and `who` (section 3) finds you. When done, `gh pr ready` to request review.
+- **Push at least once per working day** (`ship --draft` again), even if not done. Code that only lives on your machine
+  means others do not know what you are changing.
+- **One person, one piece of work in progress**, two at most. Claiming many at once is holding a spot and makes others
+  wait.
+- **Say when you drop work**: unassign, comment the reason and how far you got, so the next person can pick it up.
+- **Take over someone else's work** only when: they agree in the issue, or their branch has had no commit for **7 days**
+  and they have not answered a comment within 2 working days. Then: `start ... --issue 42 --take-over` (the command
+  comments to notify them). Continue on their branch if usable; do not rewrite from scratch.
 
-Trùng chỗ:
+## 2. Requirement codes
 
-| Tình huống                                             | Làm gì                                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Cùng file, khác hàm hay khác phần                      | Làm bình thường, báo trong issue của mình. Git gộp được.                       |
-| Cùng hàm, cùng mục đích                                | Một người làm. Người nhận sau nói chuyện với người kia, gộp hai issue làm một. |
-| Cùng hàm, khác mục đích                                | Thống nhất thứ tự: một người gộp trước, người kia tách nhánh sau khi đã gộp.   |
-| Việc của bạn cần thay đổi đang nằm ở PR của người khác | Chờ PR đó gộp rồi `ship` (tự gộp `staging`). Đừng chép code của họ sang.       |
+Working alone, REQ codes come from the `docs/10` table. In a team that table becomes the biggest conflict spot
+(everyone inserts at the top of one table) and two people easily take the same number. So:
 
-## 4. Tránh conflict
+- REQ code = issue number, zero-padded to 3 digits: issue #42 → `REQ-042`. GitHub assigns the numbers, so they never
+  collide.
+- What `docs/10` records (who wants what, decisions, status) lives in the issue: description, comments, labels,
+  open/closed state. Do not write it into `docs/10` anymore.
+- The spec is still `docs/specs/REQ-042-<name>.md`, commits still carry `(REQ-042)`. The PR has `Closes #42` (`ship`
+  adds it) so the issue closes on merge.
 
-- **PR nhỏ, gộp nhanh.** Nhánh sống càng lâu càng lệch xa `staging`. Mục tiêu: gộp trong 1–3 ngày. Việc lớn thì chia
-  lát theo đặc tả, mỗi lát một PR. Phần chưa xong mà phải gộp thì giấu sau cờ tính năng, đừng giữ nhánh dài.
-- **Gộp `staging` vào nhánh thường xuyên**: mỗi lần `ship` đã tự làm. Nhánh lâu không đẩy thì chạy `ship` mỗi sáng.
-- **Không trộn đổi hàng loạt với tính năng.** Format cả thư mục, đổi tên hàng loạt, di chuyển file, nâng phụ thuộc:
-  một PR riêng, **báo nhóm trước**, gộp nhanh, mọi người gộp `staging` ngay sau đó.
-- **File "nóng"** (nhiều người cùng sửa): báo trong issue khi định sửa, giữ thay đổi ở đó càng nhỏ càng tốt.
+## 3. Before editing: who is working here?
 
-  | File                                      | Vì sao nóng                | Cách giảm                                                 |
-  | ----------------------------------------- | -------------------------- | --------------------------------------------------------- |
-  | Migration, snapshot ORM                   | Số thứ tự, snapshot chung  | Mỗi lúc chỉ một PR có migration chưa gộp; báo trong issue |
-  | Lockfile, file khai phụ thuộc             | Ai thêm gói cũng đổi       | Không sửa tay; xung đột thì sinh lại (docs/11 mục 5)      |
-  | `.env.example`, cấu hình chung, CI        | Ảnh hưởng máy mọi người    | PR riêng, báo nhóm khi gộp (người khác phải sửa `.env`)   |
-  | Danh sách đăng ký (route, enum, DI, menu) | Ai thêm tính năng cũng nối | Thêm vào cuối hoặc theo thứ tự chữ cái, không sắp xếp lại |
-  | `docs/14`, `docs/09`                      | Bảng nối thêm              | Nối dòng, không sửa dòng của người khác khi không cần     |
+```bash
+node scripts/git-flow.mjs who src/features/cart   # by file or folder
+node scripts/git-flow.mjs who calcTotal           # by function, class, constant name
+node scripts/git-flow.mjs who 42-                 # branches of issue #42
+```
 
-- **Ranh giới tính năng** (`check-boundaries`): mỗi tính năng một thư mục, chỉ dùng nhau qua phần công khai. Người làm
-  tính năng khác nhau ít khi đụng cùng file.
-- **Người phụ trách vùng** (`.github/CODEOWNERS`): PR đụng vùng của ai thì người đó được mời review. Nhóm từ 2 người bật
-  `--code-owners` để bắt buộc họ duyệt (docs/11 mục 6).
+The command lists branches not yet merged into `staging` that touch matching places (paths, added/removed lines, the
+function enclosing the change), with author, PR and last commit; and claimed issues whose title matches. It only sees
+code that has been **pushed** (which is why section 1 requires daily pushes) and branches in this repo (PRs from forks
+are not included).
 
-## 5. Xử lý conflict
+When you overlap:
 
-`ship` gộp `staging` vào nhánh và dừng nếu có conflict. Cách giải theo từng loại file (migration, lockfile, bảng nối
-thêm, code) ở [docs/11 mục 5](./11-git-workflow.md), áp dụng cho cả người lẫn agent. Thêm cho làm nhóm:
+| Situation                                             | What to do                                                                            |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Same file, different function or part                 | Work normally, mention it in your issue. Git can merge it.                            |
+| Same function, same purpose                           | One person does it. The later claimant talks to the other, merge the two issues.      |
+| Same function, different purpose                      | Agree on order: one merges first, the other branches off after that merge.            |
+| Your work needs a change that is in someone else's PR | Wait for that PR to merge, then `ship` (merges `staging` in). Do not copy their code. |
 
-- **Ai gộp sau thì giải conflict.** PR đã gộp vào `staging` là bản chuẩn, không mở lại để sửa cho hợp với nhánh của bạn.
-- **Giữ ý của cả hai bên.** Bên kia đã vào `staging` nghĩa là đã được review: không xóa hay viết đè code của họ chỉ để
-  gộp cho xong. Trước khi giải, đọc PR của họ (`git log origin/staging -- <file>` để tìm, rồi xem PR và issue).
-- **Hỏi tác giả bên kia** (comment trong PR của họ, nhắc tên) khi:
-  - không hiểu vì sao họ đổi như vậy;
-  - giữ cả hai bên thì một trong hai không còn đúng (cùng một điều kiện, hai cách xử lý);
-  - phải bỏ hay đổi hành vi họ thêm vào.
-- **Đổi quy tắc nghiệp vụ, quyền, dữ liệu theo hai cách khác nhau**: không tự chọn, hỏi chủ dự án (như docs/11 mục 5 bước 4).
-- **Giải xong**: chạy `commands.check` (`ship` tự chạy), ghi vào PR mục "Cần người review xem kỹ" file nào conflict,
-  giữ gì của mỗi bên, đã hỏi ai. Conflict lớn (nhiều file, đụng logic) thì nhờ tác giả bên kia review PR của bạn.
-- **Conflict lặp lại ở cùng chỗ** là dấu hiệu code cần tách: ghi lại vào `docs/09` và tạo issue tách file hay tách hàm.
+## 4. Avoiding conflicts
 
-## 6. Agent trong nhóm
+- **Small PRs, merged fast.** The longer a branch lives, the further it drifts from `staging`. Target: merge within 1–3
+  days. Split large work into slices per the spec, one PR per slice. Unfinished parts that must be merged go behind a
+  feature flag; do not keep a long-lived branch.
+- **Merge `staging` into your branch often**: every `ship` already does it. If a branch has not been pushed for a while,
+  run `ship` every morning.
+- **Do not mix bulk changes with features.** Formatting a whole folder, bulk renames, moving files, upgrading
+  dependencies: a separate PR, **tell the team first**, merge fast, everyone merges `staging` right after.
+- **"Hot" files** (many people edit them): say so in the issue when you plan to edit, keep changes there as small as
+  possible.
 
-- Trước khi sửa code: đọc issue đang làm, chạy `who` với các file hay hàm định sửa. Có người khác đang sửa cùng
-  hàm thì dừng và báo người dùng, không tự sửa chồng.
-- Agent không nhận issue thay người (`start --issue` chỉ khi người dùng bảo làm issue đó), không `--take-over`, không
-  bỏ assign của người khác.
-- Hỏi tác giả bên kia hay chủ dự án theo mục 5: agent soạn câu hỏi, người dùng gửi.
+  | File                                          | Why it is hot                     | How to reduce                                                         |
+  | --------------------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
+  | Migrations, ORM snapshot                      | Sequence numbers, shared snapshot | Only one PR with an unmerged migration at a time; say so in the issue |
+  | Lockfile, dependency manifest                 | Every package addition changes it | Do not hand-edit; on conflict regenerate it (docs/11 section 5)       |
+  | `.env.example`, shared config, CI             | Affects everyone's machine        | Separate PR, tell the team on merge (others must update `.env`)       |
+  | Registration lists (routes, enums, DI, menus) | Every new feature appends         | Append at the end or alphabetically; do not re-sort                   |
+  | `docs/14`, `docs/09`                          | Append-only tables                | Append rows; do not edit others' rows unless needed                   |
+
+- **Feature boundaries** (`check-boundaries`): each feature in its own folder, used by others only through its public
+  API. People working on different features rarely touch the same file.
+- **Code owners** (`.github/CODEOWNERS`): a PR touching someone's area invites them to review. Teams of 2 or more enable
+  `--code-owners` to require their approval (docs/11 section 6).
+
+## 5. Resolving conflicts
+
+`ship` merges `staging` into the branch and stops on conflict. How to resolve each file type (migrations, lockfiles,
+append-only tables, code) is in [docs/11 section 5](./11-git-workflow.md), for both people and agents. Additionally for
+teams:
+
+- **Whoever merges later resolves the conflict.** A PR already merged into `staging` is canonical; do not reopen it to
+  fit your branch.
+- **Keep both sides' intent.** The other side is in `staging`, so it has been reviewed: do not delete or overwrite their
+  code just to get the merge done. Before resolving, read their PR (`git log origin/staging -- <file>` to find it, then
+  read the PR and issue).
+- **Ask the other author** (comment on their PR, mention them) when:
+  - you do not understand why they changed it that way;
+  - keeping both sides makes one of them wrong (same condition, two different handlings);
+  - you must remove or change behavior they added.
+- **Business rules, permissions or data changed in two different ways**: do not choose yourself; ask the project owner
+  (as docs/11 section 5 step 4).
+- **When resolved**: run `commands.check` (`ship` runs it), and in the PR's "Needs careful review" section note which
+  files conflicted, what you kept from each side, and whom you asked. For large conflicts (many files, logic involved),
+  ask the other author to review your PR.
+- **Conflicts recurring in the same place** signal that the code needs splitting: record it in `docs/09` and create an
+  issue to split the file or function.
+
+## 6. Agents in a team
+
+- Before editing code: read the issue being worked on, run `who` on the files or functions you plan to change. If
+  someone else is changing the same function, stop and tell the user; do not edit on top of them.
+- Agents do not claim issues on someone's behalf (`start --issue` only when the user says to work on that issue), do not
+  `--take-over`, and do not unassign others.
+- Asking the other author or the project owner per section 5: the agent drafts the question, the user sends it.

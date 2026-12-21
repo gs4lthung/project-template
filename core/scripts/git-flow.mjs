@@ -1,12 +1,13 @@
-// Quy trình nhánh (xem docs/11-git-workflow.md, làm nhóm: docs/17-teamwork.md):
-//   node scripts/git-flow.mjs start feat ten-tinh-nang   → tạo nhánh feat/ten-tinh-nang từ staging mới nhất
-//   node scripts/git-flow.mjs start feat --issue 42      → nhận issue #42 (assign cho mình; người khác đã nhận thì
-//                                                          dừng, thêm --take-over để nhận thay), nhánh feat/42-<tiêu-đề>
-//   node scripts/git-flow.mjs ship [--draft]             → gộp staging mới nhất vào nhánh, chạy commands.check nếu có gộp,
-//                                                          đẩy nhánh hiện tại lên origin và mở PR vào staging
-//   node scripts/git-flow.mjs who <từ khóa>      → nhánh, PR, issue đang mở có sửa file/hàm khớp từ khóa
-//   node scripts/git-flow.mjs release                    → mở PR staging → main để phát hành
-// Stack có thể đặt lệnh tắt (ví dụ pnpm git:start) gọi tới file này.
+// Branch workflow (see docs/11-git-workflow.md, teamwork: docs/17-teamwork.md):
+//   node scripts/git-flow.mjs start feat feature-name     → create branch feat/feature-name from the latest staging
+//   node scripts/git-flow.mjs start feat --issue 42      → claim issue #42 (assign to yourself; if someone else has it,
+//                                                          stop, add --take-over to take it over), branch feat/42-<title>
+//   node scripts/git-flow.mjs ship [--draft]             → merge the latest staging into the branch, run commands.check if
+//                                                          anything was merged, push the current branch to origin and
+//                                                          open a PR into staging
+//   node scripts/git-flow.mjs who <keyword>      → open branches, PRs, issues that touch files/functions matching keyword
+//   node scripts/git-flow.mjs release                    → open a PR staging → main to release
+// A stack can define a shortcut (e.g. pnpm git:start) that calls this file.
 import { execFileSync, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { readStack, ROOT } from "./lib/stack.mjs";
@@ -15,11 +16,11 @@ const BRANCH_TYPES = ["feat", "fix", "chore", "docs", "refactor"];
 const INTEGRATION_BRANCH = "staging";
 const PRODUCTION_BRANCH = "main";
 const PROTECTED = [INTEGRATION_BRANCH, PRODUCTION_BRANCH];
-/** Nhánh không có commit mới quá số ngày này coi là bỏ dở: người khác được nhận lại việc (docs/17 mục 1). */
+/** A branch with no new commit for more than this many days counts as abandoned: others may take over (docs/17 section 1). */
 const STALE_DAYS = 7;
 const DAY_SECONDS = 86_400;
 const MAX_SLUG_LENGTH = 40;
-/** Cờ dạng `--ten giá-trị`; các cờ còn lại là bật/tắt. */
+/** Flags of the form `--name value`; all other flags are on/off. */
 const VALUE_FLAGS = ["issue"];
 
 class FlowError extends Error {}
@@ -28,13 +29,13 @@ function fail(message) {
   throw new FlowError(message);
 }
 
-/** Chạy lệnh và trả stdout. Lỗi thì đổi thành thông báo ngắn gọn thay vì stack trace. */
+/** Run a command and return stdout. On error, turn it into a short message instead of a stack trace. */
 function capture(cmd, args) {
   try {
     return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
   } catch (error) {
     const stderr = error instanceof Error && "stderr" in error ? String(error.stderr).trim() : "";
-    return fail(`Lệnh "${cmd} ${args.join(" ")}" lỗi${stderr ? `:\n${stderr}` : "."}`);
+    return fail(`Command "${cmd} ${args.join(" ")}" failed${stderr ? `:\n${stderr}` : "."}`);
   }
 }
 
@@ -42,7 +43,7 @@ function run(cmd, args) {
   try {
     execFileSync(cmd, args, { stdio: "inherit" });
   } catch {
-    fail(`Lệnh "${cmd} ${args.join(" ")}" lỗi (xem thông báo ở trên).`);
+    fail(`Command "${cmd} ${args.join(" ")}" failed (see the output above).`);
   }
 }
 
@@ -70,7 +71,7 @@ function branchExists(name) {
   }
 }
 
-/** "Đăng nhập Google" → "dang-nhap-google" */
+/** Strips accents, e.g. "Đăng nhập Google" → "dang-nhap-google" */
 function slugify(text) {
   return text
     .normalize("NFD")
@@ -82,7 +83,7 @@ function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
-/** Ngày theo giờ Việt Nam (trước 7h sáng, ngày UTC vẫn là hôm qua). */
+/** Date in Vietnam time (before 7 a.m. the UTC date is still yesterday). */
 function todayInVietnam() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 }
@@ -125,15 +126,15 @@ export function parseArgs(args) {
   return { positional, flags };
 }
 
-/** Số issue nằm đầu tên nhánh: `feat/42-dang-nhap` → 42. Nhánh không gắn issue → undefined. */
+/** Issue number at the start of the branch name: `feat/42-login` → 42. Branch without an issue → undefined. */
 export function issueFromBranch(branch) {
   const match = /^[a-z]+\/(\d+)-/.exec(branch);
   return match ? Number(match[1]) : undefined;
 }
 
 /**
- * Mã yêu cầu của issue, chế độ làm nhóm (docs/17 mục 2): "REQ-" + số issue đệm đủ 3 chữ số. Không ghi mã mẫu có số
- * ở đây: check-docs quét cả file này và sẽ đòi mã đó có trong docs/10.
+ * Requirement code of an issue in team mode (docs/17 section 2): "REQ-" + issue number padded to 3 digits. Do not
+ * write a sample code with digits here: check-docs scans this file too and would demand that code exist in docs/10.
  */
 export function requestId(issue) {
   return `REQ-${String(issue).padStart(3, "0")}`;
@@ -149,38 +150,39 @@ function ghJson(args) {
 
 function parseIssue(value) {
   const issue = Number(value);
-  if (!Number.isInteger(issue) || issue <= 0) fail(`--issue cần số issue, ví dụ --issue 42 (nhận được "${value}").`);
+  if (!Number.isInteger(issue) || issue <= 0) fail(`--issue needs an issue number, e.g. --issue 42 (got "${value}").`);
   return issue;
 }
 
 /**
- * Nhận issue: assign cho mình để cả nhóm thấy ai đang làm. Người khác đã nhận thì dừng, trừ khi có --take-over (đã hỏi
- * họ trong issue, hoặc nhánh của họ quá STALE_DAYS ngày không có commit). Trả về tiêu đề issue (để đặt tên nhánh).
+ * Claim an issue: assign it to yourself so the whole team sees who is working on it. If someone else has it, stop,
+ * unless --take-over is given (you asked them in the issue, or their branch has had no commit for STALE_DAYS days).
+ * Returns the issue title (for the branch name).
  */
 function claimIssue(issue, takeOver) {
   if (!hasGh()) {
-    console.log(`! Chưa cài GitHub CLI (gh): tự assign issue #${issue} cho mình trên GitHub.`);
+    console.log(`! GitHub CLI (gh) is not installed: assign issue #${issue} to yourself on GitHub.`);
     return "";
   }
   const data = ghJson(["issue", "view", String(issue), "--json", "state,title,assignees"]);
-  if (!data) fail(`Không đọc được issue #${issue} (sai số, hoặc chưa gh auth login).`);
-  if (data.state !== "OPEN") fail(`Issue #${issue} đã đóng.`);
+  if (!data) fail(`Cannot read issue #${issue} (wrong number, or not logged in with gh auth login).`);
+  if (data.state !== "OPEN") fail(`Issue #${issue} is closed.`);
   const me = capture("gh", ["api", "user", "--jq", ".login"]);
   const others = data.assignees.map((assignee) => assignee.login).filter((login) => login !== me);
   if (others.length && !takeOver) {
     fail(
-      `Issue #${issue} đang do ${others.map((login) => `@${login}`).join(", ")} nhận. Xem họ làm tới đâu: ` +
-        `node scripts/git-flow.mjs who ${issue}-. Hỏi họ trong issue trước; đã thống nhất, hoặc nhánh của ` +
-        `họ quá ${STALE_DAYS} ngày không có commit, thì chạy lại kèm --take-over (docs/17 mục 1).`,
+      `Issue #${issue} is claimed by ${others.map((login) => `@${login}`).join(", ")}. See how far they got: ` +
+        `node scripts/git-flow.mjs who ${issue}-. Ask them in the issue first; once agreed, or if their branch ` +
+        `has had no commit for ${STALE_DAYS} days, run again with --take-over (docs/17 section 1).`,
     );
   }
   const removed = others.flatMap((login) => ["--remove-assignee", login]);
   capture("gh", ["issue", "edit", String(issue), "--add-assignee", "@me", ...removed]);
   if (others.length) {
     const mentions = others.map((login) => `@${login}`).join(", ");
-    capture("gh", ["issue", "comment", String(issue), "--body", `@${me} nhận lại việc này từ ${mentions}.`]);
+    capture("gh", ["issue", "comment", String(issue), "--body", `@${me} took over this work from ${mentions}.`]);
   }
-  console.log(`✓ Đã nhận issue #${issue}: ${data.title}`);
+  console.log(`✓ Claimed issue #${issue}: ${data.title}`);
   return data.title;
 }
 
@@ -189,23 +191,23 @@ function start(args) {
     positional: [type, ...words],
     flags,
   } = parseArgs(args);
-  if (!BRANCH_TYPES.includes(type)) fail(`Loại nhánh phải là một trong: ${BRANCH_TYPES.join(", ")}`);
+  if (!BRANCH_TYPES.includes(type)) fail(`Branch type must be one of: ${BRANCH_TYPES.join(", ")}`);
   const issue = flags.issue === undefined ? undefined : parseIssue(flags.issue);
   if (!issue && readStack()?.team) {
-    console.log("! Dự án làm nhóm: nên nhận việc qua issue (--issue <số>) để người khác biết (docs/17 mục 1).");
+    console.log("! Team project: claim work through an issue (--issue <number>) so others know (docs/17 section 1).");
   }
   const named = slugify(words.join(" "));
-  if (!named && !issue) fail("Thiếu tên nhánh. Ví dụ: node scripts/git-flow.mjs start feat dang-nhap-google");
+  if (!named && !issue) fail("Missing branch name. Example: node scripts/git-flow.mjs start feat google-login");
   if (named) {
     const early = `${type}/${issue ? `${issue}-` : ""}${named}`;
-    if (branchExists(early)) fail(`Nhánh ${early} đã có. Chuyển sang bằng: git switch ${early}`);
+    if (branchExists(early)) fail(`Branch ${early} already exists. Switch to it with: git switch ${early}`);
   }
 
   const title = issue ? claimIssue(issue, Boolean(flags["take-over"])) : "";
   const slug = named || slugify(title).slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
-  if (!slug) fail("Thiếu tên nhánh (không lấy được tiêu đề issue). Thêm tên sau loại nhánh.");
+  if (!slug) fail("Missing branch name (could not get the issue title). Add a name after the branch type.");
   const branch = `${type}/${issue ? `${issue}-` : ""}${slug}`;
-  if (branchExists(branch)) fail(`Nhánh ${branch} đã có. Chuyển sang bằng: git switch ${branch}`);
+  if (branchExists(branch)) fail(`Branch ${branch} already exists. Switch to it with: git switch ${branch}`);
 
   if (hasRemote()) {
     git("fetch", "origin", INTEGRATION_BRANCH);
@@ -213,10 +215,10 @@ function start(args) {
   } else {
     run("git", ["switch", "-c", branch, INTEGRATION_BRANCH]);
   }
-  console.log(`✓ Đang ở nhánh ${branch} (tách từ ${INTEGRATION_BRANCH})`);
+  console.log(`✓ On branch ${branch} (from ${INTEGRATION_BRANCH})`);
   if (issue) {
     console.log(
-      `  Mã yêu cầu: ${requestId(issue)}. Có commit đầu tiên thì chạy "ship --draft" để cả nhóm thấy bạn đang sửa gì.`,
+      `  Requirement code: ${requestId(issue)}. After the first commit, run "ship --draft" so the team sees what you are changing.`,
     );
   }
 }
@@ -240,9 +242,9 @@ function refExists(ref) {
 }
 
 /**
- * Gộp staging mới nhất vào nhánh trước khi đẩy, để xung đột lộ ra (và được giải quyết) ở máy chứ không nằm chờ trên
- * PR. Dùng merge, không rebase: rebase buộc phải đẩy ép, mà đẩy ép bị chặn (docs/11 mục 5).
- * Xung đột thì dừng, liệt kê file; agent giải quyết theo docs/11 mục 5, commit, rồi chạy lại ship.
+ * Merge the latest staging into the branch before pushing, so conflicts show up (and get resolved) locally instead of
+ * waiting on the PR. Merge, not rebase: rebase forces a force push, and force push is blocked (docs/11 section 5).
+ * On conflict, stop and list the files; the agent resolves them per docs/11 section 5, commits, and runs ship again.
  */
 function mergeIntegration() {
   const target = `origin/${INTEGRATION_BRANCH}`;
@@ -252,32 +254,33 @@ function mergeIntegration() {
     execFileSync("git", ["merge", "--no-edit", target], { stdio: "inherit" });
   } catch {
     const conflicted = git("diff", "--name-only", "--diff-filter=U");
-    if (!conflicted) fail(`Gộp ${target} lỗi (xem thông báo ở trên).`);
+    if (!conflicted) fail(`Merging ${target} failed (see the output above).`);
     fail(
-      `Gộp ${target} có xung đột ở:\n  ${conflicted.split("\n").join("\n  ")}\n` +
-        `Giải quyết theo docs/11 mục 5 (giữ ý của cả hai bên), "git add" từng file, "git commit --no-edit", ` +
-        `rồi chạy lại ship: ship tự chạy commands.check trước khi đẩy. Muốn bỏ lần gộp này: git merge --abort.`,
+      `Merging ${target} has conflicts in:\n  ${conflicted.split("\n").join("\n  ")}\n` +
+        `Resolve per docs/11 section 5 (keep the intent of both sides), "git add" each file, "git commit --no-edit", ` +
+        `then run ship again: ship runs commands.check before pushing. To abandon this merge: git merge --abort.`,
     );
   }
 }
 
 /**
- * Commit sắp đẩy có commit gộp (gộp staging sạch, hoặc vừa giải quyết xung đột): code của hai bên chưa từng chạy
- * chung, nên chạy commands.check trước khi đẩy. Không có gộp thì không chạy lại (hook Stop và CI đã kiểm).
+ * The commits about to be pushed include a merge commit (clean staging merge, or a just-resolved conflict): code from
+ * both sides has never run together, so run commands.check before pushing. Without a merge, skip it (the Stop hook
+ * and CI already checked).
  */
 function checkMergedCode(branch) {
   const base = refExists(`origin/${branch}`) ? `origin/${branch}` : `origin/${INTEGRATION_BRANCH}`;
   if (!git("rev-list", "--merges", `${base}..HEAD`)) return;
   const check = readStack()?.commands?.check;
   if (!check) return;
-  console.log(`Nhánh có commit gộp từ ${INTEGRATION_BRANCH}: chạy commands.check trước khi đẩy (${check})`);
-  // Lệnh lấy từ stack.json của chính repo (không phải input ngoài) và là một dòng lệnh shell (có &&), nên chạy qua
-  // shell như hook Stop (scripts/hooks/stop-check.mjs).
+  console.log(`Branch has a merge commit from ${INTEGRATION_BRANCH}: running commands.check before pushing (${check})`);
+  // The command comes from the repo's own stack.json (not outside input) and is a shell command line (has &&), so
+  // run it through the shell like the Stop hook (scripts/hooks/stop-check.mjs).
   const result = spawnSync(check, { cwd: ROOT, stdio: "inherit", shell: true });
   if (result.status !== 0) {
     fail(
-      `commands.check đỏ sau khi gộp ${INTEGRATION_BRANCH}. Sửa gốc lỗi (gộp có thể đem theo dependency mới: chạy ` +
-        `commands.install), commit, rồi chạy lại ship. Chưa đẩy gì.`,
+      `commands.check is red after merging ${INTEGRATION_BRANCH}. Fix the root cause (the merge may bring new ` +
+        `dependencies: run commands.install), commit, then run ship again. Nothing was pushed.`,
     );
   }
 }
@@ -285,36 +288,36 @@ function checkMergedCode(branch) {
 function ship(args) {
   const { flags } = parseArgs(args);
   const branch = git("branch", "--show-current");
-  if (!branch) fail("Đang ở trạng thái detached HEAD. Chuyển về một nhánh tính năng trước.");
+  if (!branch) fail("In detached HEAD state. Switch to a feature branch first.");
   if (PROTECTED.includes(branch))
-    fail(`Không đẩy thẳng lên ${branch}. Tạo nhánh bằng node scripts/git-flow.mjs start trước.`);
+    fail(`Do not push directly to ${branch}. Create a branch with node scripts/git-flow.mjs start first.`);
   if (refExists("MERGE_HEAD"))
-    fail(`Đang gộp dở (còn xung đột). Giải quyết, "git add", "git commit --no-edit" rồi chạy lại ship.`);
-  if (git("status", "--porcelain")) fail("Còn thay đổi chưa commit. Commit xong rồi chạy lại.");
-  if (!hasRemote()) fail("Chưa có remote origin. Chạy: git remote add origin <url-repo>");
+    fail(`A merge is in progress (conflicts remain). Resolve, "git add", "git commit --no-edit", then run ship again.`);
+  if (git("status", "--porcelain")) fail("There are uncommitted changes. Commit them, then run again.");
+  if (!hasRemote()) fail("No origin remote. Run: git remote add origin <repo-url>");
 
   mergeIntegration();
   checkMergedCode(branch);
   run("git", ["push", "-u", "origin", "HEAD"]);
   if (!hasGh()) {
-    console.log(`Chưa cài GitHub CLI (gh): tự mở PR vào ${INTEGRATION_BRANCH} trên GitHub.`);
+    console.log(`GitHub CLI (gh) is not installed: open a PR into ${INTEGRATION_BRANCH} on GitHub yourself.`);
     return;
   }
   const existing = openPrUrl({ head: branch, base: INTEGRATION_BRANCH });
   if (existing) {
-    console.log(`✓ Đã cập nhật PR: ${existing}`);
+    console.log(`✓ Updated PR: ${existing}`);
     return;
   }
   git("fetch", "origin", INTEGRATION_BRANCH);
   if (!git("rev-list", `origin/${INTEGRATION_BRANCH}..HEAD`)) {
-    fail(`Nhánh ${branch} chưa có commit nào mới so với ${INTEGRATION_BRANCH}.`);
+    fail(`Branch ${branch} has no new commits compared to ${INTEGRATION_BRANCH}.`);
   }
   run("gh", ["pr", "create", "--base", INTEGRATION_BRANCH, "--fill", ...(flags.draft ? ["--draft"] : [])]);
   linkIssue(branch);
-  if (flags.draft) console.log(`  PR nháp: xong việc thì chạy "gh pr ready" để nhờ review.`);
+  if (flags.draft) console.log(`  Draft PR: when the work is done, run "gh pr ready" to ask for review.`);
 }
 
-/** Nhánh gắn issue (feat/42-…): thêm "Closes #42" vào PR để issue tự đóng khi gộp và hiện PR trong issue. */
+/** Branch tied to an issue (feat/42-…): add "Closes #42" to the PR so the issue closes on merge and shows the PR. */
 function linkIssue(branch) {
   const issue = issueFromBranch(branch);
   if (!issue) return;
@@ -325,9 +328,9 @@ function linkIssue(branch) {
 }
 
 /**
- * File khớp từ khóa trong một diff (`git diff -U0`): khớp theo đường dẫn (không phân biệt hoa thường), hoặc theo dòng
- * code thêm/xóa và tiêu đề hunk (tên hàm bao quanh) có chứa từ khóa (phân biệt hoa thường, như tên hàm trong code).
- * @returns {{ file: string, by: "đường dẫn" | "code" }[]}
+ * Files matching a keyword in a diff (`git diff -U0`): match by path (case-insensitive), or by added/removed code lines
+ * and hunk headers (enclosing function name) that contain the keyword (case-sensitive, like function names in code).
+ * @returns {{ file: string, by: "path" | "code" }[]}
  */
 export function matchDiff(diff, keyword) {
   const needle = keyword.toLowerCase();
@@ -337,7 +340,7 @@ export function matchDiff(diff, keyword) {
     const header = /^diff --git a\/.+ b\/(.+)$/.exec(line);
     if (header) {
       file = header[1];
-      if (file.toLowerCase().includes(needle)) found.set(file, "đường dẫn");
+      if (file.toLowerCase().includes(needle)) found.set(file, "path");
       continue;
     }
     if (!file || found.has(file) || line.startsWith("+++") || line.startsWith("---")) continue;
@@ -346,7 +349,7 @@ export function matchDiff(diff, keyword) {
   return [...found].map(([path, by]) => ({ file: path, by }));
 }
 
-/** Nhánh trên origin chưa gộp vào staging, kèm người và lúc commit cuối. */
+/** Branches on origin not yet merged into staging, with the author and time of the last commit. */
 function openBranches(base) {
   const lines = git(
     "for-each-ref",
@@ -365,15 +368,15 @@ function openBranches(base) {
 
 function describeAge(time) {
   const days = Math.floor((Date.now() / 1000 - time) / DAY_SECONDS);
-  const age = days === 0 ? "hôm nay" : `${days} ngày trước`;
-  return days > STALE_DAYS ? `${age}, quá ${STALE_DAYS} ngày: có thể đã bỏ dở` : age;
+  const age = days === 0 ? "today" : `${days} days ago`;
+  return days > STALE_DAYS ? `${age}, over ${STALE_DAYS} days: may be abandoned` : age;
 }
 
-/** Ai đang sửa chỗ khớp từ khóa: nhánh chưa gộp (kèm PR nếu có), và issue đã có người nhận có tiêu đề khớp. */
+/** Who is changing code matching the keyword: unmerged branches (with PR if any), and claimed issues with a matching title. */
 function whoIsWorking(args) {
   const keyword = args.join(" ").trim();
-  if (!keyword) fail('Thiếu từ khóa. Ví dụ: who src/features/gio-hang, who tinhTien, who "42-"');
-  if (!hasRemote()) fail("Chưa có remote origin: không có nhánh của người khác để xem.");
+  if (!keyword) fail('Missing keyword. Example: who src/features/cart, who calculateTotal, who "42-"');
+  if (!hasRemote()) fail("No origin remote: there are no other people's branches to look at.");
   git("fetch", "--prune", "--quiet", "origin");
   const base = refExists(`origin/${INTEGRATION_BRANCH}`)
     ? `origin/${INTEGRATION_BRANCH}`
@@ -408,29 +411,31 @@ function whoIsWorking(args) {
     : [];
 
   if (!hits.length && !issues.length) {
-    console.log(`✓ Không có nhánh hay issue đang mở nào đụng tới "${keyword}".`);
+    console.log(`✓ No open branch or issue touches "${keyword}".`);
     return;
   }
   for (const hit of hits) {
     const pr = prs.get(hit.name);
     const owner = pr ? `@${pr.author.login}` : hit.author;
-    const prText = pr ? `PR #${pr.number}${pr.isDraft ? " (nháp)" : ""}` : "chưa có PR";
-    console.log(`• ${hit.name}  ${owner}  ${prText}  commit cuối ${describeAge(hit.time)}`);
-    for (const { file, by } of hit.files) console.log(`    ${file}  (khớp ${by})`);
+    const prText = pr ? `PR #${pr.number}${pr.isDraft ? " (draft)" : ""}` : "no PR";
+    console.log(`• ${hit.name}  ${owner}  ${prText}  last commit ${describeAge(hit.time)}`);
+    for (const { file, by } of hit.files) console.log(`    ${file}  (matches ${by})`);
   }
   for (const issue of issues) {
     const owners = issue.assignees.map((assignee) => `@${assignee.login}`).join(", ");
-    console.log(`• Issue #${issue.number} ${issue.title}  do ${owners} nhận`);
+    console.log(`• Issue #${issue.number} ${issue.title}  claimed by ${owners}`);
   }
-  console.log("Trùng chỗ bạn định sửa: hỏi người đó trước, rồi chia việc hoặc chờ họ gộp (docs/17 mục 3).");
+  console.log(
+    "Overlaps what you plan to change: ask that person first, then split the work or wait for their merge (docs/17 section 3).",
+  );
 }
 
 function release() {
-  if (!hasRemote()) fail("Chưa có remote origin.");
-  if (!hasGh()) fail("Cần GitHub CLI (gh) để mở PR phát hành.");
+  if (!hasRemote()) fail("No origin remote.");
+  if (!hasGh()) fail("GitHub CLI (gh) is required to open the release PR.");
   const existing = openPrUrl({ head: INTEGRATION_BRANCH, base: PRODUCTION_BRANCH });
   if (existing) {
-    console.log(`✓ Đã có PR phát hành đang mở: ${existing}`);
+    console.log(`✓ A release PR is already open: ${existing}`);
     return;
   }
   run("gh", [
@@ -441,9 +446,9 @@ function release() {
     "--head",
     INTEGRATION_BRANCH,
     "--title",
-    `Phát hành ${todayInVietnam()}`,
+    `Release ${todayInVietnam()}`,
     "--body",
-    "Đưa các thay đổi đã thử trên staging lên production. Xem docs/10-requirements-log.md để biết các yêu cầu đi kèm.",
+    "Ship the changes tested on staging to production. See docs/10-requirements-log.md for the related requirements.",
   ]);
 }
 
@@ -454,7 +459,7 @@ function main() {
   try {
     const handler = COMMANDS[command];
     if (!handler) {
-      fail("Lệnh: start <loại> <tên> [--issue <số>] | ship [--draft] | who <từ khóa> | release");
+      fail("Commands: start <type> <name> [--issue <number>] | ship [--draft] | who <keyword> | release");
     }
     handler(rest);
   } catch (error) {

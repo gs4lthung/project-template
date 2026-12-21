@@ -1,102 +1,107 @@
-# Sơ đồ thiết kế
+# Design diagrams
 
-> Sơ đồ thật của dự án nằm ở [design/](./design/README.md). Vẽ hay cập nhật sơ đồ: skill `diagram` (có mẫu cho từng
-> loại), hoặc làm tay theo tài liệu này.
+> The project's actual diagrams live in [design/](./design/README.md). To draw or update a diagram: the `diagram` skill
+> (has a template for each type), or by hand following this document.
 
-## 1. Nguyên tắc
+## 1. Principles
 
-- **Sơ đồ là code:** viết bằng [Mermaid](https://mermaid.js.org) trong file markdown. GitHub tự vẽ khi xem file; sửa và
-  review bằng diff trong PR như code. Không dùng file ảnh hay công cụ vẽ ngoài (không ai cập nhật, không diff được).
-- **Mỗi sơ đồ trả lời một câu hỏi.** Quá khoảng 15 phần tử thì tách (theo tính năng, theo container) hoặc lên một mức
-  trừu tượng cao hơn.
-- **Đúng với code, không vẽ theo trí nhớ hay mong muốn.** Mỗi file ghi "Nguồn sự thật": đường dẫn code mà sơ đồ phản
-  ánh (schema, migration, enum trạng thái, router, cấu hình deploy), để người sau kiểm lại được.
-- Tên phần tử dùng đúng thuật ngữ trong code và trong sổ nghiệp vụ; nhãn hiển thị bằng tiếng Việt. Không dùng icon hay
-  emoji trong nhãn: loại phần tử thể hiện bằng màu (lớp `person`, `internal`, `external`, `store`) và dòng phụ in
-  nghiêng (_Người_, _Hệ thống ngoài_…), theo quy ước C4.
-- Ghi mã quy tắc (`BR-…`), quyết định (`ADR-…`) ngay trên mũi tên hay ghi chú chỗ nó áp dụng.
+- **Diagrams are code:** write them in [Mermaid](https://mermaid.js.org) inside markdown files. GitHub renders them when
+  viewing the file; edit and review them by diff in the PR like code. No image files or external drawing tools (nobody
+  updates them, they cannot be diffed).
+- **Each diagram answers one question.** Over about 15 elements, split it (by feature, by container) or move up one
+  level of abstraction.
+- **Match the code, not memory or wishes.** Each file records a "Source of truth": the code paths the diagram reflects
+  (schema, migrations, status enums, router, deploy config), so later readers can re-check it.
+- Element names use the exact terms in the code and the business rules register; display labels are in the project's
+  language. No icons or emoji in labels: element type is shown by color (classes `person`, `internal`, `external`,
+  `store`) and an italic subline (_Person_, _External system_…), following C4 conventions.
+- Write rule codes (`BR-…`) and decision codes (`ADR-…`) directly on the arrow or note where they apply.
 
-## 2. Các loại sơ đồ
+## 2. Diagram types
 
-Ba lớp theo chuẩn C4 (bối cảnh → khối chạy → thành phần) cho kiến trúc, bổ sung các sơ đồ UML cho hành vi và dữ liệu.
+Three C4 levels (context → container → component) for architecture, plus UML diagrams for behavior and data.
 
-| Loại                              | Trả lời câu hỏi                                                   | Bắt buộc khi                                          | File trong `docs/design/`         |
-| --------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------- |
-| **C4 Context**                    | Hệ thống phục vụ ai, nói chuyện với hệ thống ngoài nào            | Luôn                                                  | `context.md`                      |
-| **C4 Container**                  | Gồm những khối chạy riêng nào (web, API, DB, worker), nối ra sao  | Luôn                                                  | `container.md`                    |
-| **C4 Component**                  | Bên trong một container chia module/tính năng thế nào             | Container có trên khoảng 5 tính năng                  | `component-<container>.md`        |
-| **Deployment**                    | Chạy ở đâu (VPS, Cloudflare, DB), qua mạng nào, sao lưu ra sao    | Có môi trường thật                                    | `deployment.md`                   |
-| **Use case**                      | Mỗi vai trò làm được gì                                           | Có từ 2 vai trò người dùng                            | `use-case.md`                     |
-| **Domain model** (class)          | Các khái niệm nghiệp vụ và quan hệ, bội số                        | Từ 3 khái niệm nghiệp vụ liên quan nhau               | `domain.md`                       |
-| **ERD**                           | Bảng, khóa, quan hệ trong DB                                      | Có DB                                                 | `erd.md`                          |
-| **Data flow** + ranh giới tin cậy | Dữ liệu nhạy cảm đi qua đâu, chỗ nào vượt ranh giới tin cậy       | Có dữ liệu cá nhân, tiền, xác thực                    | `luong-du-lieu.md`                |
-| **State machine**                 | Thực thể đi qua những trạng thái nào, chuyển nào bị cấm           | Thực thể có cột/enum trạng thái                       | `README.md` của thư mục tính năng |
-| **Sequence**                      | Một luồng gọi qua các bên theo thứ tự nào, lỗi ở đâu xử lý ra sao | Luồng tiền, xác thực, gọi hệ thống ngoài, bất đồng bộ | `README.md` của thư mục tính năng |
-| **Activity**                      | Quy trình nghiệp vụ có rẽ nhánh, nhiều vai trò, chờ duyệt         | Quy trình qua nhiều bước hoặc nhiều người             | `README.md` của thư mục tính năng |
+| Type                             | Answers                                                                  | Required when                                   | File in `docs/design/`            |
+| -------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------- | --------------------------------- |
+| **C4 Context**                   | Who the system serves, which external systems it talks to                | Always                                          | `context.md`                      |
+| **C4 Container**                 | Which separately running blocks (web, API, DB, worker), how they connect | Always                                          | `container.md`                    |
+| **C4 Component**                 | How one container is split into modules/features                         | A container has more than about 5 features      | `component-<container>.md`        |
+| **Deployment**                   | Where it runs (VPS, Cloudflare, DB), over which network, how backed up   | There is a real environment                     | `deployment.md`                   |
+| **Use case**                     | What each role can do                                                    | 2 or more user roles                            | `use-case.md`                     |
+| **Domain model** (class)         | Business concepts and their relations, multiplicity                      | 3 or more related business concepts             | `domain.md`                       |
+| **ERD**                          | Tables, keys, relations in the DB                                        | There is a DB                                   | `erd.md`                          |
+| **Data flow** + trust boundaries | Where sensitive data travels, where it crosses a trust boundary          | Personal data, money, authentication            | `data-flow.md`                    |
+| **State machine**                | Which states an entity goes through, which transitions are forbidden     | The entity has a status column/enum             | `README.md` of the feature folder |
+| **Sequence**                     | In what order a flow calls the parties, where errors are handled and how | Money, auth, external system calls, async flows | `README.md` of the feature folder |
+| **Activity**                     | Business process with branching, several roles, waiting for approval     | A process with several steps or people          | `README.md` of the feature folder |
 
-**Sơ đồ của một tính năng nằm cạnh code của nó:** `README.md` trong thư mục tính năng (ví dụ `features/orders/README.md`,
-`src/orders/README.md`) gồm mô tả ngắn, quy tắc BR áp dụng, và các sơ đồ state/sequence/activity của tính năng. Ai (người
-hay AI) sửa tính năng đọc file này trước, và chỉ cần đọc trong thư mục đó, không phải lục `docs/`. `docs/design/` chỉ
-giữ sơ đồ toàn hệ thống (context, container, component, deployment, use case, domain, ERD, data flow).
+**A feature's diagrams live next to its code:** `README.md` in the feature folder (e.g. `features/orders/README.md`,
+`src/orders/README.md`) holds a short description, the BRs that apply, and the feature's state/sequence/activity
+diagrams. Whoever (person or AI) changes the feature reads this file first, and only needs to read inside that folder,
+not dig through `docs/`. `docs/design/` only holds system-wide diagrams (context, container, component, deployment, use
+case, domain, ERD, data flow).
 
-## 3. Sơ đồ nối với phần còn lại
+## 3. How diagrams connect to the rest
 
-| Sơ đồ            | Dùng cho                                                                                                                    |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| State machine    | Ca test chuyển trạng thái (`docs/12` mục 3): mỗi mũi tên là một ca hợp lệ; cặp trạng thái **không** có mũi tên là ca bị cấm |
-| Use case         | Ma trận quyền (`docs/12` mục 6): mỗi vai trò × hành động là một ca test được phép/bị chặn                                   |
-| Data flow        | Rà soát bảo mật theo STRIDE (`docs/13`): mỗi chỗ vượt ranh giới tin cậy phải có kiểm quyền và validate                      |
-| Sequence         | Luồng E2E và ca lỗi: mỗi bên ngoài có thể chậm, lỗi, trả sai dạng                                                           |
-| ERD              | Migration (`docs/06`): sơ đồ đổi cùng PR với migration                                                                      |
-| Domain model, BR | Sổ quy tắc nghiệp vụ (`docs/14`): ràng buộc trên sơ đồ ghi mã BR                                                            |
+| Diagram          | Used for                                                                                                                                |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| State machine    | State transition test cases (`docs/12` section 3): each arrow is a valid case; each state pair **without** an arrow is a forbidden case |
+| Use case         | Permission matrix (`docs/12` section 6): each role × action is an allowed/blocked test case                                             |
+| Data flow        | STRIDE security review (`docs/13`): every trust boundary crossing must have a permission check and validation                           |
+| Sequence         | E2E flows and error cases: every external party can be slow, fail, or return the wrong shape                                            |
+| ERD              | Migrations (`docs/06`): the diagram changes in the same PR as the migration                                                             |
+| Domain model, BR | Business rules register (`docs/14`): constraints on the diagram carry the BR code                                                       |
 
-## 4. Khi nào phải cập nhật
+## 4. When to update
 
-Cập nhật **trong cùng PR** với thay đổi code (skill `finish` kiểm khi rà diff):
+Update **in the same PR** as the code change (the `finish` skill checks this when reviewing the diff):
 
-| Thay đổi                                                              | Sơ đồ                                   |
-| --------------------------------------------------------------------- | --------------------------------------- |
-| Thêm/bỏ hệ thống ngoài, dịch vụ, API đối tác, biến môi trường dịch vụ | Context, container, data flow           |
-| Thêm/bỏ app, worker, DB, hàng đợi                                     | Container, deployment                   |
-| Đổi nơi chạy, domain, reverse proxy, sao lưu                          | Deployment                              |
-| Migration, đổi schema                                                 | ERD (và domain model nếu đổi khái niệm) |
-| Thêm/sửa trạng thái hay chuyển trạng thái                             | State machine                           |
-| Thêm vai trò, đổi quyền                                               | Use case                                |
-| Đổi luồng tiền, xác thực, tích hợp ngoài                              | Sequence, data flow                     |
+| Change                                                                    | Diagram                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------- |
+| Add/remove an external system, service, partner API, service env variable | Context, container, data flow               |
+| Add/remove an app, worker, DB, queue                                      | Container, deployment                       |
+| Change where it runs, domain, reverse proxy, backups                      | Deployment                                  |
+| Migration, schema change                                                  | ERD (and domain model if a concept changes) |
+| Add/change a state or state transition                                    | State machine                               |
+| Add a role, change permissions                                            | Use case                                    |
+| Change money flow, authentication, external integration                   | Sequence, data flow                         |
 
-## 5. Xem và kiểm
+## 5. Viewing and checking
 
-- GitHub vẽ Mermaid trực tiếp khi mở file `.md`. Trong VS Code: tiện ích "Markdown Preview Mermaid Support". Thử nhanh
-  một đoạn: [mermaid.live](https://mermaid.live).
-- Sơ đồ không vẽ được (sai cú pháp) thì GitHub hiện lỗi thay cho sơ đồ: xem bản preview trên PR trước khi gộp.
+- GitHub renders Mermaid directly when opening a `.md` file. In VS Code: the "Markdown Preview Mermaid Support"
+  extension. To try a snippet quickly: [mermaid.live](https://mermaid.live).
+- If a diagram cannot render (syntax error), GitHub shows an error in its place: check the preview on the PR before
+  merging.
 
-## 6. Sơ đồ trình bày
+## 6. Presentation diagrams
 
-Sơ đồ cho người ngoài nhóm kỹ thuật xem (khách hàng, slide, tài liệu giới thiệu, onboarding) cần đẹp hơn Mermaid. Dùng
-plugin **diagram-design** của Claude Code (khai báo sẵn trong `.claude/settings.json`, ghim một commit đã duyệt): vẽ ra
-một file HTML có SVG, xuất được SVG hoặc PNG.
+Diagrams for people outside the technical team (clients, slides, introduction docs, onboarding) need to look better
+than Mermaid. Use the Claude Code plugin **diagram-design** (declared in `.claude/settings.json`, pinned to a reviewed
+commit): it draws an HTML file with SVG, and can export SVG or PNG.
 
-| Cần                                         | Dùng                              |
-| ------------------------------------------- | --------------------------------- |
-| Sơ đồ thiết kế đi cùng code (mục 2, mục 4)  | Mermaid, skill `diagram`          |
-| Bản đẹp để trình bày, gửi khách, chèn slide | diagram-design, vẽ lại từ Mermaid |
+| Need                                                          | Use                                  |
+| ------------------------------------------------------------- | ------------------------------------ |
+| Design diagrams that go with code (sections 2, 4)             | Mermaid, `diagram` skill             |
+| A polished version to present, send to clients, put in slides | diagram-design, redrawn from Mermaid |
 
-- **Mermaid vẫn là nguồn sự thật.** Bản trình bày vẽ lại từ file Mermaid trong `docs/design/` (diagram-design nhập
-  được Mermaid), không vẽ từ trí nhớ. Code đổi thì sửa Mermaid trước (mục 4), cần thì vẽ lại bản trình bày.
-- Đặt ở `docs/design/presentation/<tên>.html` (và `.svg`/`.png` nếu xuất). Không sửa tay file sinh ra: sửa nguồn rồi vẽ lại.
-  Đầu file HTML ghi comment nguồn: file Mermaid đã dùng và ngày vẽ.
-- Ngoại lệ có chủ đích của mục 1 ("không dùng file ảnh"): bản trình bày không thay sơ đồ trong `docs/design/`, CI
-  và review chỉ dựa vào bản Mermaid.
-- Nhãn tiếng Việt, đúng thuật ngữ trong code như mục 1. Lần đầu dùng, plugin hỏi về bộ nhận diện (màu, font): chọn
-  một lần, ghi lựa chọn vào `docs/16-preferences.md`.
-- **Cài một lần cho mỗi bản clone:** `claude plugin install diagram-design@diagram-design --scope project`. Settings
-  chỉ bật plugin, không tự tải về máy từng người. Ghim theo commit cần Claude Code v2.1.324 trở lên.
-- Cần: Python 3.9+; xuất PNG cần thêm Playwright và Chromium. Mặc định tải font từ Google Fonts; dự án không được gọi
-  mạng ngoài thì bật tùy chọn font hệ thống của plugin.
-- **Nâng phiên bản plugin** như nâng phụ thuộc: đọc thay đổi của repo plugin (có script Python, máy chủ MCP), rồi đổi
-  commit ghim (`extraKnownMarketplaces` → `ref`, SHA đủ 40 ký tự) trong `.claude/settings.json` bằng một PR riêng.
-  Không bật `autoUpdate` cho marketplace này: ghim là để chỉ chạy bản đã đọc.
-- **Không gửi báo lỗi plugin thay người dùng.** Plugin có `report_issue.py --submit`: mở issue **công khai** trên repo của
-  tác giả plugin bằng tài khoản GitHub của người dùng. Agent chỉ được soạn bản nháp (không `--submit`) và đưa người
-  dùng xem; dự án riêng tư thì không gửi tên file, đường dẫn hay nội dung sơ đồ ra ngoài.
-  Bản đang ghim: commit `95425dd` (phiên bản 2.6.275, ngày 2026-12-19).
+- **Mermaid stays the source of truth.** The presentation version is redrawn from the Mermaid file in `docs/design/`
+  (diagram-design can import Mermaid), never from memory. When code changes, update the Mermaid first (section 4), then
+  redraw the presentation version if needed.
+- Put it in `docs/design/presentation/<name>.html` (and `.svg`/`.png` if exported). Do not hand-edit generated files:
+  edit the source and redraw. The top of the HTML file has a source comment: the Mermaid file used and the date drawn.
+- Deliberate exception to section 1 ("no image files"): the presentation version does not replace the diagram in
+  `docs/design/`; CI and review rely only on the Mermaid version.
+- Labels in the project's language, using the exact terms in the code as in section 1. On first use, the plugin asks
+  about the brand identity (colors, fonts): choose once and record the choice in `docs/16-preferences.md`.
+- **Install once per clone:** `claude plugin install diagram-design@diagram-design --scope project`. Settings only
+  enable the plugin; they do not download it to each person's machine. Pinning by commit needs Claude Code v2.1.324 or
+  later.
+- Requires: Python 3.9+; PNG export also needs Playwright and Chromium. By default fonts load from Google Fonts; if the
+  project must not call external networks, enable the plugin's system font option.
+- **Upgrade the plugin** like a dependency: read the changes in the plugin repo (it has Python scripts, an MCP server),
+  then change the pinned commit (`extraKnownMarketplaces` → `ref`, full 40-character SHA) in `.claude/settings.json` in
+  a separate PR. Do not enable `autoUpdate` for this marketplace: pinning is so that only reviewed versions run.
+- **Do not file plugin bug reports on the user's behalf.** The plugin has `report_issue.py --submit`: it opens a
+  **public** issue on the plugin author's repo with the user's GitHub account. The agent may only draft the report
+  (without `--submit`) and show it to the user; for private projects do not send file names, paths or diagram content
+  outside. Currently pinned: commit `95425dd` (version 2.6.275, dated 2026-12-19).

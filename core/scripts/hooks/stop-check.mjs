@@ -1,10 +1,11 @@
-// Hook Stop của Claude Code: trước khi agent dừng lượt, chạy kiểm tra nhanh (scripts/check-boundaries.mjs, rồi
-// stack.json → commands.stopCheck, không có thì commands.check). Đỏ thì exit 2: Claude Code chặn việc dừng và đưa lỗi (stderr) lại cho agent sửa tiếp.
-// Vì sao là hook chứ không chỉ là dòng "chạy check trước khi báo xong" trong CLAUDE.md: chỉ dẫn được làm theo phần lớn
-// thời gian, không phải mọi lần; việc bắt buộc thì để máy thi hành (tài liệu Claude Code, Böckeler 2026).
-// Bỏ qua khi: không có thay đổi chưa commit, chỉ đổi file .md, thay đổi y hệt lần đã xanh trước đó (lưu dấu trong .git),
-// hoặc agent đang chạy tiếp do chính hook này chặn (stop_hook_active, tránh vòng lặp vô hạn).
-// Tắt tạm cho một phiên: đặt biến môi trường CLAUDE_STOP_CHECK=0.
+// Claude Code Stop hook: before the agent ends its turn, runs a quick check (scripts/check-boundaries.mjs, then
+// stack.json → commands.stopCheck, or commands.check if absent). If red, exit 2: Claude Code blocks the stop and hands
+// the error (stderr) back to the agent to keep fixing.
+// Why a hook and not just a "run check before reporting done" line in CLAUDE.md: instructions are followed most of the
+// time, not every time; mandatory steps are enforced by the machine (Claude Code docs, Böckeler 2026).
+// Skipped when: no uncommitted changes, only .md files changed, changes identical to the last green run (stamp stored
+// in .git), or the agent is continuing because this hook blocked it (stop_hook_active, avoids an infinite loop).
+// Disable for one session: set the env var CLAUDE_STOP_CHECK=0.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,14 +27,14 @@ function git(args) {
   return result.status === 0 ? result.stdout : "";
 }
 
-/** Đường dẫn file trong một dòng `git status --porcelain` (lấy tên mới nếu là đổi tên). */
+/** File path in a `git status --porcelain` line (the new name for a rename). */
 function statusPath(line) {
   const rest = line.slice(3);
   const arrow = rest.indexOf(" -> ");
   return (arrow === -1 ? rest : rest.slice(arrow + 4)).replace(/^"|"$/g, "");
 }
 
-/** Dấu của toàn bộ thay đổi hiện tại: đổi bất kỳ file nào thì dấu đổi. */
+/** Fingerprint of all current changes: changing any file changes the fingerprint. */
 function changeFingerprint(statusLines) {
   const hash = createHash("sha256")
     .update(statusLines.join("\n"))
@@ -50,7 +51,7 @@ const input = readInput();
 const stack = readStack();
 const stackCommand = stack?.commands.stopCheck ?? stack?.commands.check;
 if (input.stop_hook_active || process.env.CLAUDE_STOP_CHECK === "0" || !stackCommand) process.exit(0);
-// Ranh giới tính năng chạy trước: rẻ, và bắt sớm việc sửa lan sang tính năng khác (docs/06).
+// Feature boundaries run first: cheap, and catch edits spilling into another feature early (docs/06).
 const command = `node scripts/check-boundaries.mjs && ${stackCommand}`;
 
 const statusLines = git(["status", "--porcelain", "--untracked-files=all"]).split("\n").filter(Boolean);
@@ -72,9 +73,9 @@ const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trimEnd().split("\
 const tail = output.slice(-MAX_OUTPUT_LINES).join("\n");
 process.stderr.write(
   [
-    `Kiểm tra nhanh trước khi dừng chưa xanh: \`${command}\` (exit ${result.status}).`,
-    "Sửa đúng gốc lỗi rồi mới báo xong; không tắt lint, không bỏ qua test. Nếu lỗi không do thay đổi này gây ra thì nói rõ với người dùng.",
-    output.length > MAX_OUTPUT_LINES ? `(${MAX_OUTPUT_LINES} dòng cuối của output)` : "",
+    `Quick check before stopping is not green: \`${command}\` (exit ${result.status}).`,
+    "Fix the root cause before reporting done; do not disable lint or skip tests. If the error was not caused by this change, tell the user clearly.",
+    output.length > MAX_OUTPUT_LINES ? `(last ${MAX_OUTPUT_LINES} lines of output)` : "",
     tail,
   ]
     .filter(Boolean)

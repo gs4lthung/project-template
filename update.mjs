@@ -16,13 +16,32 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { appendMissingLines, InitError, TEMPLATE_META_FILE, walk } from "./init.mjs";
-import { renamePath, renameProjectText, renameTemplateText } from "./renames.mjs";
+import { renamePath, renameProjectText, renameStatuses, renameTemplateText } from "./renames.mjs";
 
 const TEMPLATE_ROOT = import.meta.dirname;
 /** Không bao giờ gộp: README là của dự án; .template.json ghi lại sau cùng. */
 const NEVER_MERGED = new Set(["README.md", TEMPLATE_META_FILE]);
 /** Gộp bằng cách thêm dòng còn thiếu: dự án có sẵn thường có dòng riêng xen kẽ, gộp ba bên dễ xung đột vô ích. */
 const LINE_MERGED = new Set([".gitignore", ".gitattributes"]);
+/**
+ * Sổ ghi chép (yêu cầu, quy tắc nghiệp vụ, ADR): phần chữ là của template, dòng trong bảng là của dự án. Gộp ba bên
+ * hay xung đột vì dòng của dự án nằm sát tiêu đề bảng mà template vừa đổi; nên lấy bản mới rồi chèn lại các dòng.
+ */
+const REGISTERS = new Set(["docs/10-requirements-log.md", "docs/14-business-rules.md", "docs/decisions/README.md"]);
+const REGISTER_ROW = /^\|\s*(REQ|BR|ADR)-\d/;
+
+/** Bản mới của template, với các dòng sổ của dự án chèn ngay dưới dòng kẻ của bảng cuối (giữ thứ tự của dự án). */
+export function mergeRegister(mine, next) {
+  const lines = next.replace(/\n+$/, "").split("\n");
+  const templateRows = new Set(lines.filter((line) => REGISTER_ROW.test(line)));
+  const rows = mine.split("\n").filter((line) => REGISTER_ROW.test(line) && !templateRows.has(line));
+  if (!rows.length) return next;
+  const separator = lines.findLastIndex((line) => /^\|\s*:?-{3,}/.test(line));
+  if (separator === -1) return `${lines.join("\n")}\n\n${rows.join("\n")}\n`;
+  lines.splice(separator + 1, 0, ...rows);
+  return `${lines.join("\n")}\n`;
+}
+
 const fail = (message) => {
   throw new InitError(message);
 };
@@ -90,6 +109,12 @@ function mergeFile({ relative, project, baseOut, newOut }) {
   if (mine.equals(next)) return "same";
   // Template không đổi file này giữa hai phiên bản: phần khác là tùy biến của dự án, giữ nguyên.
   if (base?.equals(next)) return "same";
+  if (REGISTERS.has(relative)) {
+    const merged = mergeRegister(mine.toString("utf8"), next.toString("utf8"));
+    if (merged === mine.toString("utf8")) return "same";
+    writeFileSync(target, merged);
+    return "updated";
+  }
   if (LINE_MERGED.has(relative)) {
     const merged = appendMissingLines(mine.toString("utf8"), next.toString("utf8"));
     if (merged === mine.toString("utf8")) return "same";
@@ -140,7 +165,7 @@ function rewrite(file, transform) {
  */
 export function migrateNames({ project, baseOut, meta }) {
   const baseFiles = walk(baseOut).map(toPosix);
-  if (!baseFiles.some((file) => renamePath(file) !== file)) return { moved: [], edited: [] };
+  if (!baseFiles.some((file) => renamePath(file) !== file)) return migrateStatuses(project);
 
   const templateOwned = new Set();
   for (const file of baseFiles) {
@@ -166,12 +191,25 @@ export function migrateNames({ project, baseOut, meta }) {
     rewrite(path.join(project, file), templateOwned.has(file) ? renameTemplateText : renameProjectText),
   );
   if (meta.ownFiles) meta.ownFiles = meta.ownFiles.map(renamePath);
-  return { moved, edited };
+  const statuses = migrateStatuses(project);
+  return { moved, edited: [...new Set([...edited, ...statuses.edited])] };
+}
+
+/**
+ * Trạng thái tiếng Việt trong bảng của dự án (docs/10, docs/14, bảng ADR) sang tiếng Anh. Chạy cả khi tên file đã mới:
+ * dự án cập nhật lên bản đã đổi tên nhưng chưa dịch vẫn còn trạng thái cũ. Không có trạng thái cũ thì không đổi gì.
+ */
+function migrateStatuses(project) {
+  const files = git(["ls-files"], project).split("\n").filter(Boolean);
+  const edited = files.filter((file) => rewrite(path.join(project, file), (text) => renameStatuses(file, text)));
+  return { moved: [], edited };
 }
 
 function printMigration({ moved, edited }) {
   if (!moved.length && !edited.length) return;
-  console.log(`\nĐổi sang tên tiếng Anh (renames.mjs): ${moved.length} file đổi tên, ${edited.length} file sửa chỗ nhắc tên cũ.`);
+  console.log(
+    `\nĐổi sang tên tiếng Anh (renames.mjs): ${moved.length} file đổi tên, ${edited.length} file sửa chỗ nhắc tên cũ.`,
+  );
   for (const line of moved) console.log(`  ${line}`);
   console.log("  Mã YC-/NV- trong code đã thành REQ-/BR-. Chạy lại scripts/protect-branches.mjs để đổi tên ruleset.");
 }

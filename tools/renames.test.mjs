@@ -5,8 +5,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { renamePath, renameProjectText, renameTemplateText } from "../renames.mjs";
-import { migrateNames } from "../update.mjs";
+import { renamePath, renameProjectText, renameStatuses, renameTemplateText } from "../renames.mjs";
+import { mergeRegister, migrateNames } from "../update.mjs";
 
 // Tên cũ ghép từ hai nửa: chính bảng đổi tên không được đổi dữ liệu test của nó khi chạy trên repo.
 const OLD = {
@@ -43,6 +43,44 @@ test("renameProjectText: file của dự án chỉ đổi đường dẫn đầy
     renameProjectText(code),
     `// BR-012: xem docs/14-business-rules.md\nconst route = "/bao-${""}mat"; // N${""}V đứng riêng giữ nguyên`,
   );
+});
+
+test("renameStatuses: chỉ ô trạng thái cuối dòng của docs/10, docs/14; ô ADR; file khác giữ nguyên", () => {
+  const log = ["| REQ-001 | x | Hủy đơn khi xong việc | | | đang làm |", "| REQ-002 | x | y | | | hủy (đổi ý) |"].join(
+    "\n",
+  );
+  assert.equal(
+    renameStatuses("docs/10-requirements-log.md", log),
+    ["| REQ-001 | x | Hủy đơn khi xong việc | | | in progress |", "| REQ-002 | x | y | | | cancelled (đổi ý) |"].join(
+      "\n",
+    ),
+  );
+  assert.equal(
+    renameStatuses("docs/14-business-rules.md", "| BR-001 | a | b | c | d | thay bởi BR-002 |"),
+    "| BR-001 | a | b | c | d | replaced by BR-002 |",
+  );
+  assert.equal(
+    renameStatuses("docs/decisions/README.md", "| ADR-0001 | Dùng Postgres | chấp nhận | 2026-12-01 |"),
+    "| ADR-0001 | Dùng Postgres | accepted | 2026-12-01 |",
+  );
+  assert.equal(renameStatuses("src/a.md", "| x | đang làm |"), "| x | đang làm |");
+});
+
+test("mergeRegister: lấy chữ và tiêu đề bảng mới của template, giữ dòng sổ của dự án theo thứ tự", () => {
+  const mine = [
+    "# Nhật ký",
+    "",
+    "| Mã | Trạng thái |",
+    "| --- | --- |",
+    "| REQ-002 | done |",
+    "| REQ-001 | done |",
+  ].join("\n");
+  const next = "# Requirements log\n\nIntro.\n\n| Code | Status |\n| ---- | ------ |\n";
+  assert.equal(
+    mergeRegister(mine, next),
+    "# Requirements log\n\nIntro.\n\n| Code | Status |\n| ---- | ------ |\n| REQ-002 | done |\n| REQ-001 | done |\n",
+  );
+  assert.equal(mergeRegister("# Không có dòng nào\n", next), next);
 });
 
 test("migrateNames: đổi tên ở dự án (git mv) và bản template cũ; bản template đã dùng tên mới thì không làm gì", () => {

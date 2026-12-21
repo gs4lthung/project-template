@@ -1,7 +1,8 @@
-name: Phát hiện làm nhóm
+name: Detect teamwork
 
-# Dự án có người thứ 2 (thêm cộng tác viên, hoặc tác giả commit thứ 2 trên staging) mà stack.json chưa bật team
-# thì mở một issue nhắc chủ dự án chuyển sang chế độ nhóm (docs/17). Chỉ mở một lần: issue đã đóng thì không nhắc lại.
+# When the project gets a second person (a collaborator added, or a second commit author on staging) and stack.json
+# does not enable team yet, open an issue reminding the project owner to switch to team mode (docs/17). Opens only
+# once: if the issue is closed, it does not remind again.
 on:
   member:
     types: [added]
@@ -22,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Đủ lịch sử để đếm tác giả commit. Không ghim staging: dự án mới có thể chưa tạo nhánh đó.
+          # Enough history to count commit authors. Do not pin staging: a new project may not have that branch yet.
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

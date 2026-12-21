@@ -1,4 +1,4 @@
-// Test core/scripts/git-flow.mjs: hàm thuần, và lệnh who trên repo git dựng tạm. Chạy: node --test tools/*.test.mjs
+// Tests for core/scripts/git-flow.mjs: pure functions, and the who command on a temporary git repo. Run: node --test tools/*.test.mjs
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -16,58 +16,58 @@ const GIT_ENV = {
   GIT_COMMITTER_EMAIL: "lan@example.com",
 };
 
-test("parseArgs: cờ có giá trị, cờ bật/tắt và tham số thường", () => {
-  assert.deepEqual(parseArgs(["feat", "--issue", "42", "gio", "--take-over"]), {
-    positional: ["feat", "gio"],
+test("parseArgs: value flags, on/off flags and positional arguments", () => {
+  assert.deepEqual(parseArgs(["feat", "--issue", "42", "cart", "--take-over"]), {
+    positional: ["feat", "cart"],
     flags: { issue: "42", "take-over": true },
   });
 });
 
-test("issueFromBranch: lấy số issue ở đầu tên nhánh, nhánh không gắn issue thì undefined", () => {
-  assert.equal(issueFromBranch("feat/42-dang-nhap"), 42);
-  assert.equal(issueFromBranch("feat/dang-nhap-2-buoc"), undefined);
+test("issueFromBranch: takes the issue number at the start of the branch name, undefined for branches without one", () => {
+  assert.equal(issueFromBranch("feat/42-login"), 42);
+  assert.equal(issueFromBranch("feat/login-2-step"), undefined);
   assert.equal(issueFromBranch("staging"), undefined);
 });
 
-test("requestId: đệm đủ 3 chữ số để khớp dạng mã REQ của check-docs", () => {
+test("requestId: pads to 3 digits to match the REQ code format of check-docs", () => {
   assert.equal(requestId(7), "REQ-007");
   assert.equal(requestId(1234), "REQ-1234");
 });
 
 const DIFF = [
-  "diff --git a/src/gio-hang/tinh-tien.ts b/src/gio-hang/tinh-tien.ts",
-  "--- a/src/gio-hang/tinh-tien.ts",
-  "+++ b/src/gio-hang/tinh-tien.ts",
-  "@@ -3 +3 @@ export function tinhTongTien(items: Item[]) {",
+  "diff --git a/src/cart/total.ts b/src/cart/total.ts",
+  "--- a/src/cart/total.ts",
+  "+++ b/src/cart/total.ts",
+  "@@ -3 +3 @@ export function calculateTotal(items: Item[]) {",
   "-  return 0;",
   "+  return sum(items);",
-  "diff --git a/src/don-hang/tao.ts b/src/don-hang/tao.ts",
-  "--- a/src/don-hang/tao.ts",
-  "+++ b/src/don-hang/tao.ts",
+  "diff --git a/src/orders/create.ts b/src/orders/create.ts",
+  "--- a/src/orders/create.ts",
+  "+++ b/src/orders/create.ts",
   "@@ -1 +1 @@",
-  "+const total = tinhTongTien(cart);",
+  "+const total = calculateTotal(cart);",
   "diff --git a/README.md b/README.md",
   "+++ b/README.md",
-  "+Không liên quan",
+  "+Unrelated",
 ].join("\n");
 
-test("matchDiff: khớp theo tên hàm trong tiêu đề hunk và dòng thêm/xóa", () => {
-  assert.deepEqual(matchDiff(DIFF, "tinhTongTien"), [
-    { file: "src/gio-hang/tinh-tien.ts", by: "code" },
-    { file: "src/don-hang/tao.ts", by: "code" },
+test("matchDiff: matches the function name in hunk headers and added/removed lines", () => {
+  assert.deepEqual(matchDiff(DIFF, "calculateTotal"), [
+    { file: "src/cart/total.ts", by: "code" },
+    { file: "src/orders/create.ts", by: "code" },
   ]);
 });
 
-test("matchDiff: khớp theo đường dẫn không phân biệt hoa thường, mỗi file một lần", () => {
-  assert.deepEqual(matchDiff(DIFF, "SRC/GIO-HANG"), [{ file: "src/gio-hang/tinh-tien.ts", by: "đường dẫn" }]);
+test("matchDiff: matches the path case-insensitively, once per file", () => {
+  assert.deepEqual(matchDiff(DIFF, "SRC/CART"), [{ file: "src/cart/total.ts", by: "path" }]);
 });
 
-test("matchDiff: dòng tiêu đề file (+++/---) không tính là code", () => {
-  assert.deepEqual(matchDiff(DIFF, "README"), [{ file: "README.md", by: "đường dẫn" }]);
+test("matchDiff: file header lines (+++/---) do not count as code", () => {
+  assert.deepEqual(matchDiff(DIFF, "README"), [{ file: "README.md", by: "path" }]);
   assert.deepEqual(matchDiff(DIFF, "b/src"), []);
 });
 
-/** origin trần + một bản clone có staging, và nhánh feat/42-tinh-tien đã đẩy lên sửa hàm tinhTongTien. */
+/** Bare origin + a clone with staging, and a pushed branch feat/42-total that changes calculateTotal. */
 function setupRepos() {
   const dir = mkdtempSync(path.join(tmpdir(), "git-flow-"));
   const origin = path.join(dir, "origin.git");
@@ -75,38 +75,38 @@ function setupRepos() {
   const git = (cwd, ...args) => execFileSync("git", args, { cwd, env: GIT_ENV, encoding: "utf8", stdio: "pipe" });
   git(dir, "init", "--bare", "--initial-branch=main", origin);
   git(dir, "clone", "--quiet", origin, work);
-  writeFileSync(path.join(work, "tinh-tien.js"), "export function tinhTongTien() {\n  return 0;\n}\n");
+  writeFileSync(path.join(work, "total.js"), "export function calculateTotal() {\n  return 0;\n}\n");
   git(work, "add", ".");
-  git(work, "commit", "--quiet", "-m", "khoi tao");
+  git(work, "commit", "--quiet", "-m", "init");
   git(work, "push", "--quiet", "origin", "HEAD:main", "HEAD:staging");
-  git(work, "switch", "--quiet", "-c", "feat/42-tinh-tien");
-  writeFileSync(path.join(work, "tinh-tien.js"), "export function tinhTongTien(items) {\n  return items.length;\n}\n");
-  git(work, "commit", "--quiet", "-am", "feat: tinh tien");
-  git(work, "push", "--quiet", "origin", "feat/42-tinh-tien");
-  git(work, "switch", "--quiet", "-c", "feat/da-gop", "origin/staging");
-  git(work, "push", "--quiet", "origin", "feat/da-gop");
+  git(work, "switch", "--quiet", "-c", "feat/42-total");
+  writeFileSync(path.join(work, "total.js"), "export function calculateTotal(items) {\n  return items.length;\n}\n");
+  git(work, "commit", "--quiet", "-am", "feat: total");
+  git(work, "push", "--quiet", "origin", "feat/42-total");
+  git(work, "switch", "--quiet", "-c", "feat/merged", "origin/staging");
+  git(work, "push", "--quiet", "origin", "feat/merged");
   return { dir, work };
 }
 
 const whoIsWorking = (cwd, keyword) =>
   execFileSync("node", [SCRIPT, "who", keyword], { cwd, env: GIT_ENV, encoding: "utf8" });
 
-test("who: tìm ra nhánh chưa gộp đang sửa hàm, kèm người làm; bỏ qua nhánh không có commit mới", () => {
+test("who: finds the unmerged branch changing the function, with its author; skips branches with no new commit", () => {
   const { dir, work } = setupRepos();
   try {
-    const output = whoIsWorking(work, "tinhTongTien");
-    assert.match(output, /feat\/42-tinh-tien {2}Lan {2}chưa có PR {2}commit cuối hôm nay/);
-    assert.match(output, /tinh-tien\.js {2}\(khớp code\)/);
-    assert.doesNotMatch(output, /feat\/da-gop/);
+    const output = whoIsWorking(work, "calculateTotal");
+    assert.match(output, /feat\/42-total {2}Lan {2}no PR {2}last commit today/);
+    assert.match(output, /total\.js {2}\(matches code\)/);
+    assert.doesNotMatch(output, /feat\/merged/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("who: không ai đụng tới thì báo rõ", () => {
+test("who: says so clearly when nobody touches it", () => {
   const { dir, work } = setupRepos();
   try {
-    assert.match(whoIsWorking(work, "khongAiDung"), /✓ Không có nhánh hay issue đang mở nào đụng tới "khongAiDung"/);
+    assert.match(whoIsWorking(work, "nobodyTouches"), /✓ No open branch or issue touches "nobodyTouches"/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

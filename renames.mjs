@@ -134,6 +134,56 @@ export function renameProjectText(text) {
   return replaceAll(text, SAFE_TEXT, CODE_WITH_NUMBER);
 }
 
+/**
+ * Trạng thái trong bảng của dự án (script đọc chúng: check-docs, hook sau khi nén, detect-team). Chỉ đổi ô trạng thái:
+ * ô cuối của dòng trong docs/10 và docs/14, ô bất kỳ trong bảng ADR (từ đủ riêng để không trùng chữ khác).
+ */
+const STATUS_TABLES = {
+  "docs/10-requirements-log.md": {
+    lastCell: true,
+    pairs: [
+      ["đang làm", "in progress"],
+      ["xong", "done"],
+      ["hoãn", "deferred"],
+      ["hủy", "cancelled"],
+    ],
+  },
+  "docs/14-business-rules.md": {
+    lastCell: true,
+    pairs: [
+      ["hiệu lực", "active"],
+      ["thay bởi", "replaced by"],
+      ["bỏ", "dropped"],
+    ],
+  },
+  "docs/decisions/README.md": {
+    lastCell: false,
+    pairs: [
+      ["đề xuất", "proposed"],
+      ["chấp nhận", "accepted"],
+      ["bị thay bởi", "superseded by"],
+    ],
+  },
+};
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Đổi trạng thái tiếng Việt trong bảng của `file` (đường dẫn trong dự án, tên mới). File khác giữ nguyên. */
+export function renameStatuses(file, text) {
+  const table = STATUS_TABLES[file];
+  if (!table) return text;
+  const words = byLength(table.pairs);
+  const alternatives = words.map(([from]) => escapeRegExp(from)).join("|");
+  const english = new Map(words);
+  // Ô bắt đầu bằng trạng thái, theo sau là hết ô, khoảng trắng, "(" hoặc mã (thay bởi BR-…).
+  if (table.lastCell) {
+    const lastCell = new RegExp(`(\\|\\s*)(${alternatives})(?=[\\s(|]|$)([^|\\n]*\\|\\s*)$`, "gm");
+    return text.replace(lastCell, (match, before, status, rest) => `${before}${english.get(status)}${rest}`);
+  }
+  const anyCell = new RegExp(`(\\|\\s*)(${alternatives})(?=\\s|\\||$)`, "gm");
+  return text.replace(anyCell, (match, before, status) => `${before}${english.get(status)}`);
+}
+
 /** Đường dẫn mới của một file trong dự án; giữ nguyên nếu không thuộc bảng. Mã trong tên file cũng đổi (YC-001-x.md). */
 export function renamePath(file) {
   let result = file;

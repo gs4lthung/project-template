@@ -1,9 +1,9 @@
 #!/bin/sh
-# Chặn đẩy thẳng (hoặc xóa) main và staging từ máy này (docs/11).
-# Repo private trên GitHub Free không có branch protection, nên đây là lớp chặn duy nhất: mọi thay đổi đi qua PR.
-# Ngoại lệ: tạo nhánh lần đầu (trên remote chưa có nhánh đó, sha remote toàn số 0), để đẩy main và tạo staging
-# khi mới lập repo (README bước 4). Đã có rồi thì mọi lần đẩy sau đều phải qua PR.
-# git truyền vào stdin mỗi dòng: <ref local> <sha local> <ref remote> <sha remote>.
+# Block pushing directly to (or deleting) main and staging from this machine (docs/11).
+# Private repos on GitHub Free have no branch protection, so this is the only guard: every change goes through a PR.
+# Exception: creating the branch the first time (the remote does not have it yet, remote sha is all zeros), to push main
+# and create staging when setting up the repo (README step 4). Once they exist, every later push must go through a PR.
+# git passes one line per ref on stdin: <local ref> <local sha> <remote ref> <remote sha>.
 ZERO=0000000000000000000000000000000000000000
 while read -r _local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
@@ -12,7 +12,7 @@ while read -r _local_ref local_sha remote_ref remote_sha; do
         continue
       fi
       branch="${remote_ref#refs/heads/}"
-      echo "✗ Không đẩy thẳng lên '$branch'. Làm trên nhánh riêng (node scripts/git-flow.mjs start) rồi mở PR (node scripts/git-flow.mjs ship), xem docs/11." >&2
+      echo "✗ Do not push directly to '$branch'. Work on your own branch (node scripts/git-flow.mjs start), then open a PR (node scripts/git-flow.mjs ship), see docs/11." >&2
       exit 1
       ;;
   esac

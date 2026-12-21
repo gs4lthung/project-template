@@ -1,14 +1,14 @@
-// Cảnh báo PR quá lớn: nhiều dòng code đổi, hoặc chạm nhiều tính năng cùng lúc. Chỉ cảnh báo, không chặn.
-//   node scripts/check-pr-size.mjs <nhánh-gốc>      ví dụ: node scripts/check-pr-size.mjs origin/staging
-// Vì sao: PR lớn là chỗ lỗi dễ lọt nhất, với cả agent viết lẫn người review; tách nhỏ theo lát cắt (skill spec).
-// Ngưỡng: stack.json → prSize ({ "lines": 400, "features": 3 }). Không tính file khóa phụ thuộc, tài liệu (.md),
-// thư mục tự sinh (stack.json → ignoreSegments).
+// Warns when a PR is too large: many changed code lines, or touches many features at once. Warns only, does not block.
+//   node scripts/check-pr-size.mjs <base-branch>      e.g. node scripts/check-pr-size.mjs origin/staging
+// Why: large PRs are where bugs slip through most, for both the writing agent and the reviewer; split by slice (spec skill).
+// Thresholds: stack.json → prSize ({ "lines": 400, "features": 3 }). Excludes dependency lock files, docs (.md) and
+// generated folders (stack.json → ignoreSegments).
 import { execFileSync } from "node:child_process";
 import { featureOf, readStack, ROOT } from "./lib/stack.mjs";
 
 const LOCK_FILES = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.lock|bun\.lockb?)$/;
 
-/** @returns {{ file: string, lines: number }[] | undefined} undefined khi không so được với nhánh gốc. */
+/** @returns {{ file: string, lines: number }[] | undefined} undefined when it cannot compare with the base branch. */
 function changedFiles(base) {
   let output;
   try {
@@ -25,7 +25,7 @@ function changedFiles(base) {
     .filter(Boolean)
     .map((line) => {
       const [added, deleted, file] = line.split("\t");
-      // File nhị phân: numstat ghi "-".
+      // Binary file: numstat writes "-".
       return { file, lines: (Number(added) || 0) + (Number(deleted) || 0) };
     });
 }
@@ -33,13 +33,13 @@ function changedFiles(base) {
 function main() {
   const base = process.argv[2];
   if (!base) {
-    console.error("Cách dùng: node scripts/check-pr-size.mjs <nhánh-gốc>");
+    console.error("Usage: node scripts/check-pr-size.mjs <base-branch>");
     process.exit(1);
   }
   const changed = changedFiles(base);
   if (!changed) {
-    // Chỉ là cảnh báo: không so được (nhánh gốc chưa fetch, lịch sử nông) thì báo rồi thôi, không làm đỏ CI.
-    console.log(`! Kích thước PR: không so được với ${base}, bỏ qua.`);
+    // Only a warning: if it cannot compare (base branch not fetched, shallow history), report and move on; do not fail CI.
+    console.log(`! PR size: cannot compare with ${base}, skipping.`);
     return;
   }
   const stack = readStack();
@@ -54,16 +54,16 @@ function main() {
   const features = [...new Set(counted.map(({ file }) => featureOf(file)).filter(Boolean))];
 
   const warnings = [];
-  if (lines > maxLines) warnings.push(`${lines} dòng code thay đổi (ngưỡng ${maxLines})`);
+  if (lines > maxLines) warnings.push(`${lines} code lines changed (threshold ${maxLines})`);
   if (features.length > maxFeatures)
-    warnings.push(`chạm ${features.length} tính năng (ngưỡng ${maxFeatures}): ${features.join(", ")}`);
+    warnings.push(`touches ${features.length} features (threshold ${maxFeatures}): ${features.join(", ")}`);
   if (!warnings.length) {
-    console.log(`✓ Kích thước PR: ${lines} dòng code, ${features.length} tính năng.`);
+    console.log(`✓ PR size: ${lines} code lines, ${features.length} features.`);
     return;
   }
-  const message = `PR lớn: ${warnings.join("; ")}. Nên tách theo lát cắt hoặc theo tính năng để review được kỹ (docs/11 mục 2).`;
-  // Trên GitHub Actions: hiện thành cảnh báo trong trang PR.
-  console.log(process.env.GITHUB_ACTIONS ? `::warning title=PR lớn::${message}` : `! ${message}`);
+  const message = `Large PR: ${warnings.join("; ")}. Split by slice or by feature so it can be reviewed carefully (docs/11 section 2).`;
+  // On GitHub Actions: shows as a warning on the PR page.
+  console.log(process.env.GITHUB_ACTIONS ? `::warning title=Large PR::${message}` : `! ${message}`);
 }
 
 main();

@@ -1,6 +1,6 @@
-// Hook PostToolUse của Claude Code: chạy công cụ của stack (format, lint…) lên file vừa sửa.
-// Danh sách công cụ nằm ở stack.json → fileHooks: { match: regex, run: [lệnh, …tham số, "{file}"], blocking }.
-// Hook có blocking: true mà lỗi thì thoát mã 2 để Claude nhận lỗi và sửa ngay.
+// Claude Code PostToolUse hook: runs the stack's tools (format, lint…) on the file just edited.
+// Tools are listed in stack.json → fileHooks: { match: regex, run: [command, …args, "{file}"], blocking }.
+// A hook with blocking: true that fails exits with code 2 so Claude gets the error and fixes it right away.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,9 +22,9 @@ const ignoredSegments = [...ALWAYS_IGNORED, ...(stack.ignoreSegments ?? [])];
 const ignored = relative.split(/[\\/]/).some((segment) => ignoredSegments.includes(segment));
 if (outsideRepo || ignored) process.exit(0);
 
-// Trên Windows lệnh như pnpm là file .cmd nên phải chạy qua shell. Node nối tham số bằng dấu cách mà không escape,
-// nên bọc từng tham số trong nháy kép để đường dẫn có dấu cách hay "&" không bị tách. Tên lệnh KHÔNG bọc nháy:
-// cmd.exe /s bỏ nháy đầu và cuối của cả dòng, `"pnpm" "exec" …` sẽ hỏng (docs/09).
+// On Windows, commands like pnpm are .cmd files and must run through a shell. Node joins args with spaces without
+// escaping, so wrap each arg in double quotes so paths with spaces or "&" are not split. Do NOT quote the command name:
+// cmd.exe /s strips the first and last quotes of the whole line, so `"pnpm" "exec" …` breaks (docs/09).
 const isWindows = process.platform === "win32";
 const quote = (arg) => `"${arg.replace(/"/g, '""')}"`;
 function run([command, ...args]) {
@@ -36,7 +36,7 @@ for (const hook of stack.fileHooks) {
   if (!new RegExp(hook.match).test(relative)) continue;
   const result = run(hook.run.map((part) => part.replaceAll("{file}", relative)));
   if (hook.blocking && result.status !== 0) {
-    process.stderr.write(`${hook.run[0]} báo lỗi ở ${relative}:\n${result.stdout}${result.stderr}`);
+    process.stderr.write(`${hook.run[0]} reported errors in ${relative}:\n${result.stdout}${result.stderr}`);
     process.exit(BLOCKING_EXIT_CODE);
   }
 }

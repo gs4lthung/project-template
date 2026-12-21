@@ -1,22 +1,22 @@
-# Nhật ký yêu cầu thay đổi
+# Requirements log
 
-Ghi lại mọi yêu cầu thay đổi của chủ dự án: tính năng, giao diện, nghiệp vụ, thương hiệu, quy trình. Mục đích: biết **ai muốn gì, vì sao, đã làm chưa, nằm ở nhánh nào**, kể cả khi đổi AI agent hay mở chat mới.
+Record every change request from the project owner: features, UI, business logic, branding, process. Purpose: know **who wants what, why, whether it is done, and on which branch**, even after switching AI agents or opening a new chat.
 
-> **Dự án làm nhóm** (`"team": true` trong `stack.json`): không dùng bảng này. Mỗi yêu cầu là một GitHub issue, mã
-> REQ là số issue (issue #42 → `REQ-042`), xem [docs/17 mục 2](./17-teamwork.md).
+> **Team projects** (`"team": true` in `stack.json`): do not use this table. Each requirement is a GitHub issue, and the
+> REQ code is the issue number (issue #42 → `REQ-042`), see [docs/17 section 2](./17-teamwork.md).
 
-## Quy tắc ghi (bắt buộc với AI agent)
+## Logging rules (mandatory for AI agents)
 
-1. Khi người dùng yêu cầu một thay đổi, **thêm một dòng vào đầu bảng** trước khi bắt tay làm, trạng thái `đang làm`.
-2. Làm xong thì sửa trạng thái thành `xong`, điền nhánh (nếu có) và kết quả chính. Bỏ dở hoặc người dùng đổi ý thì ghi `hủy` hoặc `hoãn`, kèm lý do.
-3. Cột "Yêu cầu" giữ gần với lời người dùng (tóm tắt ngắn). Cột "Quyết định / kết quả" ghi những gì đã chốt, kể cả câu trả lời của người dùng cho các câu hỏi làm rõ.
-4. Không ghi câu hỏi đơn thuần hay việc vặt không đổi gì.
-5. Yêu cầu không nhỏ (nhiều file, đổi nghiệp vụ, dữ liệu hay quyền) có đặc tả `docs/specs/REQ-<số>-<tên>.md` viết trước khi code (Mục tiêu, Bối cảnh, Ràng buộc, Xong khi). Cột "Quyết định / kết quả" dẫn link tới đó.
-6. Mã yêu cầu `REQ-<số>` tăng dần, bắt đầu từ `REQ-001`. Dùng mã này trong tên nhánh và commit khi có thể (xem [11-git-workflow.md](./11-git-workflow.md)).
+1. When the user asks for a change, **add a row at the top of the table** before starting, status `in progress`.
+2. When finished, set the status to `done`, fill in the branch (if any) and the main result. If abandoned or the user changes their mind, set `cancelled` or `deferred`, with the reason.
+3. Keep the "Request" column close to the user's words (short summary). The "Decision / result" column records what was settled, including the user's answers to clarifying questions.
+4. Do not log plain questions or trivial tasks that change nothing.
+5. Non-trivial requests (many files, changes to business logic, data or permissions) have a spec `docs/specs/REQ-<n>-<name>.md` written before coding (Goal, Context, Constraints, Done when). The "Decision / result" column links to it.
+6. Requirement codes `REQ-<n>` increase, starting at `REQ-001`. Use the code in branch names and commits when possible (see [11-git-workflow.md](./11-git-workflow.md)).
 
-Trạng thái: `đang làm` · `xong` · `hoãn` · `hủy`.
+Statuses: `in progress` · `done` · `deferred` · `cancelled`.
 
-## Bảng yêu cầu
+## Requirements table
 
-| Mã  | Ngày | Yêu cầu | Quyết định / kết quả | Nhánh | Trạng thái |
-| --- | ---- | ------- | -------------------- | ----- | ---------- |
+| Code | Date | Request | Decision / result | Branch | Status |
+| ---- | ---- | ------- | ----------------- | ------ | ------ |

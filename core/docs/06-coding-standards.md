@@ -1,165 +1,165 @@
-# Quy chuẩn code: {{PROJECT_NAME}}
+# Coding standards: {{PROJECT_NAME}}
 
-> Áp dụng cho mọi code trong repo, kể cả code do AI viết.
-> Những gì máy kiểm tra được thì để máy kiểm tra (formatter, linter, trình kiểm tra kiểu, test, CI). Tài liệu này ghi những gì máy không bắt được.
-> Đây là phần **không phụ thuộc ngôn ngữ**. Quy tắc riêng của ngôn ngữ, framework, linter, database nằm ở tài liệu của stack (xem bảng "Đọc trước khi làm" trong `AGENTS.md`).
+> Applies to all code in the repo, including code written by AI.
+> What machines can check, let machines check (formatter, linter, type checker, tests, CI). This document covers what machines cannot catch.
+> This is the **language-independent** part. Rules specific to a language, framework, linter or database live in the stack docs (see the "Read when needed" table in `AGENTS.md`).
 
-## 1. Nguyên tắc
+## 1. Principles
 
-1. **Đơn giản trước.** Giải pháp ít thành phần nhất mà vẫn đúng. Chưa cần thì chưa làm. Không viết sẵn cho "sau này có thể cần".
-2. **Đúng ranh giới.** Mỗi module có một trách nhiệm rõ ràng, phụ thuộc chỉ đi theo một chiều (mục 2).
-3. **Kiểm tra ở biên, tin tưởng bên trong.** Dữ liệu từ ngoài vào (form, URL, webhook, file, JSON đọc từ DB) phải qua bước validate. Vào tới bên trong thì kiểu đã đúng.
-4. **Bảo mật và quyền là mặc định.** Mọi thao tác đều kiểm tra quyền **ở server**, kể cả khi giao diện đã ẩn nút.
-5. **Code đọc nhiều hơn viết.** Đặt tên rõ ràng, hàm ngắn, ít lồng nhau. Ưu tiên dễ đọc hơn ngắn gọn.
-6. **Để lại code sạch hơn lúc nhận** (quy tắc hướng đạo sinh), nhưng chỉ dọn trong phạm vi đang sửa.
+1. **Simple first.** The solution with the fewest parts that is still correct. Do not build it until it is needed. Do not write ahead for "might need it later".
+2. **Respect boundaries.** Each module has one clear responsibility; dependencies go in one direction only (section 2).
+3. **Validate at the edge, trust the inside.** Data coming in from outside (forms, URLs, webhooks, files, JSON read from the DB) must be validated. Once inside, types are correct.
+4. **Security and permissions by default.** Every operation checks permissions **on the server**, even when the UI already hides the button.
+5. **Code is read more than written.** Clear names, short functions, little nesting. Prefer readable over terse.
+6. **Leave code cleaner than you found it** (the Boy Scout rule), but only clean within the scope you are changing.
 
-## 2. Kiến trúc và ranh giới
+## 2. Architecture and boundaries
 
-### 2.1 Chọn kiến trúc nào
+### 2.1 Which architecture
 
-**Chọn: Modular Monolith + Functional Core / Imperative Shell, chia theo tính năng (feature).**
+**Choice: Modular Monolith + Functional Core / Imperative Shell, split by feature.**
 
-| Thành phần              | Ý nghĩa                                                                                                                                                                                                                                                        | Vì sao                                                                                                                       |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| **Modular Monolith**    | Một repo, chia thành các module có ranh giới rõ                                                                                                                                                                                                                | Ít người làm, cần nhanh. Microservice ở quy mô nhỏ chỉ thêm độ phức tạp. Ranh giới rõ thì sau này tách ra vẫn dễ             |
-| **Functional Core**     | Quy tắc nghiệp vụ là **hàm thuần**: nhận dữ liệu, trả quyết định. Không DB, không mạng, không đọc biến môi trường, không thời gian thực (giờ hiện tại truyền vào làm tham số)                                                                                  | Test cực nhanh và chắc chắn. Nhiều ứng dụng dùng chung một bộ quy tắc, không lệch nhau                                       |
-| **Imperative Shell**    | Lớp vỏ (handler, action, route, job) làm phần I/O: kiểm tra quyền → validate → đọc dữ liệu → gọi hàm thuần để quyết định → ghi trong transaction → ghi audit                                                                                                   | Mọi tác dụng phụ gom ở một chỗ, dễ đọc, dễ kiểm soát bảo mật                                                                 |
-| **Chia theo tính năng** | Code của một tính năng nằm cùng một chỗ (`features/<tên>/`) thay vì gom theo loại file. Tính năng khác chỉ dùng phần công khai của nó (`stack.json` → `boundaries.public`, mặc định `index`), không import file bên trong; `scripts/check-boundaries.mjs` chặn | Sửa một tính năng không phải mở nhiều thư mục. Dự án lớn lên vẫn tìm code dễ, sửa ruột một tính năng không vỡ tính năng khác |
+| Part                 | Meaning                                                                                                                                                                                                                                                   | Why                                                                                                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Modular Monolith** | One repo, split into modules with clear boundaries                                                                                                                                                                                                        | Few people, need speed. At small scale microservices only add complexity. With clear boundaries, splitting later is still easy                                       |
+| **Functional Core**  | Business rules are **pure functions**: take data, return a decision. No DB, no network, no environment variables, no real time (current time is passed in as a parameter)                                                                                 | Tests are very fast and deterministic. Many apps share one set of rules without drifting apart                                                                       |
+| **Imperative Shell** | The shell (handler, action, route, job) does the I/O: check permissions → validate → read data → call the pure function to decide → write in a transaction → write audit                                                                                  | All side effects in one place, easy to read, easy to control security                                                                                                |
+| **Split by feature** | A feature's code lives together (`features/<name>/`) instead of grouped by file type. Other features use only its public part (`stack.json` → `boundaries.public`, default `index`), never import inner files; `scripts/check-boundaries.mjs` blocks this | Changing a feature does not mean opening many folders. As the project grows code is still easy to find; changing a feature's internals does not break other features |
 
-**Ví dụ luồng (mã giả):**
+**Example flow (pseudocode):**
 
 ```
-// LÕI: thuần, test được
+// CORE: pure, testable
 function approve(item, now) -> Change
-  kiểm tra trạng thái, tính hạn, trả về thay đổi cần ghi
+  check status, compute deadline, return the change to write
 
-// VỎ: I/O
+// SHELL: I/O
 function approveAction(id)
-  user   = requireRole(...)          // quyền
-  item   = loadItem(db, id)          // đọc
-  change = approve(item, now())      // quyết định (thuần)
+  user   = requireRole(...)          // permission
+  item   = loadItem(db, id)          // read
+  change = approve(item, now())      // decide (pure)
   transaction:
-    updateItem(tx, id, change)       // ghi
+    updateItem(tx, id, change)       // write
     audit(tx, user, "approve", id)
 ```
 
-**Không dùng (khi chưa có nhu cầu thật):** repository class, use-case class, DI container, event bus, CQRS. Khi nào có nhu cầu thật (nhiều nguồn dữ liệu, nhiều đội) mới cân nhắc thêm.
+**Do not use (until there is a real need):** repository classes, use-case classes, DI containers, event buses, CQRS. Consider them only when a real need appears (many data sources, many teams).
 
-### 2.2 SOLID áp dụng thế nào
+### 2.2 How SOLID applies
 
-Viết chủ yếu bằng hàm thì áp dụng **tinh thần** của từng nguyên tắc:
+When writing mostly functions, apply the **spirit** of each principle:
 
-| Nguyên tắc                       | Áp dụng                                                                                                                                                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **S** – Một trách nhiệm          | Mỗi hàm làm một việc. Mỗi module một tính năng. Lớp vỏ chỉ điều phối, không chứa quy tắc nghiệp vụ                                                                                                           |
-| **O** – Mở rộng, không sửa       | Quy tắc thay đổi thường xuyên được **điều khiển bằng dữ liệu** (bảng cấu hình, danh mục). Thêm quy tắc không phải sửa code                                                                                   |
-| **L** – Thay thế được            | Hàm nhận kiểu dữ liệu hẹp (chỉ các trường cần dùng) thay vì cả object, nên dùng lại được ở nhiều nơi. Ít dùng kế thừa                                                                                        |
-| **I** – Interface nhỏ            | Tham số chỉ gồm trường cần dùng. Module chỉ export những gì bên ngoài cần                                                                                                                                    |
-| **D** – Phụ thuộc vào trừu tượng | Phụ thuộc được **truyền vào** thay vì tự import: hàm truy vấn nhận kết nối DB làm tham số; giờ hiện tại truyền vào; lõi không biết gì về hạ tầng. Nhờ vậy test được và đổi hạ tầng không ảnh hưởng nghiệp vụ |
+| Principle                      | Application                                                                                                                                                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **S** – Single responsibility  | Each function does one thing. Each module is one feature. The shell only orchestrates, it holds no business rules                                                                                                                                                 |
+| **O** – Open for extension     | Rules that change often are **data-driven** (config tables, catalogs). Adding a rule does not require changing code                                                                                                                                               |
+| **L** – Substitutable          | Functions take narrow types (only the fields they use) instead of whole objects, so they can be reused in many places. Use inheritance sparingly                                                                                                                  |
+| **I** – Small interfaces       | Parameters contain only the fields used. A module exports only what the outside needs                                                                                                                                                                             |
+| **D** – Depend on abstractions | Dependencies are **passed in** instead of imported: query functions take the DB connection as a parameter; current time is passed in; the core knows nothing about infrastructure. This keeps it testable and infrastructure changes do not affect business logic |
 
-Ngoài SOLID:
+Beyond SOLID:
 
-- **DRY nhưng đúng lúc:** chỉ gom code trùng khi nó trùng **về ý nghĩa nghiệp vụ**. Hai đoạn chỉ tình cờ giống nhau thì cứ để riêng.
-- **YAGNI:** không viết sẵn cho nhu cầu tưởng tượng.
-- **Thà trùng lặp còn hơn trừu tượng sai.** Trừu tượng hóa sau khi đã thấy mẫu lặp lại 3 lần.
+- **DRY, at the right time:** only merge duplicated code when it is duplicated **in business meaning**. Two pieces that look alike by coincidence stay separate.
+- **YAGNI:** do not write ahead for imagined needs.
+- **Duplication is better than the wrong abstraction.** Abstract after seeing the pattern repeat 3 times.
 
-### 2.3 Ranh giới module
+### 2.3 Module boundaries
 
-- Phụ thuộc chỉ đi **một chiều**: ứng dụng → tầng dữ liệu → lõi nghiệp vụ. Lõi không import gì của dự án.
-- Các ứng dụng **không import lẫn nhau**. Cần dùng chung thì chuyển xuống module dùng chung.
-- Không import đường dẫn sâu bên trong module khác. Chỉ dùng phần được export.
-- Một tính năng không import thẳng phần I/O (action, truy vấn) của tính năng khác. Cần dùng chung thì chuyển xuống lõi hoặc tầng dữ liệu.
-- Trang hoặc entry point chỉ nhận tham số, gọi vào tính năng, ghép kết quả. Không chứa logic.
-- Nên có công cụ (linter) chặn import sai ranh giới thay vì chỉ ghi bằng chữ.
+- Dependencies go **one way**: app → data layer → business core. The core imports nothing from the project.
+- Apps **do not import each other**. Shared code moves down into a shared module.
+- Do not import deep paths inside another module. Use only what is exported.
+- A feature does not import another feature's I/O part (actions, queries) directly. Shared code moves down into the core or the data layer.
+- Pages or entry points only take parameters, call into features and compose results. No logic.
+- Prefer a tool (linter) that blocks wrong-boundary imports over a written rule only.
 
-## 3. Đặt tên
+## 3. Naming
 
-- **Tên trong code dùng tiếng Anh. Chữ hiển thị cho người dùng và comment nghiệp vụ dùng tiếng Việt.**
-- Thuật ngữ nghiệp vụ không có từ tiếng Anh tương đương thì giữ tiếng Việt không dấu.
-- File và thư mục: `kebab-case`. URL công khai: tiếng Việt không dấu.
-- Hằng số: `UPPER_SNAKE_CASE`. Quy ước còn lại (hàm, biến, kiểu, cột DB) theo tài liệu của stack.
-- Hàm đặt động từ đi đầu (`approveItem`, `parsePhone`).
-- Tên phải nói lên tác dụng phụ: hàm vừa đọc vừa ghi thì không đặt là `getX` (ví dụ `getOrCreateX`).
-- Độ dài tên tương ứng phạm vi: biến vòng lặp ngắn có thể là `i`; biến dùng trong cả file phải đầy đủ.
+- **Names in code are in English. User-facing text is in the project's language (declared in `AGENTS.md`).**
+- Business terms with no English equivalent keep the project's language, without diacritics.
+- Files and folders: `kebab-case`. Public URLs: ASCII, no diacritics.
+- Constants: `UPPER_SNAKE_CASE`. Other conventions (functions, variables, types, DB columns) follow the stack docs.
+- Function names start with a verb (`approveItem`, `parsePhone`).
+- Names must reveal side effects: a function that reads and writes is not named `getX` (for example `getOrCreateX`).
+- Name length matches scope: a short loop variable can be `i`; a file-wide variable must be full.
 
-## 4. Hàm
+## 4. Functions
 
-- **Tối đa 3 tham số.** Nhiều hơn thì gom thành một object có kiểu.
-- **Không dùng tham số cờ boolean** để đổi hành vi (`save(item, true)`). Tách thành hai hàm, hoặc dùng option có tên rõ (`{ publish: true }`).
-- **Mỗi hàm làm một việc**, và ở một mức trừu tượng. Dài quá khoảng 40 dòng thì nên tách.
-- Dùng **return sớm** thay cho `if` lồng nhau.
-- Không sửa trực tiếp tham số đầu vào. Trả về giá trị mới.
-- Số "ma thuật" phải có tên: `const MAX_OPEN_ITEMS = 10`, không viết `10` rải rác.
-- Hàm thuần cần dữ liệu nào thì nhận làm tham số, không điền giá trị giả bên trong.
+- **At most 3 parameters.** More than that: group them into one typed object.
+- **No boolean flag parameters** that change behavior (`save(item, true)`). Split into two functions, or use a clearly named option (`{ publish: true }`).
+- **Each function does one thing**, at one level of abstraction. Over about 40 lines: consider splitting.
+- Use **early return** instead of nested `if`.
+- Do not mutate input parameters. Return a new value.
+- "Magic" numbers must have names: `const MAX_OPEN_ITEMS = 10`, not `10` scattered around.
+- A pure function takes the data it needs as parameters; it does not fill in fake values internally.
 
-## 5. Xử lý lỗi
+## 5. Error handling
 
-- **Lỗi người dùng có thể gặp** (dữ liệu không hợp lệ, trùng, hết hạn): trả về kết quả có kiểu, ví dụ `{ ok: false, error: "..." }`, và hiển thị bằng tiếng Việt.
-- **Lỗi hệ thống** (DB sập, bug): ném lỗi, để công cụ giám sát bắt.
-- **Không nuốt lỗi.** Cấm khối `catch` trống. Đã bắt lỗi thì hoặc xử lý, hoặc ghi log rồi ném lại.
-- Thông báo lỗi cho người dùng không để lộ chi tiết kỹ thuật, không để lộ dữ liệu người khác.
-- Log lỗi không kèm dữ liệu cá nhân hay secret (xem `docs/13`).
+- **Errors users can hit** (invalid data, duplicates, expired): return a typed result, for example `{ ok: false, error: "..." }`, and show it in the user's language.
+- **System errors** (DB down, bugs): throw, let the monitoring tool catch them.
+- **Do not swallow errors.** Empty `catch` blocks are forbidden. Once caught, either handle it or log and rethrow.
+- Error messages for users do not reveal technical details or other people's data.
+- Error logs do not include personal data or secrets (see `docs/13`).
 
-## 6. Dữ liệu
+## 6. Data
 
-- **Mọi thay đổi schema đều qua migration.** Phải review migration trước khi commit. Không sửa migration đã chạy; tạo migration mới.
-- Thay đổi theo hướng **tương thích ngược** (expand → contract): thêm cột trước, chuyển code sang dùng cột mới, xóa cột cũ ở lần deploy sau.
-- Thao tác gồm nhiều lệnh ghi phải dùng **transaction**. Transaction ngắn, bên trong không gọi mạng.
-- Chuyển trạng thái bằng lệnh ghi có điều kiện (chỉ ghi khi trạng thái đúng như mong đợi) rồi kiểm tra số dòng bị ảnh hưởng. Không đọc rồi mới ghi.
-- Bộ đếm tăng ngay trong câu lệnh ghi, không đọc lên cộng rồi ghi lại.
-- Tránh N+1 truy vấn.
-- Không tạo truy vấn bằng cách nối chuỗi. Dùng truy vấn có tham số.
-- Tiền lưu số nguyên (đơn vị nhỏ nhất). Thời gian lưu kèm múi giờ.
+- **Every schema change goes through a migration.** Review the migration before committing. Do not edit a migration that has run; create a new one.
+- Make changes **backward compatible** (expand → contract): add the column first, move code to the new column, drop the old column in a later deploy.
+- Operations with multiple writes must use a **transaction**. Keep transactions short, no network calls inside.
+- Change state with a conditional write (write only when the state is as expected), then check the number of affected rows. Do not read then write.
+- Increment counters inside the write statement; do not read, add, and write back.
+- Avoid N+1 queries.
+- Do not build queries by string concatenation. Use parameterized queries.
+- Store money as integers (smallest unit). Store time with a time zone.
 
-## 7. Comment
+## 7. Comments
 
-- Comment giải thích **vì sao**, không giải thích **làm gì** (code đã nói lên điều đó).
-- Không để code đã comment lại (đã có Git). Không ghi tên tác giả hay ngày tháng trong comment.
-- Comment sai lệch so với code thì sửa hoặc xóa ngay.
-- Dùng comment cho: quyết định không hiển nhiên, ràng buộc bên ngoài (giới hạn của thư viện, nền tảng), cảnh báo (mở đầu bằng `CẢNH BÁO:`). Không dùng icon hay emoji trong code, comment và tài liệu.
+- Comments explain **why**, not **what** (the code already says that).
+- Do not leave commented-out code (Git has it). Do not put author names or dates in comments.
+- A comment that disagrees with the code: fix or delete it immediately.
+- Use comments for: non-obvious decisions, external constraints (library or platform limits), warnings (start with `WARNING:`). No icons or emoji in code, comments or docs.
 
-## 8. Bảo mật (checklist cho mỗi thay đổi)
+## 8. Security (checklist for every change)
 
-> Quy chuẩn chi tiết ở [13-security-standards.md](./13-security-standards.md). Checklist dưới đây là bản rút gọn.
+> Detailed standards in [13-security-standards.md](./13-security-standards.md). The checklist below is the short version.
 
-- [ ] Thao tác hoặc endpoint mới có kiểm tra quyền (và chủ sở hữu, nếu dữ liệu thuộc về ai đó) ở server không?
-- [ ] Mọi input đã được validate chưa?
-- [ ] Có lỡ trả về dữ liệu cá nhân ở chỗ không cần không?
-- [ ] Thao tác nhạy cảm có ghi audit không?
-- [ ] Secret chỉ nằm ở nơi lưu secret của môi trường, **không bao giờ** ở trong code hay trong commit?
-- [ ] Không render HTML thô từ dữ liệu người dùng nhập?
+- [ ] Does the new operation or endpoint check permissions (and ownership, if the data belongs to someone) on the server?
+- [ ] Is every input validated?
+- [ ] Is personal data returned anywhere it is not needed?
+- [ ] Do sensitive operations write an audit record?
+- [ ] Are secrets only in the environment's secret store, **never** in code or commits?
+- [ ] No raw HTML rendered from user input?
 
-## 9. Kiểm thử
+## 9. Testing
 
-> Quy chuẩn đầy đủ (phân loại unit/integration/E2E, blackbox/whitebox, regression, smoke, bảo mật, hiệu năng; cách thiết kế ca test) ở [12-testing-standards.md](./12-testing-standards.md). Dưới đây là bản rút gọn.
+> Full standards (unit/integration/E2E, blackbox/whitebox, regression, smoke, security, performance; how to design test cases) in [12-testing-standards.md](./12-testing-standards.md). Below is the short version.
 
-- Lõi nghiệp vụ phải có **unit test** cho mọi hàm có nhánh logic.
-- **Mỗi bug sửa xong phải có một test** để nó không tái phát.
-- Test phải nhanh và không phụ thuộc mạng.
-- Test cả trường hợp biên: chuỗi rỗng, số âm, giá trị null, giới hạn trên và dưới.
-- Bộ lọc hay quy tắc chống lạm dụng thì test **cả các cách lách**.
-- Luồng chính có test đầu cuối (E2E), chạy trong CI trước khi deploy.
+- The business core must have **unit tests** for every function with branching logic.
+- **Every fixed bug must have a test** so it does not come back.
+- Tests must be fast and not depend on the network.
+- Test edge cases: empty strings, negative numbers, null, upper and lower limits.
+- For filters or anti-abuse rules, test **the workarounds too**.
+- Main flows have end-to-end (E2E) tests, run in CI before deploy.
 
-## 10. Git và review
+## 10. Git and review
 
-- **Nhánh:** `main` luôn deploy được. Làm việc trên nhánh `feat/...`, `fix/...`, `chore/...` (chi tiết ở `docs/11`).
-- **Commit** theo Conventional Commits: `feat(<phạm vi>): <mô tả>`. Mô tả bằng tiếng Việt.
-- **Pull request** nhỏ, mỗi PR một mục đích. Mô tả gồm: làm gì, vì sao, cách kiểm tra.
-- Phải xanh CI mới được merge.
+- **Branches:** `main` is always deployable. Work on `feat/...`, `fix/...`, `chore/...` branches (details in `docs/11`).
+- **Commits** follow Conventional Commits: `feat(<scope>): <description>`. Description in English.
+- **Pull requests** are small, one purpose per PR. The description covers: what, why, how to verify.
+- CI must be green before merging.
 
-## 11. Định nghĩa "xong"
+## 11. Definition of "done"
 
-Một thay đổi được coi là **xong** khi:
+A change is **done** when:
 
-1. `commands.check` (trong `stack.json`) chạy qua: format, lint, kiểm tra kiểu, test.
-2. Đã tự chạy thử luồng bị ảnh hưởng trên máy.
-3. Có test cho logic mới hoặc cho bug vừa sửa.
-4. Đã xem lại checklist bảo mật (mục 8).
-5. Tài liệu trong `docs/` được cập nhật nếu thay đổi hành vi hay quyết định kiến trúc.
+1. `commands.check` (in `stack.json`) passes: format, lint, type check, tests.
+2. You have run the affected flow locally.
+3. There are tests for the new logic or for the bug just fixed.
+4. The security checklist (section 8) has been reviewed.
+5. Docs in `docs/` are updated if behavior or an architectural decision changed.
 
-## 12. Công cụ tự động
+## 12. Automation
 
-- **Lệnh kiểm tra:** `commands.check` trong `stack.json` gom format, lint, kiểm tra kiểu, test. Dùng trước khi commit và trong CI.
-- **Git hook:** trước mỗi commit tự format và lint các file thay đổi; trước mỗi push chặn đẩy thẳng `main`/`staging` (`docs/11`).
-- **CI:** mọi pull request chạy `commands.check`, build và quét secret.
-- Quy tắc lint cụ thể và lý do bật nằm ở tài liệu của stack.
+- **Check command:** `commands.check` in `stack.json` runs format, lint, type check and tests. Use it before committing and in CI.
+- **Git hooks:** before each commit, format and lint changed files; before each push, block pushing straight to `main`/`staging` (`docs/11`).
+- **CI:** every pull request runs `commands.check`, the build and secret scanning.
+- Specific lint rules and why they are on live in the stack docs.

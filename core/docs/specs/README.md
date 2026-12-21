@@ -1,7 +1,7 @@
-# Đặc tả thay đổi
+# Change specs
 
-Mỗi yêu cầu không nhỏ (`docs/10` quy tắc 5) có một file `REQ-<số>-<tên-ngắn>.md` viết **trước khi code**, theo mẫu trong skill `spec` (`.claude/skills/spec/SKILL.md`): Mục tiêu, Bối cảnh, Ràng buộc, Xong khi, Lát cắt, Quy tắc nghiệp vụ mới, Ngoài phạm vi. Dưới khoảng 200 dòng.
+Each non-trivial request (`docs/10` rule 5) has a `REQ-<n>-<short-name>.md` file written **before coding**, using the template in the `spec` skill (`.claude/skills/spec/SKILL.md`): Goal, Context, Constraints, Done when, Slices, New business rules, Out of scope. Under about 200 lines.
 
-- Mục "Xong khi" là đầu vào cho test (skill `test-design`) và cho review (subagent `reviewer`, `verifier`).
-- Làm xong thì phần mô tả lâu dài vào `README.md` của tính năng; file đặc tả giữ lại làm lịch sử: người sau đọc để biết vì sao làm vậy.
-- Đặc tả sai giữa chừng thì sửa đặc tả trước rồi mới làm khác.
+- The "Done when" section is the input for tests (the `test-design` skill) and for review (subagents `reviewer`, `verifier`).
+- When done, the lasting description goes into the feature's `README.md`; the spec file stays as history: later readers learn why it was done that way.
+- If the spec turns out wrong midway, fix the spec first, then do it differently.
