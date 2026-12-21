@@ -1,6 +1,6 @@
 ---
 name: so-do
-description: Vẽ hoặc cập nhật sơ đồ thiết kế của dự án bằng Mermaid theo docs/15 — C4 (context, container, component), deployment, use case, domain model, ERD, data flow + ranh giới tin cậy, state machine, sequence, activity — đối chiếu với code thật. Dùng khi người dùng nói "vẽ sơ đồ", "diagram", "kiến trúc", "state machine", "sequence", "ERD", "luồng"; và tự dùng khi thay đổi thuộc bảng "khi nào phải cập nhật" của docs/15 mục 4.
+description: Vẽ hoặc cập nhật sơ đồ thiết kế của dự án bằng Mermaid theo docs/15 — C4 (context, container, component), deployment, use case, domain model, ERD, data flow + ranh giới tin cậy, state machine, sequence, activity — đối chiếu với code thật. Dùng khi người dùng nói "vẽ sơ đồ", "diagram", "kiến trúc", "state machine", "sequence", "ERD", "luồng"; và tự dùng khi thay đổi thuộc bảng "khi nào phải cập nhật" của docs/15 mục 4. Không dùng cho sơ đồ trình bày (gửi khách, slide, bản đẹp, HTML/SVG/PNG): việc đó của plugin diagram-design, vẽ lại từ Mermaid (docs/15 mục 6).
 ---
 
 # Vẽ và cập nhật sơ đồ

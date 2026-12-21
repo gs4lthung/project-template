@@ -1,6 +1,18 @@
 {
   "autoCompactEnabled": true,
   "precomputeCompactionEnabled": true,
+  "extraKnownMarketplaces": {
+    "diagram-design": {
+      "source": {
+        "source": "github",
+        "repo": "cathrynlavery/diagram-design",
+        "ref": "95425ddeaa260935288e498ac36f1a8a7cbd90e6"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "diagram-design@diagram-design": true
+  },
   "permissions": {
     "allow": [
       "Bash(git status*)",

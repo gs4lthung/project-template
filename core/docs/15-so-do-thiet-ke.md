@@ -69,3 +69,34 @@ Cập nhật **trong cùng PR** với thay đổi code (skill `hoan-tat` kiểm 
 - GitHub vẽ Mermaid trực tiếp khi mở file `.md`. Trong VS Code: tiện ích "Markdown Preview Mermaid Support". Thử nhanh
   một đoạn: [mermaid.live](https://mermaid.live).
 - Sơ đồ không vẽ được (sai cú pháp) thì GitHub hiện lỗi thay cho sơ đồ: xem bản preview trên PR trước khi gộp.
+
+## 6. Sơ đồ trình bày
+
+Sơ đồ cho người ngoài nhóm kỹ thuật xem (khách hàng, slide, tài liệu giới thiệu, onboarding) cần đẹp hơn Mermaid. Dùng
+plugin **diagram-design** của Claude Code (khai báo sẵn trong `.claude/settings.json`, ghim một commit đã duyệt): vẽ ra
+một file HTML có SVG, xuất được SVG hoặc PNG.
+
+| Cần                                         | Dùng                              |
+| ------------------------------------------- | --------------------------------- |
+| Sơ đồ thiết kế đi cùng code (mục 2, mục 4)  | Mermaid, skill `so-do`            |
+| Bản đẹp để trình bày, gửi khách, chèn slide | diagram-design, vẽ lại từ Mermaid |
+
+- **Mermaid vẫn là nguồn sự thật.** Bản trình bày vẽ lại từ file Mermaid trong `docs/thiet-ke/` (diagram-design nhập
+  được Mermaid), không vẽ từ trí nhớ. Code đổi thì sửa Mermaid trước (mục 4), cần thì vẽ lại bản trình bày.
+- Đặt ở `docs/thiet-ke/trinh-bay/<tên>.html` (và `.svg`/`.png` nếu xuất). Không sửa tay file sinh ra: sửa nguồn rồi vẽ lại.
+  Đầu file HTML ghi comment nguồn: file Mermaid đã dùng và ngày vẽ.
+- Ngoại lệ có chủ đích của mục 1 ("không dùng file ảnh"): bản trình bày không thay sơ đồ trong `docs/thiet-ke/`, CI
+  và review chỉ dựa vào bản Mermaid.
+- Nhãn tiếng Việt, đúng thuật ngữ trong code như mục 1. Lần đầu dùng, plugin hỏi về bộ nhận diện (màu, font): chọn
+  một lần, ghi lựa chọn vào `docs/16-so-thich.md`.
+- **Cài một lần cho mỗi bản clone:** `claude plugin install diagram-design@diagram-design --scope project`. Settings
+  chỉ bật plugin, không tự tải về máy từng người. Ghim theo commit cần Claude Code v2.1.324 trở lên.
+- Cần: Python 3.9+; xuất PNG cần thêm Playwright và Chromium. Mặc định tải font từ Google Fonts; dự án không được gọi
+  mạng ngoài thì bật tùy chọn font hệ thống của plugin.
+- **Nâng phiên bản plugin** như nâng phụ thuộc: đọc thay đổi của repo plugin (có script Python, máy chủ MCP), rồi đổi
+  commit ghim (`extraKnownMarketplaces` → `ref`, SHA đủ 40 ký tự) trong `.claude/settings.json` bằng một PR riêng.
+  Không bật `autoUpdate` cho marketplace này: ghim là để chỉ chạy bản đã đọc.
+- **Không gửi báo lỗi plugin thay người dùng.** Plugin có `report_issue.py --submit`: mở issue **công khai** trên repo của
+  tác giả plugin bằng tài khoản GitHub của người dùng. Agent chỉ được soạn bản nháp (không `--submit`) và đưa người
+  dùng xem; dự án riêng tư thì không gửi tên file, đường dẫn hay nội dung sơ đồ ra ngoài.
+  Bản đang ghim: commit `95425dd` (phiên bản 2.6.275, ngày 2026-12-19).
