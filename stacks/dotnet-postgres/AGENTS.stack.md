@@ -1,10 +1,10 @@
 <!-- DOCS -->
 
-| Cấu trúc project, Program.cs, cấu hình, luồng request | `docs/stack/kien-truc.md` |
-| Viết C# | `docs/stack/quy-chuan-csharp.md` |
-| Đụng tới database (EF Core, migration, PostgreSQL) | `docs/stack/quy-chuan-database.md` |
-| Triển khai: Docker Compose, Caddy, Ubuntu, sao lưu | `docs/stack/trien-khai.md` |
-| Header, secret, đăng nhập, log | `docs/stack/bao-mat.md` |
+| Cấu trúc project, Program.cs, cấu hình, luồng request | `docs/stack/architecture.md` |
+| Viết C# | `docs/stack/csharp-standards.md` |
+| Đụng tới database (EF Core, migration, PostgreSQL) | `docs/stack/database-standards.md` |
+| Triển khai: Docker Compose, Caddy, Ubuntu, sao lưu | `docs/stack/deployment.md` |
+| Header, secret, đăng nhập, log | `docs/stack/security.md` |
 <!-- RULES -->
 
 C# .NET 10: ASP.NET Core (minimal API) + EF Core + PostgreSQL, app Windows WPF, xUnit v3 + Testcontainers. Server chạy trong Docker Compose sau Caddy trên Ubuntu.

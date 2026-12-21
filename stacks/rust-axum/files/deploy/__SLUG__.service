@@ -3,7 +3,7 @@
 #   sudo cp deploy/{{SLUG}}.service /etc/systemd/system/
 #   sudo systemctl daemon-reload && sudo systemctl enable --now {{SLUG}}
 [Unit]
-Description={{TEN_DU_AN}}
+Description={{PROJECT_NAME}}
 After=network.target
 
 [Service]

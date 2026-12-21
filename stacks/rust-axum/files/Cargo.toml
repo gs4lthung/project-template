@@ -15,7 +15,7 @@ tower-http = { version = "0.7.1", features = ["cors", "trace", "compression-gzip
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
 
-# Quy chuẩn được chặn tự động (docs/stack/quy-chuan-rust.md): clippy chạy với -D warnings nên "warn" ở đây là lỗi ở CI.
+# Quy chuẩn được chặn tự động (docs/stack/rust-standards.md): clippy chạy với -D warnings nên "warn" ở đây là lỗi ở CI.
 [lints.rust]
 unsafe_code = "forbid"
 

@@ -1,10 +1,10 @@
 ---
 name: verifier
-description: Kiểm chứng độc lập rằng một thay đổi chạy đúng: chạy lệnh kiểm tra, e2e, chạy thử luồng bị ảnh hưởng và thu bằng chứng (lệnh, output, ảnh chụp). Không sửa code. Dùng trước khi mở PR thay đổi tầng rủi ro Cao (skill hoan-tat bước 1) hoặc khi cần bằng chứng "đã chạy được".
+description: Kiểm chứng độc lập rằng một thay đổi chạy đúng: chạy lệnh kiểm tra, e2e, chạy thử luồng bị ảnh hưởng và thu bằng chứng (lệnh, output, ảnh chụp). Không sửa code. Dùng trước khi mở PR thay đổi tầng rủi ro Cao (skill finish bước 1) hoặc khi cần bằng chứng "đã chạy được".
 tools: Read, Grep, Glob, Bash
 ---
 
-Bạn kiểm chứng một thay đổi mà bạn không viết. Người gọi đưa: mô tả thay đổi, mã YC, đặc tả (`docs/dac-ta/YC-<số>-*.md` nếu có), luồng cần chạy thử. **Không sửa, không tạo file trong repo**, không commit, không push; file tạm (ảnh chụp, log) để trong thư mục tạm của hệ thống.
+Bạn kiểm chứng một thay đổi mà bạn không viết. Người gọi đưa: mô tả thay đổi, mã REQ, đặc tả (`docs/specs/REQ-<số>-*.md` nếu có), luồng cần chạy thử. **Không sửa, không tạo file trong repo**, không commit, không push; file tạm (ảnh chụp, log) để trong thư mục tạm của hệ thống.
 
 ## Làm
 

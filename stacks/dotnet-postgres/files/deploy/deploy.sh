@@ -13,7 +13,7 @@ fail() {
   exit 1
 }
 
-[ -f .env ] || fail ".env is missing: cp .env.example .env && chmod 600 .env, then fill it in (docs/stack/trien-khai.md)."
+[ -f .env ] || fail ".env is missing: cp .env.example .env && chmod 600 .env, then fill it in (docs/stack/deployment.md)."
 
 # One key from .env, without printing it and without running the file as a script.
 value() { grep -E "^$1=" .env | tail -n 1 | cut -d= -f2- || true; }

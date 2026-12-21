@@ -1,10 +1,10 @@
-// Quy trình nhánh (xem docs/11-quy-trinh-git.md, làm nhóm: docs/17-lam-viec-nhom.md):
+// Quy trình nhánh (xem docs/11-git-workflow.md, làm nhóm: docs/17-teamwork.md):
 //   node scripts/git-flow.mjs start feat ten-tinh-nang   → tạo nhánh feat/ten-tinh-nang từ staging mới nhất
 //   node scripts/git-flow.mjs start feat --issue 42      → nhận issue #42 (assign cho mình; người khác đã nhận thì
-//                                                          dừng, thêm --nhan-lai để nhận thay), nhánh feat/42-<tiêu-đề>
+//                                                          dừng, thêm --take-over để nhận thay), nhánh feat/42-<tiêu-đề>
 //   node scripts/git-flow.mjs ship [--draft]             → gộp staging mới nhất vào nhánh, chạy commands.check nếu có gộp,
 //                                                          đẩy nhánh hiện tại lên origin và mở PR vào staging
-//   node scripts/git-flow.mjs ai-dang-lam <từ khóa>      → nhánh, PR, issue đang mở có sửa file/hàm khớp từ khóa
+//   node scripts/git-flow.mjs who <từ khóa>      → nhánh, PR, issue đang mở có sửa file/hàm khớp từ khóa
 //   node scripts/git-flow.mjs release                    → mở PR staging → main để phát hành
 // Stack có thể đặt lệnh tắt (ví dụ pnpm git:start) gọi tới file này.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -104,7 +104,7 @@ function openPrUrl({ head, base }) {
   ]);
 }
 
-/** `["feat", "--issue", "42", "--nhan-lai"]` → `{ positional: ["feat"], flags: { issue: "42", "nhan-lai": true } }` */
+/** `["feat", "--issue", "42", "--take-over"]` → `{ positional: ["feat"], flags: { issue: "42", "take-over": true } }` */
 export function parseArgs(args) {
   const positional = [];
   const flags = {};
@@ -132,11 +132,11 @@ export function issueFromBranch(branch) {
 }
 
 /**
- * Mã yêu cầu của issue, chế độ làm nhóm (docs/17 mục 2): "YC-" + số issue đệm đủ 3 chữ số. Không ghi mã mẫu có số
+ * Mã yêu cầu của issue, chế độ làm nhóm (docs/17 mục 2): "REQ-" + số issue đệm đủ 3 chữ số. Không ghi mã mẫu có số
  * ở đây: check-docs quét cả file này và sẽ đòi mã đó có trong docs/10.
  */
 export function requestId(issue) {
-  return `YC-${String(issue).padStart(3, "0")}`;
+  return `REQ-${String(issue).padStart(3, "0")}`;
 }
 
 function ghJson(args) {
@@ -154,7 +154,7 @@ function parseIssue(value) {
 }
 
 /**
- * Nhận issue: assign cho mình để cả nhóm thấy ai đang làm. Người khác đã nhận thì dừng, trừ khi có --nhan-lai (đã hỏi
+ * Nhận issue: assign cho mình để cả nhóm thấy ai đang làm. Người khác đã nhận thì dừng, trừ khi có --take-over (đã hỏi
  * họ trong issue, hoặc nhánh của họ quá STALE_DAYS ngày không có commit). Trả về tiêu đề issue (để đặt tên nhánh).
  */
 function claimIssue(issue, takeOver) {
@@ -170,8 +170,8 @@ function claimIssue(issue, takeOver) {
   if (others.length && !takeOver) {
     fail(
       `Issue #${issue} đang do ${others.map((login) => `@${login}`).join(", ")} nhận. Xem họ làm tới đâu: ` +
-        `node scripts/git-flow.mjs ai-dang-lam ${issue}-. Hỏi họ trong issue trước; đã thống nhất, hoặc nhánh của ` +
-        `họ quá ${STALE_DAYS} ngày không có commit, thì chạy lại kèm --nhan-lai (docs/17 mục 1).`,
+        `node scripts/git-flow.mjs who ${issue}-. Hỏi họ trong issue trước; đã thống nhất, hoặc nhánh của ` +
+        `họ quá ${STALE_DAYS} ngày không có commit, thì chạy lại kèm --take-over (docs/17 mục 1).`,
     );
   }
   const removed = others.flatMap((login) => ["--remove-assignee", login]);
@@ -191,7 +191,7 @@ function start(args) {
   } = parseArgs(args);
   if (!BRANCH_TYPES.includes(type)) fail(`Loại nhánh phải là một trong: ${BRANCH_TYPES.join(", ")}`);
   const issue = flags.issue === undefined ? undefined : parseIssue(flags.issue);
-  if (!issue && readStack()?.lamNhom) {
+  if (!issue && readStack()?.team) {
     console.log("! Dự án làm nhóm: nên nhận việc qua issue (--issue <số>) để người khác biết (docs/17 mục 1).");
   }
   const named = slugify(words.join(" "));
@@ -201,7 +201,7 @@ function start(args) {
     if (branchExists(early)) fail(`Nhánh ${early} đã có. Chuyển sang bằng: git switch ${early}`);
   }
 
-  const title = issue ? claimIssue(issue, Boolean(flags["nhan-lai"])) : "";
+  const title = issue ? claimIssue(issue, Boolean(flags["take-over"])) : "";
   const slug = named || slugify(title).slice(0, MAX_SLUG_LENGTH).replace(/-+$/, "");
   if (!slug) fail("Thiếu tên nhánh (không lấy được tiêu đề issue). Thêm tên sau loại nhánh.");
   const branch = `${type}/${issue ? `${issue}-` : ""}${slug}`;
@@ -372,8 +372,7 @@ function describeAge(time) {
 /** Ai đang sửa chỗ khớp từ khóa: nhánh chưa gộp (kèm PR nếu có), và issue đã có người nhận có tiêu đề khớp. */
 function whoIsWorking(args) {
   const keyword = args.join(" ").trim();
-  if (!keyword)
-    fail('Thiếu từ khóa. Ví dụ: ai-dang-lam src/features/gio-hang, ai-dang-lam tinhTien, ai-dang-lam "42-"');
+  if (!keyword) fail('Thiếu từ khóa. Ví dụ: who src/features/gio-hang, who tinhTien, who "42-"');
   if (!hasRemote()) fail("Chưa có remote origin: không có nhánh của người khác để xem.");
   git("fetch", "--prune", "--quiet", "origin");
   const base = refExists(`origin/${INTEGRATION_BRANCH}`)
@@ -444,18 +443,18 @@ function release() {
     "--title",
     `Phát hành ${todayInVietnam()}`,
     "--body",
-    "Đưa các thay đổi đã thử trên staging lên production. Xem docs/10-nhat-ky-yeu-cau.md để biết các yêu cầu đi kèm.",
+    "Đưa các thay đổi đã thử trên staging lên production. Xem docs/10-requirements-log.md để biết các yêu cầu đi kèm.",
   ]);
 }
 
-const COMMANDS = { start, ship, release, "ai-dang-lam": whoIsWorking };
+const COMMANDS = { start, ship, release, who: whoIsWorking };
 
 function main() {
   const [command, ...rest] = process.argv.slice(2);
   try {
     const handler = COMMANDS[command];
     if (!handler) {
-      fail("Lệnh: start <loại> <tên> [--issue <số>] | ship [--draft] | ai-dang-lam <từ khóa> | release");
+      fail("Lệnh: start <loại> <tên> [--issue <số>] | ship [--draft] | who <từ khóa> | release");
     }
     handler(rest);
   } catch (error) {

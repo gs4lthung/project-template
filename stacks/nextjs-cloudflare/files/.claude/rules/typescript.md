@@ -6,7 +6,7 @@ paths:
 
 # Khi viết TypeScript
 
-Chi tiết: `docs/stack/quy-chuan-typescript.md`.
+Chi tiết: `docs/stack/typescript-standards.md`.
 
 - Cấm `any`: dùng `unknown` rồi thu hẹp bằng Zod hoặc type guard.
 - Không ép kiểu bằng `as` hay `!` để cho qua lỗi. `as` chỉ ở biên, kèm lý do.

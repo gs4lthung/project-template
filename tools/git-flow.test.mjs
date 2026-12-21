@@ -1,4 +1,4 @@
-// Test core/scripts/git-flow.mjs: hàm thuần, và lệnh ai-dang-lam trên repo git dựng tạm. Chạy: node --test tools/*.test.mjs
+// Test core/scripts/git-flow.mjs: hàm thuần, và lệnh who trên repo git dựng tạm. Chạy: node --test tools/*.test.mjs
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -17,9 +17,9 @@ const GIT_ENV = {
 };
 
 test("parseArgs: cờ có giá trị, cờ bật/tắt và tham số thường", () => {
-  assert.deepEqual(parseArgs(["feat", "--issue", "42", "gio", "--nhan-lai"]), {
+  assert.deepEqual(parseArgs(["feat", "--issue", "42", "gio", "--take-over"]), {
     positional: ["feat", "gio"],
-    flags: { issue: "42", "nhan-lai": true },
+    flags: { issue: "42", "take-over": true },
   });
 });
 
@@ -29,9 +29,9 @@ test("issueFromBranch: lấy số issue ở đầu tên nhánh, nhánh không g�
   assert.equal(issueFromBranch("staging"), undefined);
 });
 
-test("requestId: đệm đủ 3 chữ số để khớp dạng mã YC của check-docs", () => {
-  assert.equal(requestId(7), "YC-007");
-  assert.equal(requestId(1234), "YC-1234");
+test("requestId: đệm đủ 3 chữ số để khớp dạng mã REQ của check-docs", () => {
+  assert.equal(requestId(7), "REQ-007");
+  assert.equal(requestId(1234), "REQ-1234");
 });
 
 const DIFF = [
@@ -89,9 +89,9 @@ function setupRepos() {
 }
 
 const whoIsWorking = (cwd, keyword) =>
-  execFileSync("node", [SCRIPT, "ai-dang-lam", keyword], { cwd, env: GIT_ENV, encoding: "utf8" });
+  execFileSync("node", [SCRIPT, "who", keyword], { cwd, env: GIT_ENV, encoding: "utf8" });
 
-test("ai-dang-lam: tìm ra nhánh chưa gộp đang sửa hàm, kèm người làm; bỏ qua nhánh không có commit mới", () => {
+test("who: tìm ra nhánh chưa gộp đang sửa hàm, kèm người làm; bỏ qua nhánh không có commit mới", () => {
   const { dir, work } = setupRepos();
   try {
     const output = whoIsWorking(work, "tinhTongTien");
@@ -103,7 +103,7 @@ test("ai-dang-lam: tìm ra nhánh chưa gộp đang sửa hàm, kèm người l�
   }
 });
 
-test("ai-dang-lam: không ai đụng tới thì báo rõ", () => {
+test("who: không ai đụng tới thì báo rõ", () => {
   const { dir, work } = setupRepos();
   try {
     assert.match(whoIsWorking(work, "khongAiDung"), /✓ Không có nhánh hay issue đang mở nào đụng tới "khongAiDung"/);

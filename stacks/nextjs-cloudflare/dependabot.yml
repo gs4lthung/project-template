@@ -13,7 +13,7 @@
     minor-and-patch:
       update-types: ["minor", "patch"]
     # Bản major hoặc pre-release (rc) của cùng một gói ở nhiều thư mục: gom vào một PR. Tách từng thư mục thì mỗi PR
-    # chỉ sửa lockfile cho một package.json, pnpm báo ERR_PNPM_OUTDATED_LOCKFILE (docs/stack/loi-thuong-gap.md).
+    # chỉ sửa lockfile cho một package.json, pnpm báo ERR_PNPM_OUTDATED_LOCKFILE (docs/stack/known-issues.md).
     same-package:
       patterns: ["*"]
       group-by: dependency-name

@@ -1,4 +1,4 @@
-// Test được phép unwrap/expect: hỏng thì panic chính là báo test đỏ (docs/stack/quy-chuan-rust.md).
+// Test được phép unwrap/expect: hỏng thì panic chính là báo test đỏ (docs/stack/rust-standards.md).
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use std::sync::atomic::{AtomicUsize, Ordering};

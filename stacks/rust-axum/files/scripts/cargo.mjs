@@ -1,5 +1,5 @@
 // Chạy cargo ở máy; trên Windows chưa cài Visual Studio Build Tools (không có cl.exe / link.exe của MSVC) thì chạy
-// cùng lệnh trong Docker (image rust:1-slim). Nhờ vậy `commands.check` chạy được ở mọi máy (docs/stack/loi-thuong-gap.md).
+// cùng lệnh trong Docker (image rust:1-slim). Nhờ vậy `commands.check` chạy được ở mọi máy (docs/stack/known-issues.md).
 //   node scripts/cargo.mjs <tham số cargo…>     ví dụ: node scripts/cargo.mjs test --locked
 // Ép dùng Docker: CARGO_DOCKER=1. Cache crate và thư mục build nằm trong volume Docker riêng của dự án.
 import { spawnSync } from "node:child_process";

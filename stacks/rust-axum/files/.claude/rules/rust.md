@@ -5,7 +5,7 @@ paths:
 
 # Khi viết Rust
 
-Chi tiết: `docs/stack/quy-chuan-rust.md`.
+Chi tiết: `docs/stack/rust-standards.md`.
 
 - Không `unwrap()`/`expect()` ngoài `main.rs` (lúc khởi động) và test. Dùng `?` và lỗi có kiểu.
 - Lỗi của handler là `AppError` (`thiserror`); lỗi thư viện chuyển vào bằng `#[from]`. Không trả `String` làm lỗi.

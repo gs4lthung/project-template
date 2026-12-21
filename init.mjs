@@ -20,11 +20,11 @@ const STACKS_DIR = path.join(TEMPLATE_ROOT, "stacks");
  * `TenMa` (namespace, assembly .NET).
  */
 const TOKENS = {
-  name: "{{TEN_DU_AN}}",
+  name: "{{PROJECT_NAME}}",
   slug: "{{SLUG}}",
   slugSnake: "{{SLUG_SNAKE}}",
   slugPascal: "{{SLUG_PASCAL}}",
-  owner: "{{CHU_SO_HUU}}",
+  owner: "{{OWNER}}",
 };
 /** Chủ CODEOWNERS khi không có --owner và không hỏi được gh: giữ chỗ dễ thấy để sửa tay. */
 const OWNER_PLACEHOLDER = "@ten-github-cua-ban";
@@ -37,6 +37,7 @@ const TEMPLATE_ONLY = [
   "tools",
   "init.mjs",
   "update.mjs",
+  "renames.mjs",
   "TEMPLATE.md",
   ".github/workflows/template.yml",
   ".github/ISSUE_TEMPLATE",

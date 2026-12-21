@@ -1,4 +1,4 @@
-// Quy chuẩn được chặn tự động (docs/stack/quy-chuan-typescript.md, docs/stack/quy-chuan-frontend.md).
+// Quy chuẩn được chặn tự động (docs/stack/typescript-standards.md, docs/stack/frontend-standards.md).
 // Thêm quy tắc mới thì ghi lý do bằng comment; không tắt quy tắc để cho qua (AGENTS.md).
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
@@ -29,7 +29,7 @@ function rawColorRules(open, close) {
   ];
 }
 
-// Chữ hiển thị nằm trong content/vi.ts (docs/stack/quy-chuan-frontend.md). Dải À-ỹ phủ chữ tiếng Việt có dấu.
+// Chữ hiển thị nằm trong content/vi.ts (docs/stack/frontend-standards.md). Dải À-ỹ phủ chữ tiếng Việt có dấu.
 const HARDCODED_TEXT_RULES = [
   {
     selector: "JSXText[value=/[A-Za-zÀ-ỹ]/]",
@@ -42,7 +42,7 @@ const HARDCODED_TEXT_RULES = [
   },
 ];
 
-/** Chặn chèn HTML thô: một chỗ quên escape là XSS (docs/stack/bao-mat.md). */
+/** Chặn chèn HTML thô: một chỗ quên escape là XSS (docs/stack/security.md). */
 const NO_DANGEROUS_HTML = {
   selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
   message:

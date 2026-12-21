@@ -1,6 +1,6 @@
 // Cảnh báo PR quá lớn: nhiều dòng code đổi, hoặc chạm nhiều tính năng cùng lúc. Chỉ cảnh báo, không chặn.
 //   node scripts/check-pr-size.mjs <nhánh-gốc>      ví dụ: node scripts/check-pr-size.mjs origin/staging
-// Vì sao: PR lớn là chỗ lỗi dễ lọt nhất, với cả agent viết lẫn người review; tách nhỏ theo lát cắt (skill dac-ta).
+// Vì sao: PR lớn là chỗ lỗi dễ lọt nhất, với cả agent viết lẫn người review; tách nhỏ theo lát cắt (skill spec).
 // Ngưỡng: stack.json → prSize ({ "lines": 400, "features": 3 }). Không tính file khóa phụ thuộc, tài liệu (.md),
 // thư mục tự sinh (stack.json → ignoreSegments).
 import { execFileSync } from "node:child_process";

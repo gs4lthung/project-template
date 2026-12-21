@@ -15,7 +15,7 @@ Template gồm hai phần:
 | Quy trình git      | Nhánh `feat/…` → `staging` → `main`, chỉ gộp qua PR. Lệnh `git-flow.mjs start` / `ship` / `release`. Hook và ruleset chặn đẩy thẳng  | `docs/11`               |
 | Kiểm thử           | Quy chuẩn unit, integration, E2E. CI chặn commit `fix` không kèm test, chặn xóa hay skip test. Mutation test hằng tuần               | `docs/12`               |
 | Bảo mật            | Checklist, quét secret (gitleaks, hook pre-commit), Dependabot, đánh dấu vùng rủi ro trong `CODEOWNERS`                              | `docs/13`               |
-| Tài liệu           | Nhật ký yêu cầu (mã YC), sổ quy tắc nghiệp vụ (mã NV), quyết định kỹ thuật (ADR). CI kiểm mã nhắc trong code có trong sổ             | `docs/10`, `docs/14`    |
+| Tài liệu           | Nhật ký yêu cầu (mã REQ), sổ quy tắc nghiệp vụ (mã BR), quyết định kỹ thuật (ADR). CI kiểm mã nhắc trong code có trong sổ            | `docs/10`, `docs/14`    |
 | Sơ đồ              | C4, ERD, sequence, state… bằng Mermaid, đi cùng code. Bản đẹp để trình bày bằng plugin diagram-design                                | `docs/15`               |
 | AI agent           | `AGENTS.md`, skill (đặc tả, thiết kế test, vẽ sơ đồ, hoàn tất), subagent review và kiểm chứng, lệnh bị cấm, hook kiểm trước khi dừng | `AGENTS.md`, `.claude/` |
 | Claude trên GitHub | Gắn nhãn `claude-review` để Claude review PR, hoặc comment `@claude`. Chạy bằng gói thuê bao, không tốn tiền API                     | `docs/11` mục 8         |
@@ -85,8 +85,8 @@ Tạo tay `.template.json` (`stack`, `name`, `slug`, `ownFiles`) rồi chạy up
 
 ## Báo lỗi, đề xuất tính năng
 
-- Mở issue bằng mẫu **Báo lỗi** hoặc **Đề xuất tính năng**. Issue mới gắn nhãn `cho-duyet`; chủ repo đổi sang
-  `da-duyet` khi đồng ý làm, hoặc đóng kèm lý do. Cách mở PR: [CONTRIBUTING](.github/CONTRIBUTING.md).
+- Mở issue bằng mẫu **Báo lỗi** hoặc **Đề xuất tính năng**. Issue mới gắn nhãn `pending-approval`; chủ repo đổi sang
+  `approved` khi đồng ý làm, hoặc đóng kèm lý do. Cách mở PR: [CONTRIBUTING](.github/CONTRIBUTING.md).
 - Lỗ hổng bảo mật: báo kín theo [SECURITY](.github/SECURITY.md), không mở issue công khai.
 
 ## Phát triển template
@@ -98,7 +98,7 @@ Tạo tay `.template.json` (`stack`, `name`, `slug`, `ownFiles`) rồi chạy up
   từng file vừa sửa (`fileHooks`). Hook, skill, script đều đọc từ đây, không ghi cứng `pnpm` hay `cargo`.
 - `AGENTS.md` của lõi có chỗ cắm `<!-- STACK:DOCS -->` và `<!-- STACK:RULES -->`, init điền bằng `AGENTS.stack.md`
   của stack. `dependabot.yml`, `gitignore` của stack nối vào file của lõi; `docs/` của stack chép vào `docs/stack/`.
-- Token trong file: `{{TEN_DU_AN}}` → `--name`; `{{SLUG}}` → `ten-du-an`; `{{SLUG_SNAKE}}` → `ten_du_an`;
+- Token trong file: `{{PROJECT_NAME}}` → `--name`; `{{SLUG}}` → `ten-du-an`; `{{SLUG_SNAKE}}` → `ten_du_an`;
   `{{SLUG_PASCAL}}` → `TenDuAn`. Tên file chứa `__SLUG__` đổi theo tên mã. File nhị phân giữ nguyên.
 - init ghi `.template.json` (phiên bản template, stack, tên, file có từ trước) để update biết gộp từ đâu.
 

@@ -1,4 +1,4 @@
-// Quy chuẩn được chặn tự động (docs/stack/quy-chuan-typescript.md, docs/stack/quy-chuan-frontend.md).
+// Quy chuẩn được chặn tự động (docs/stack/typescript-standards.md, docs/stack/frontend-standards.md).
 // Thêm quy tắc mới thì ghi lý do bằng comment; không tắt quy tắc để cho qua (AGENTS.md).
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
@@ -6,7 +6,7 @@ import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 import tseslint from "typescript-eslint";
 
-/** Chặn chèn HTML thô: một chỗ quên escape là XSS (docs/stack/bao-mat.md). Chỉ JSON_LD_COMPONENT được miễn. */
+/** Chặn chèn HTML thô: một chỗ quên escape là XSS (docs/stack/security.md). Chỉ JSON_LD_COMPONENT được miễn. */
 const JSON_LD_COMPONENT = "components/ui/JsonLd.tsx";
 const NO_DANGEROUS_HTML = {
   selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
@@ -71,7 +71,7 @@ export default defineConfig([
     },
   },
   {
-    // Chỗ duy nhất được chèn HTML thô: JSON-LD đã escape "<" (docs/stack/bao-mat.md).
+    // Chỗ duy nhất được chèn HTML thô: JSON-LD đã escape "<" (docs/stack/security.md).
     files: [JSON_LD_COMPONENT],
     rules: { "no-restricted-syntax": "off" },
   },

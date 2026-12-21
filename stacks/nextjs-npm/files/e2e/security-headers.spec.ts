@@ -20,7 +20,7 @@ for (const path of PAGES) {
     });
     await page.goto(path);
     // "load", không "networkidle": trang có nhiều <Link> thì Next prefetch liên tục, mạng không bao giờ rảnh và
-    // test hết giờ (docs/stack/loi-thuong-gap.md P5).
+    // test hết giờ (docs/stack/known-issues.md P5).
     await page.waitForLoadState("load");
     expect(violations).toEqual([]);
   });

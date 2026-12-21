@@ -1,11 +1,11 @@
 <!-- DOCS -->
 
-| Kiến trúc app, nội dung, dữ liệu từ API, cache, triển khai | `docs/stack/kien-truc.md` |
-| TypeScript, ESLint, React | `docs/stack/quy-chuan-typescript.md` |
-| Làm giao diện | `docs/stack/quy-chuan-frontend.md` |
-| Tối ưu, thêm trang hay thư viện | `docs/stack/quy-chuan-hieu-nang.md` |
-| Thêm hay sửa trang công khai (SEO, GEO) | `docs/stack/quy-chuan-seo.md` |
-| Header, CSP, biến `NEXT_PUBLIC_*` | `docs/stack/bao-mat.md` |
+| Kiến trúc app, nội dung, dữ liệu từ API, cache, triển khai | `docs/stack/architecture.md` |
+| TypeScript, ESLint, React | `docs/stack/typescript-standards.md` |
+| Làm giao diện | `docs/stack/frontend-standards.md` |
+| Tối ưu, thêm trang hay thư viện | `docs/stack/performance-standards.md` |
+| Thêm hay sửa trang công khai (SEO, GEO) | `docs/stack/seo-standards.md` |
+| Header, CSP, biến `NEXT_PUBLIC_*` | `docs/stack/security.md` |
 <!-- RULES -->
 
 Next.js (App Router, bản mới), npm, TypeScript strict, Tailwind, ESLint `strictTypeChecked`, Vitest cho logic thuần, Playwright e2e trên bản build. Không có database: dữ liệu từ `content/` hoặc API backend riêng.

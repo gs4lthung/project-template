@@ -6,6 +6,6 @@ next-env.d.ts
 /dist/
 .vinext/*
 # Font Google đã tải về lúc build: commit để build không gọi mạng. Tải lỗi mạng thì vinext lặng lẽ chèn <link> tới
-# Google, CSP chặn và trang mất font (docs/stack/loi-thuong-gap.md). Đổi độ đậm/subset: build một lần rồi commit lại.
+# Google, CSP chặn và trang mất font (docs/stack/known-issues.md). Đổi độ đậm/subset: build một lần rồi commit lại.
 !.vinext/fonts/
 .cloudflare/
