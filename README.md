@@ -123,4 +123,9 @@ nhận bản mới, đã sửa thì gộp (đụng cùng chỗ thì để dấu 
 
 Mở issue bằng mẫu **Báo lỗi** hoặc **Đề xuất tính năng** (`.github/ISSUE_TEMPLATE/`). Issue mới tự gắn `cho-duyet`;
 chủ repo đổi sang `da-duyet` khi đồng ý làm, hoặc đóng kèm lý do. Quy trình và cách mở PR: `.github/CONTRIBUTING.md`.
-Hai thứ này chỉ thuộc repo template: init xóa khi dựng dự án.
+Lỗ hổng bảo mật thì báo kín, không mở issue: `.github/SECURITY.md`. Các file này và `LICENSE` chỉ thuộc repo
+template: init xóa khi dựng dự án.
+
+## License
+
+MIT, xem `LICENSE`.
