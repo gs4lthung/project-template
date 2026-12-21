@@ -41,6 +41,8 @@ const TEMPLATE_ONLY = [
   ".github/workflows/template.yml",
   ".github/ISSUE_TEMPLATE",
   ".github/CONTRIBUTING.md",
+  ".github/SECURITY.md",
+  "LICENSE",
 ];
 /** Dự án ghi lại đã dựng từ phiên bản template nào, để update.mjs biết gốc khi gộp ba bên. */
 export const TEMPLATE_META_FILE = ".template.json";
