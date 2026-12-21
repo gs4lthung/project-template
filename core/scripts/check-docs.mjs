@@ -68,7 +68,10 @@ function isTestFile({ file, text, tests }) {
 function main() {
   const rules = tableIds(readText(RULES_FILE), "NV");
   const known = new Set([...rules.keys(), ...tableIds(readText(REQUESTS_FILE), "YC").keys(), ...decisionIds()]);
-  const tests = readStack()?.tests;
+  const stack = readStack();
+  // Làm nhóm (docs/17): mã YC là số issue GitHub, không nằm trong docs/10; kiểm offline được thì chỉ còn dạng mã.
+  const isKnown = (id) => known.has(id) || (Boolean(stack?.lamNhom) && id.startsWith("YC-"));
+  const tests = stack?.tests;
   const files = listProjectFiles();
   const errors = featureMapErrors(files);
   const testedRules = new Set();
@@ -78,7 +81,7 @@ function main() {
     const testFile = isTestFile({ file, text, tests });
     text.split("\n").forEach((line, index) => {
       for (const [id] of line.matchAll(REFERENCE)) {
-        if (!known.has(id))
+        if (!isKnown(id))
           errors.push(`${file}:${index + 1}: ${id} không có trong sổ (docs/14, docs/10, docs/quyet-dinh)`);
         if (testFile) testedRules.add(id);
       }

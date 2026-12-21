@@ -26,6 +26,7 @@ node scripts/git-flow.mjs ship                       # đẩy nhánh lên GitHub
 ```
 
 - Một nhánh chỉ làm **một** yêu cầu trong [nhật ký yêu cầu](./10-nhat-ky-yeu-cau.md). Ghi tên nhánh vào cột "Nhánh".
+- **Làm nhóm**: nhận việc qua issue (`start <loại> --issue <số>`), mở PR nháp sớm (`ship --draft`), trước khi sửa xem ai đang làm chỗ đó (`ai-dang-lam <file|hàm>`). Chi tiết: [docs/17](./17-lam-viec-nhom.md).
 - Tên nhánh tiếng Việt không dấu, `kebab-case`. Script tự bỏ dấu: `node scripts/git-flow.mjs start fix "Lỗi lọc khu vực"` → `fix/loi-loc-khu-vuc`.
 - PR nhỏ: khoảng dưới 400 dòng code, không chạm quá 3 tính năng. Lớn hơn thì tách theo lát cắt của đặc tả. CI cảnh báo khi vượt (`scripts/check-pr-size.mjs`, ngưỡng ở `stack.json` → `prSize`), không chặn.
 - PR chỉ được gộp khi CI xanh. Gộp kiểu **squash** để mỗi yêu cầu là một commit trên staging.
