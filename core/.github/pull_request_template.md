@@ -1,6 +1,6 @@
 ## Thay đổi gì và vì sao
 
-<!-- Mỗi mã YC một đoạn ngắn. Có đặc tả thì dẫn link docs/dac-ta/YC-<số>-*.md. -->
+<!-- Mỗi mã REQ một đoạn ngắn. Có đặc tả thì dẫn link docs/specs/REQ-<số>-*.md. -->
 
 ## Tầng rủi ro
 

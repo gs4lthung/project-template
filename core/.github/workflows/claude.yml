@@ -41,7 +41,7 @@ jobs:
           track_progress: true
           prompt: |
             Review PR #${{ github.event.pull_request.number }} của repo ${{ github.repository }}, nhắm nhánh ${{ github.event.pull_request.base.ref }}.
-            Làm đúng vai trong .claude/agents/reviewer.md: đọc file đó trước, đối chiếu diff với đặc tả trong docs/dac-ta/ (nếu PR có nêu mã YC), docs/14, docs/13 mục 12, docs/12 và .github/CODEOWNERS.
+            Làm đúng vai trong .claude/agents/reviewer.md: đọc file đó trước, đối chiếu diff với đặc tả trong docs/specs/ (nếu PR có nêu mã REQ), docs/14, docs/13 mục 12, docs/12 và .github/CODEOWNERS.
             Mỗi phát hiện đăng bằng inline comment trên đúng dòng, ghi mức (chặn / nên sửa), kịch bản gây sai và căn cứ.
             Tổng kết (tầng rủi ro đề xuất, số phát hiện theo mức, những gì đã kiểm) viết vào câu trả lời cuối cùng: action tự đăng nó vào comment theo dõi tiến độ, không cần comment riêng.
             Viết bằng tiếng Việt. Không sửa code, không commit.

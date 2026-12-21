@@ -10,7 +10,7 @@ import { readStack, ROOT } from "../lib/stack.mjs";
 
 const MAX_FILES = 40;
 const RECENT_COMMITS = 5;
-const REQUEST_LOG = path.join(ROOT, "docs", "10-nhat-ky-yeu-cau.md");
+const REQUEST_LOG = path.join(ROOT, "docs", "10-requirements-log.md");
 
 function git(args) {
   return (spawnSync("git", args, { cwd: ROOT, encoding: "utf8" }).stdout || "").trim();
@@ -27,12 +27,12 @@ function openRequests() {
   if (!existsSync(REQUEST_LOG)) return [];
   return readFileSync(REQUEST_LOG, "utf8")
     .split("\n")
-    .filter((line) => /^\|\s*YC-\d+/.test(line) && /\|\s*đang làm\s*\|\s*$/.test(line));
+    .filter((line) => /^\|\s*REQ-\d+/.test(line) && /\|\s*đang làm\s*\|\s*$/.test(line));
 }
 
 /** Làm nhóm (docs/17): yêu cầu đang làm là issue gắn ở tên nhánh, không nằm trong docs/10. */
 function currentRequests(branch) {
-  if (!readStack()?.lamNhom) return list(openRequests(), 10, "(không có dòng nào ở trạng thái đang làm)");
+  if (!readStack()?.team) return list(openRequests(), 10, "(không có dòng nào ở trạng thái đang làm)");
   const issue = issueFromBranch(branch);
   return issue
     ? `Issue #${issue} (${requestId(issue)}): đọc lại bằng gh issue view ${issue}`

@@ -1,4 +1,4 @@
-# {{TEN_DU_AN}}
+# {{PROJECT_NAME}}
 
 Dự án dựng từ template quy chuẩn. Quy tắc làm việc (cho người và AI agent) nằm ở `AGENTS.md`; tài liệu ở `docs/`.
 
@@ -16,7 +16,7 @@ Lệnh của dự án nằm trong `stack.json` → `commands`:
 
 ## Quy trình
 
-1. Ghi yêu cầu vào `docs/10-nhat-ky-yeu-cau.md`.
+1. Ghi yêu cầu vào `docs/10-requirements-log.md`.
 2. `node scripts/git-flow.mjs start feat <ten>` → làm → `commands.check` xanh.
 3. `node scripts/git-flow.mjs ship` mở PR vào `staging`; CI (kiểm tra + quét secret) phải xanh.
 4. Phát hành: `node scripts/git-flow.mjs release` (PR `staging` → `main`).

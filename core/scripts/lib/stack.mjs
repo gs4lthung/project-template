@@ -17,7 +17,7 @@ const STACK_FILE = path.join(ROOT, "stack.json");
  *   tests?: { files?: string, markers?: string },
  *   boundaries?: { public?: string[] },
  *   prSize?: { lines?: number, features?: number },
- *   lamNhom?: boolean,
+ *   team?: boolean,
  * }} Stack
  */
 

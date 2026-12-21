@@ -1,0 +1,59 @@
+name: Báo lỗi
+description: Template, init/update hoặc một stack chạy sai.
+title: "[Lỗi] "
+labels: [bug, pending-approval]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã báo lỗi. Issue mới gắn nhãn `pending-approval`; chủ repo đọc rồi đổi sang `approved` (sẽ sửa) hoặc đóng
+        kèm lý do. Đừng dán secret, token hay nội dung file `.env`.
+  - type: dropdown
+    id: pham-vi
+    attributes:
+      label: Phần bị lỗi
+      options:
+        - init.mjs (dựng dự án)
+        - update.mjs (cập nhật quy chuẩn)
+        - Lõi (core/: hook, script, CI, skill, tài liệu)
+        - Stack nextjs-cloudflare
+        - Stack nextjs-npm
+        - Stack rust-axum
+        - Stack dotnet-postgres
+        - Khác
+    validations:
+      required: true
+  - type: input
+    id: phien-ban
+    attributes:
+      label: Phiên bản template
+      description: Trường `version` trong `.template.json` của dự án, hoặc commit template bạn đang dùng.
+      placeholder: 00cf7ec
+  - type: textarea
+    id: tai-hien
+    attributes:
+      label: Các bước tái hiện
+      description: Lệnh đã chạy, theo thứ tự.
+      placeholder: |
+        1. node init.mjs rust-axum --name "Demo"
+        2. cargo check
+    validations:
+      required: true
+  - type: textarea
+    id: mong-doi
+    attributes:
+      label: Mong đợi và thực tế
+      description: Đáng lẽ phải thế nào, thực tế ra sao.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log lỗi
+      description: Dán nguyên văn thông báo lỗi (tự động định dạng thành code).
+      render: shell
+  - type: input
+    id: moi-truong
+    attributes:
+      label: Môi trường
+      placeholder: Windows 11, Node 24, pnpm 12

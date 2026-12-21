@@ -1,35 +1,35 @@
 // Truy vết code ↔ tài liệu (docs/14): mã quy tắc, yêu cầu, quyết định nhắc trong code phải có trong sổ; quy tắc nghiệp
 // vụ đang hiệu lực phải có test chứa mã của nó.
 //   node scripts/check-docs.mjs
-// Mã nhận diện: NV-<3+ chữ số> (docs/14), YC-<3+ chữ số> (docs/10), ADR-<4 chữ số> (file docs/quyet-dinh/<số>-*.md).
+// Mã nhận diện: BR-<3+ chữ số> (docs/14), REQ-<3+ chữ số> (docs/10), ADR-<4 chữ số> (file docs/decisions/<số>-*.md).
 // Chỉ quét file code (bỏ docs/ và *.md: tài liệu có mã ví dụ). Test nhận diện theo stack.json → tests.
 // Bản đồ tính năng (docs/15 mục 2): mỗi thư mục `features/<x>/` có README.md và có một dòng trong bảng tính năng của
-// docs/thiet-ke/README.md, để agent đọc bản đồ là biết sửa ở đâu thay vì lục cả repo.
+// docs/design/README.md, để agent đọc bản đồ là biết sửa ở đâu thay vì lục cả repo.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { featureOf, listProjectFiles, readStack, ROOT } from "./lib/stack.mjs";
 
-const RULES_FILE = "docs/14-quy-tac-nghiep-vu.md";
-const REQUESTS_FILE = "docs/10-nhat-ky-yeu-cau.md";
-const DECISIONS_DIR = "docs/quyet-dinh";
+const RULES_FILE = "docs/14-business-rules.md";
+const REQUESTS_FILE = "docs/10-requirements-log.md";
+const DECISIONS_DIR = "docs/decisions";
 const ACTIVE_STATUS = "hiệu lực";
-const REFERENCE = /\b(NV-\d{3,}|YC-\d{3,}|ADR-\d{4})\b/g;
+const REFERENCE = /\b(BR-\d{3,}|REQ-\d{3,}|ADR-\d{4})\b/g;
 const SKIPPED = (file) => file.startsWith("docs/") || file.endsWith(".md");
-const FEATURE_MAP = "docs/thiet-ke/README.md";
+const FEATURE_MAP = "docs/design/README.md";
 
 const readText = (file) => {
   const full = path.join(ROOT, file);
   return existsSync(full) ? readFileSync(full, "utf8") : "";
 };
 
-/** Lỗi bản đồ tính năng: thư mục tính năng thiếu README.md hoặc chưa có trong bảng của docs/thiet-ke/README.md. */
+/** Lỗi bản đồ tính năng: thư mục tính năng thiếu README.md hoặc chưa có trong bảng của docs/design/README.md. */
 function featureMapErrors(files) {
   const features = [...new Set(files.map(featureOf).filter(Boolean))];
   const map = readText(FEATURE_MAP);
   return features.flatMap((feature) => [
     ...(files.includes(`${feature}/README.md`)
       ? []
-      : [`${feature}/: thiếu README.md (mô tả, NV áp dụng, sơ đồ; docs/15)`]),
+      : [`${feature}/: thiếu README.md (mô tả, BR áp dụng, sơ đồ; docs/15)`]),
     ...(!map || map.includes(feature) ? [] : [`${FEATURE_MAP}: bảng tính năng chưa có dòng cho \`${feature}\``]),
   ]);
 }
@@ -66,11 +66,11 @@ function isTestFile({ file, text, tests }) {
 }
 
 function main() {
-  const rules = tableIds(readText(RULES_FILE), "NV");
-  const known = new Set([...rules.keys(), ...tableIds(readText(REQUESTS_FILE), "YC").keys(), ...decisionIds()]);
+  const rules = tableIds(readText(RULES_FILE), "BR");
+  const known = new Set([...rules.keys(), ...tableIds(readText(REQUESTS_FILE), "REQ").keys(), ...decisionIds()]);
   const stack = readStack();
-  // Làm nhóm (docs/17): mã YC là số issue GitHub, không nằm trong docs/10; kiểm offline được thì chỉ còn dạng mã.
-  const isKnown = (id) => known.has(id) || (Boolean(stack?.lamNhom) && id.startsWith("YC-"));
+  // Làm nhóm (docs/17): mã REQ là số issue GitHub, không nằm trong docs/10; kiểm offline được thì chỉ còn dạng mã.
+  const isKnown = (id) => known.has(id) || (Boolean(stack?.team) && id.startsWith("REQ-"));
   const tests = stack?.tests;
   const files = listProjectFiles();
   const errors = featureMapErrors(files);
@@ -82,7 +82,7 @@ function main() {
     text.split("\n").forEach((line, index) => {
       for (const [id] of line.matchAll(REFERENCE)) {
         if (!isKnown(id))
-          errors.push(`${file}:${index + 1}: ${id} không có trong sổ (docs/14, docs/10, docs/quyet-dinh)`);
+          errors.push(`${file}:${index + 1}: ${id} không có trong sổ (docs/14, docs/10, docs/decisions)`);
         if (testFile) testedRules.add(id);
       }
     });
@@ -96,7 +96,7 @@ function main() {
     console.error(`✗ Truy vết code ↔ tài liệu: ${errors.length} lỗi\n  ${errors.join("\n  ")}`);
     process.exit(1);
   }
-  console.log(`✓ Truy vết code ↔ tài liệu: ${rules.size} quy tắc NV, mã nhắc trong code đều có trong sổ.`);
+  console.log(`✓ Truy vết code ↔ tài liệu: ${rules.size} quy tắc BR, mã nhắc trong code đều có trong sổ.`);
 }
 
 main();

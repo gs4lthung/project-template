@@ -1,7 +1,7 @@
 name: Audit
 
 # Lỗ hổng của crate được công bố bất cứ lúc nào, kể cả khi code không đổi: chạy trên mỗi PR và thêm lịch hằng tuần
-# để bắt crate trong Cargo.lock vừa bị báo lỗi (docs/stack/bao-mat.md mục 7).
+# để bắt crate trong Cargo.lock vừa bị báo lỗi (docs/stack/security.md mục 7).
 on:
   pull_request:
   push:

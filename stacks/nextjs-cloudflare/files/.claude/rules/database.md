@@ -7,7 +7,7 @@ paths:
 
 # Khi đụng tới database
 
-Chi tiết: `docs/stack/quy-chuan-database.md`.
+Chi tiết: `docs/stack/database-standards.md`.
 
 - Mọi thay đổi schema qua migration (`pnpm db:generate`), đọc kỹ SQL sinh ra. Migration an toàn theo kiểu expand → contract. Không sửa migration đã chạy.
 - Khóa ngoại phải có index và `ON DELETE` rõ ràng.

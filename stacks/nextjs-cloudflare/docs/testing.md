@@ -1,0 +1,21 @@
+# Kiểm thử của stack
+
+> Quy chuẩn chung (thiết kế ca, tầng test, ca bảo mật): `docs/12-testing-standards.md`. File này chỉ ghi công cụ, chỗ đặt
+> file và lệnh chạy của stack. Skill `test-design` đọc file này trước khi viết test.
+
+| Loại                                 | Đặt ở                                                            | Công cụ, lệnh                                                                                                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit (lõi thuần)                     | `packages/core/src/<tên>.test.ts`, cạnh file nguồn               | Vitest; `pnpm test` (nằm trong `pnpm check`)                                                                                                                                               |
+| Integration (action/query + DB thật) | `*.test.ts` cạnh `features/<tên>/` hoặc trong `packages/db`      | Vitest + Postgres local (`pnpm db:up`, đã migrate); mỗi test chạy trong transaction rồi rollback, hoặc dữ liệu riêng không đụng nhau. Khung chưa có sẵn: thêm khi có action/query đầu tiên |
+| E2E                                  | `e2e/*.spec.ts`                                                  | Playwright trên bản build; `pnpm e2e` (cần DB đã migrate)                                                                                                                                  |
+| Smoke                                | `e2e/*.spec.ts`, tên test có `@smoke` (ví dụ `e2e/home.spec.ts`) | `pnpm e2e --grep @smoke`                                                                                                                                                                   |
+| Sanity (lọc nhanh)                   |                                                                  | `pnpm --filter <gói> exec vitest run <tên file>`; `pnpm e2e -g "<tên test>"`                                                                                                               |
+| Thuộc tính (property)                | Trong file unit test (ví dụ `packages/core/src/money.test.ts`)   | fast-check (`fc.assert(fc.property(...))`), chạy cùng Vitest                                                                                                                               |
+| Khả năng tiếp cận                    | `e2e/a11y.spec.ts` (thêm trang chính vào `PAGES`)                | `@axe-core/playwright`, chạy trong `pnpm e2e`                                                                                                                                              |
+| Mutation                             | `packages/core/stryker.config.json`                              | Stryker; `pnpm test:mutation`. CI chạy hằng tuần (`.github/workflows/mutation.yml`), báo cáo HTML ở artifact                                                                               |
+| Tải                                  | Ngoài repo test, ghi kết quả vào PR hoặc `docs/`                 | k6 hoặc `oha` vào bản build (`pnpm build` rồi `pnpm --filter web start`), không vào production                                                                                             |
+
+- Ca bảo mật của server action là integration test: gọi action với từng vai trò (khách, người dùng, chủ sở hữu, admin), kiểm cả dữ liệu trong DB không đổi khi bị chặn.
+- Hiệu năng trong `pnpm check`: đếm truy vấn của một thao tác qua logger của Drizzle (chống N+1); ngân sách JS kiểm trên bản build (`docs/stack/performance-standards.md`).
+- Hàm thuần nhận giờ hiện tại làm tham số nên không cần `vi.useFakeTimers()`; dùng fake timer là dấu hiệu logic đang đọc giờ bên trong.
+- **Lặp nhanh khi đang sửa** (chỉ chạy `pnpm check` một lần ở cuối): `pnpm --filter <gói> exec vitest` (chế độ theo dõi, chạy lại đúng test bị ảnh hưởng khi lưu file); `pnpm e2e --last-failed` (chỉ chạy lại test vừa hỏng) hoặc `pnpm e2e --ui`; e2e không build lại: bật sẵn bản build ở một terminal (lệnh `webServer` trong `e2e/playwright.config.ts`) rồi `E2E_REUSE_SERVER=1 pnpm e2e`.

@@ -1,56 +1,56 @@
 # Vùng rủi ro cao: thay đổi ở đây cần người phụ trách xem kỹ (docs/11 mục 6).
 # - GitHub tự thêm người phụ trách làm reviewer khi PR đụng tới các đường dẫn dưới.
-# - Subagent reviewer và skill hoan-tat đọc file này: PR đụng vùng nào ở đây là tầng rủi ro Cao trong mẫu PR.
-# - Bắt buộc người phụ trách duyệt mới được gộp: node scripts/bao-ve-nhanh.mjs --code-owners (chỉ khi nhóm có từ
+# - Subagent reviewer và skill finish đọc file này: PR đụng vùng nào ở đây là tầng rủi ro Cao trong mẫu PR.
+# - Bắt buộc người phụ trách duyệt mới được gộp: node scripts/protect-branches.mjs --code-owners (chỉ khi nhóm có từ
 #   2 người: GitHub không cho tác giả tự duyệt PR của mình).
 # Cú pháp như .gitignore; dòng khớp SAU CÙNG thắng. Đường dẫn không có trong dự án thì GitHub bỏ qua.
 # Thêm vùng riêng của dự án (module thanh toán, phân quyền…) ở cuối file. Người phụ trách: @ten hoặc @to-chuc/nhom.
 
 # Lớp thi hành: hook, CI, quyền của agent, lệnh kiểm tra
-/.github/                         {{CHU_SO_HUU}}
-/.githooks/                       {{CHU_SO_HUU}}
-/.claude/                         {{CHU_SO_HUU}}
-/scripts/                         {{CHU_SO_HUU}}
-/stack.json                       {{CHU_SO_HUU}}
-/AGENTS.md                        {{CHU_SO_HUU}}
-/CLAUDE.md                        {{CHU_SO_HUU}}
+/.github/                         {{OWNER}}
+/.githooks/                       {{OWNER}}
+/.claude/                         {{OWNER}}
+/scripts/                         {{OWNER}}
+/stack.json                       {{OWNER}}
+/AGENTS.md                        {{OWNER}}
+/CLAUDE.md                        {{OWNER}}
 
 # Quy tắc nghiệp vụ, bảo mật, quyết định kiến trúc
-/docs/13-quy-chuan-bao-mat.md     {{CHU_SO_HUU}}
-/docs/14-quy-tac-nghiep-vu.md     {{CHU_SO_HUU}}
-/docs/quyet-dinh/                 {{CHU_SO_HUU}}
+/docs/13-security-standards.md     {{OWNER}}
+/docs/14-business-rules.md     {{OWNER}}
+/docs/decisions/                 {{OWNER}}
 
 # Dữ liệu: schema và migration
-migrations/                       {{CHU_SO_HUU}}
-/packages/db/                     {{CHU_SO_HUU}}
-**/schema.ts                      {{CHU_SO_HUU}}
+migrations/                       {{OWNER}}
+/packages/db/                     {{OWNER}}
+**/schema.ts                      {{OWNER}}
 
 # Xác thực, phân quyền, thanh toán
-**/auth/                          {{CHU_SO_HUU}}
-**/*auth*.*                       {{CHU_SO_HUU}}
-**/permissions/                   {{CHU_SO_HUU}}
-**/payment*/                      {{CHU_SO_HUU}}
-**/billing/                       {{CHU_SO_HUU}}
+**/auth/                          {{OWNER}}
+**/*auth*.*                       {{OWNER}}
+**/permissions/                   {{OWNER}}
+**/payment*/                      {{OWNER}}
+**/billing/                       {{OWNER}}
 
 # Bảo mật triển khai và hạ tầng
-**/security-headers.*             {{CHU_SO_HUU}}
-/deploy/                          {{CHU_SO_HUU}}
-Dockerfile                        {{CHU_SO_HUU}}
-docker-compose.yml                {{CHU_SO_HUU}}
-**/wrangler.*                     {{CHU_SO_HUU}}
-**/next.config.*                  {{CHU_SO_HUU}}
+**/security-headers.*             {{OWNER}}
+/deploy/                          {{OWNER}}
+Dockerfile                        {{OWNER}}
+docker-compose.yml                {{OWNER}}
+**/wrangler.*                     {{OWNER}}
+**/next.config.*                  {{OWNER}}
 
 # Phụ thuộc (chuỗi cung ứng)
-package.json                      {{CHU_SO_HUU}}
-package-lock.json                 {{CHU_SO_HUU}}
-pnpm-lock.yaml                    {{CHU_SO_HUU}}
-Cargo.toml                        {{CHU_SO_HUU}}
-Cargo.lock                        {{CHU_SO_HUU}}
+package.json                      {{OWNER}}
+package-lock.json                 {{OWNER}}
+pnpm-lock.yaml                    {{OWNER}}
+Cargo.toml                        {{OWNER}}
+Cargo.lock                        {{OWNER}}
 # .NET: EF Core migrations, security headers, package and SDK versions, analyzer rules.
-**/Migrations/                    {{CHU_SO_HUU}}
-**/SecurityHeaders.cs             {{CHU_SO_HUU}}
-Directory.Build.props             {{CHU_SO_HUU}}
-Directory.Packages.props          {{CHU_SO_HUU}}
-.globalconfig                     {{CHU_SO_HUU}}
-global.json                       {{CHU_SO_HUU}}
-/.config/                         {{CHU_SO_HUU}}
+**/Migrations/                    {{OWNER}}
+**/SecurityHeaders.cs             {{OWNER}}
+Directory.Build.props             {{OWNER}}
+Directory.Packages.props          {{OWNER}}
+.globalconfig                     {{OWNER}}
+global.json                       {{OWNER}}
+/.config/                         {{OWNER}}

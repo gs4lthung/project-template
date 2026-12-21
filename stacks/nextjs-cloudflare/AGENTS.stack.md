@@ -1,12 +1,12 @@
 <!-- DOCS -->
 
-| Kiến trúc monorepo, Workers, Hyperdrive, cache, secret | `docs/stack/kien-truc.md` |
-| TypeScript, ESLint, React | `docs/stack/quy-chuan-typescript.md` |
-| Làm giao diện | `docs/stack/quy-chuan-frontend.md` |
-| Đụng tới database | `docs/stack/quy-chuan-database.md` |
-| Tối ưu, thêm truy vấn hay thư viện | `docs/stack/quy-chuan-hieu-nang.md` |
-| Thêm hay sửa trang công khai (SEO, GEO) | `docs/stack/quy-chuan-seo.md` |
-| CSP, header, rate limit, secret Workers | `docs/stack/bao-mat.md` |
+| Kiến trúc monorepo, Workers, Hyperdrive, cache, secret | `docs/stack/architecture.md` |
+| TypeScript, ESLint, React | `docs/stack/typescript-standards.md` |
+| Làm giao diện | `docs/stack/frontend-standards.md` |
+| Đụng tới database | `docs/stack/database-standards.md` |
+| Tối ưu, thêm truy vấn hay thư viện | `docs/stack/performance-standards.md` |
+| Thêm hay sửa trang công khai (SEO, GEO) | `docs/stack/seo-standards.md` |
+| CSP, header, rate limit, secret Workers | `docs/stack/security.md` |
 <!-- RULES -->
 
 Next.js (App Router) chạy qua **vinext** trên **Cloudflare Workers**, pnpm monorepo, TypeScript strict, Tailwind v4 + shadcn/ui, Drizzle + Postgres (qua Hyperdrive), Vitest, Playwright.

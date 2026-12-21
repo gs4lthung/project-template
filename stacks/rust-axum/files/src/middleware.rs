@@ -10,7 +10,7 @@ use tracing::Span;
 pub(crate) const REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
 /// Span bọc mọi dòng log của một request. Chỉ ghi đường dẫn, không ghi query string hay header: query có thể chứa
-/// dữ liệu cá nhân, header có `Authorization` (docs/stack/bao-mat.md mục 5). Mức INFO để `RUST_LOG=…=info` vẫn thấy.
+/// dữ liệu cá nhân, header có `Authorization` (docs/stack/security.md mục 5). Mức INFO để `RUST_LOG=…=info` vẫn thấy.
 pub(crate) fn request_span(request: &Request<Body>) -> Span {
     let request_id = request
         .headers()
@@ -27,7 +27,7 @@ pub(crate) fn request_span(request: &Request<Body>) -> Span {
 
 /// Lỗi do tầng ngoài handler sinh ra (route không có, sai method, timeout 408, body quá lớn, JSON sai dạng) mặc
 /// định là chữ thuần hoặc body rỗng. Đổi sang `{"error": "..."}` để client chỉ phải xử lý một dạng lỗi
-/// (docs/stack/quy-chuan-api.md mục 3). Phản hồi đã là JSON (từ `AppError`) giữ nguyên.
+/// (docs/stack/api-standards.md mục 3). Phản hồi đã là JSON (từ `AppError`) giữ nguyên.
 pub(crate) async fn json_errors(response: Response<Body>) -> Response<Body> {
     let status = response.status();
     if !(status.is_client_error() || status.is_server_error()) || is_json(&response) {

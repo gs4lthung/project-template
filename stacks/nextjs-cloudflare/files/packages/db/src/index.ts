@@ -10,7 +10,7 @@ const MAX_CONNECTIONS = 5;
 
 /**
  * Tạo client cho MỘT request. Trên Workers, connectionString lấy từ binding Hyperdrive (Hyperdrive đã giữ pool kết
- * nối thật), nên không tạo pool toàn cục (docs/stack/kien-truc.md).
+ * nối thật), nên không tạo pool toàn cục (docs/stack/architecture.md).
  */
 export function createDb(connectionString: string) {
   const client = postgres(connectionString, { max: MAX_CONNECTIONS, fetch_types: false, prepare: true });

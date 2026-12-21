@@ -1,4 +1,4 @@
-// Header bảo mật cho mọi trang (docs/stack/bao-mat.md mục 5), gắn trong next.config.ts.
+// Header bảo mật cho mọi trang (docs/stack/security.md mục 5), gắn trong next.config.ts.
 //
 // CSP tĩnh, không nonce: nonce phải khác từng request nên buộc mọi trang render động, mất prerender. Vì vậy script
 // inline được phép, nhưng chỉ từ chính tên miền và các host khai báo trong `hosts`. Vẫn chặn: script lạ, plugin

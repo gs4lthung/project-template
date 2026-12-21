@@ -1,7 +1,7 @@
 // TOÀN BỘ CHỮ HIỂN THỊ CỦA APP. Component không viết chữ thẳng (ESLint chặn), chỉ dùng TEXT.<nhóm>.<khóa>.
 // - Nhóm theo màn hình/tính năng. Chữ có số hoặc tên thay đổi thì viết thành hàm.
 // - Mỗi nhóm là một hằng số riêng: component client ("use client") import đúng nhóm mình dùng (HOME_TEXT…), không
-//   import TEXT, để bundler bỏ các nhóm còn lại khỏi JS tải về trình duyệt (docs/stack/quy-chuan-hieu-nang.md).
+//   import TEXT, để bundler bỏ các nhóm còn lại khỏi JS tải về trình duyệt (docs/stack/performance-standards.md).
 import { BRAND } from "@app/core";
 
 const META_TEXT = {

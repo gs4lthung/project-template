@@ -6,7 +6,7 @@ paths:
 
 # Khi sửa endpoint hay database
 
-Chi tiết: `docs/stack/kien-truc.md`, `docs/stack/quy-chuan-database.md`, `docs/stack/bao-mat.md`.
+Chi tiết: `docs/stack/architecture.md`, `docs/stack/database-standards.md`, `docs/stack/security.md`.
 
 - Endpoint là minimal API trong `src/Server/Features/<TenTinhNang>/`, đăng ký qua một hàm `Map<TenTinhNang>(this IEndpointRouteBuilder)`. Endpoint chỉ điều phối: kiểm quyền → validate → đọc → gọi hàm thuần ở `Core` → ghi → audit.
 - Lỗi trả `ProblemDetails` (`Results.Problem`, `Results.ValidationProblem`); lỗi 500 không lộ chi tiết, nguyên nhân chỉ vào log.

@@ -1,7 +1,7 @@
 name: Audit
 
 # Lỗ hổng của gói NuGet được công bố bất cứ lúc nào, kể cả khi code không đổi: chạy theo lịch hằng tuần để bắt gói đang
-# dùng vừa bị báo lỗi (docs/stack/bao-mat.md mục 6). Trên PR, `dotnet restore` của CI đã kiểm (NuGetAudit).
+# dùng vừa bị báo lỗi (docs/stack/security.md mục 6). Trên PR, `dotnet restore` của CI đã kiểm (NuGetAudit).
 on:
   schedule:
     - cron: "0 1 * * 1" # 08:00 thứ Hai giờ Việt Nam

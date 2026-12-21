@@ -10,7 +10,7 @@ paths:
 
 # Khi sửa endpoint hay database
 
-Chi tiết: `docs/stack/quy-chuan-api.md`, `docs/stack/quy-chuan-database.md`.
+Chi tiết: `docs/stack/api-standards.md`, `docs/stack/database-standards.md`.
 
 - Lỗi luôn trả JSON `{"error": "..."}` qua `AppError`; lỗi 500 không lộ chi tiết, nguyên nhân chỉ vào log.
 - Mọi input (body, query, path) deserialize vào struct có kiểu rồi validate ở biên trước khi đụng DB.

@@ -10,11 +10,13 @@
 //   - template thêm file mới          → chép vào
 // Không đụng: file của dự án có từ trước (ownFiles), README.md. Dự án phải sạch (đã commit) để xem diff sau khi chạy.
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { appendMissingLines, InitError, TEMPLATE_META_FILE, walk } from "./init.mjs";
+import { renamePath, renameProjectText, renameTemplateText } from "./renames.mjs";
 
 const TEMPLATE_ROOT = import.meta.dirname;
 /** Không bao giờ gộp: README là của dự án; .template.json ghi lại sau cùng. */
@@ -118,6 +120,62 @@ function mergeFile({ relative, project, baseOut, newOut }) {
   return result.status === 0 ? "merged" : "conflict";
 }
 
+/** Ghi lại file văn bản qua `transform`; trả về true nếu nội dung đổi. File nhị phân bỏ qua. */
+function rewrite(file, transform) {
+  const buffer = readFileSync(file);
+  if (buffer.includes(0)) return false;
+  const text = buffer.toString("utf8");
+  const next = transform(text);
+  if (next === text) return false;
+  writeFileSync(file, next);
+  return true;
+}
+
+/**
+ * Dự án dựng từ bản template còn tên tiếng Việt (docs/10-nhat-ky-yeu-cau.md, skill dac-ta, mã YC/NV…): đổi sang tên
+ * mới theo renames.mjs, ở cả dự án lẫn bản template cũ đã dựng (baseOut), để gộp ba bên so cùng đường dẫn và cùng
+ * nội dung. File do template cung cấp đổi mọi tên; file riêng của dự án chỉ đổi đường dẫn đầy đủ và mã có số (tên ngắn
+ * như "bao-mat" có thể là route của app). Bản template cũ đã dùng tên mới thì không làm gì.
+ * @returns {{ moved: string[], edited: string[] }}
+ */
+export function migrateNames({ project, baseOut, meta }) {
+  const baseFiles = walk(baseOut).map(toPosix);
+  if (!baseFiles.some((file) => renamePath(file) !== file)) return { moved: [], edited: [] };
+
+  const templateOwned = new Set();
+  for (const file of baseFiles) {
+    const next = renamePath(file);
+    templateOwned.add(next);
+    if (next !== file) {
+      mkdirSync(path.dirname(path.join(baseOut, next)), { recursive: true });
+      renameSync(path.join(baseOut, file), path.join(baseOut, next));
+    }
+    rewrite(path.join(baseOut, next), renameTemplateText);
+  }
+
+  const tracked = () => git(["ls-files"], project).split("\n").filter(Boolean);
+  const moved = [];
+  for (const file of tracked()) {
+    const next = renamePath(file);
+    if (next === file || existsSync(path.join(project, next))) continue;
+    mkdirSync(path.dirname(path.join(project, next)), { recursive: true });
+    git(["mv", file, next], project);
+    moved.push(`${file} → ${next}`);
+  }
+  const edited = tracked().filter((file) =>
+    rewrite(path.join(project, file), templateOwned.has(file) ? renameTemplateText : renameProjectText),
+  );
+  if (meta.ownFiles) meta.ownFiles = meta.ownFiles.map(renamePath);
+  return { moved, edited };
+}
+
+function printMigration({ moved, edited }) {
+  if (!moved.length && !edited.length) return;
+  console.log(`\nĐổi sang tên tiếng Anh (renames.mjs): ${moved.length} file đổi tên, ${edited.length} file sửa chỗ nhắc tên cũ.`);
+  for (const line of moved) console.log(`  ${line}`);
+  console.log("  Mã YC-/NV- trong code đã thành REQ-/BR-. Chạy lại scripts/protect-branches.mjs để đổi tên ruleset.");
+}
+
 function update({ target, from }) {
   const project = path.resolve(target);
   if (git(["status", "--porcelain"], project))
@@ -136,6 +194,7 @@ function update({ target, from }) {
     const newOut = path.join(work, "new");
     render({ templateDir: baseTemplate, meta, output: baseOut, project });
     render({ templateDir: TEMPLATE_ROOT, meta, output: newOut, project });
+    const migration = migrateNames({ project, baseOut, meta });
 
     const ownFiles = new Set(meta.ownFiles ?? []);
     const files = new Set([...walk(baseOut), ...walk(newOut)].map(toPosix));
@@ -150,6 +209,7 @@ function update({ target, from }) {
     // Giữ thứ tự khóa như init ghi, để diff chỉ thấy đúng giá trị đổi.
     const ordered = { version: newMeta.version, tree: newMeta.tree, ...newMeta };
     writeFileSync(path.join(project, TEMPLATE_META_FILE), `${JSON.stringify(ordered, null, 2)}\n`);
+    printMigration(migration);
     printReport({ report, baseCommit, newCommit });
     printProjectChecks(project);
   } finally {
@@ -196,12 +256,16 @@ function printReport({ report, baseCommit, newCommit }) {
   console.log("\nTiếp theo: git diff → sửa xung đột → format → commands.check → commit.");
 }
 
-const { values } = parseArgs({ options: { target: { type: "string" }, from: { type: "string" } } });
-try {
-  if (!values.target) fail("Thiếu --target <thư mục dự án>.");
-  update({ target: values.target, from: values.from });
-} catch (error) {
-  if (!(error instanceof InitError)) throw error;
-  console.error(`✗ ${error.message}`);
-  process.exit(1);
+function main() {
+  const { values } = parseArgs({ options: { target: { type: "string" }, from: { type: "string" } } });
+  try {
+    if (!values.target) fail("Thiếu --target <thư mục dự án>.");
+    update({ target: values.target, from: values.from });
+  } catch (error) {
+    if (!(error instanceof InitError)) throw error;
+    console.error(`✗ ${error.message}`);
+    process.exit(1);
+  }
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

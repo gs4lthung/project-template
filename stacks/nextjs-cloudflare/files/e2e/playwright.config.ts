@@ -29,7 +29,7 @@ export default defineConfig({
     url: WEB_URL,
     cwd: ROOT,
     // Mặc định luôn tự build và bật bản build: dùng lại server đang chạy thì có thể đang test nhầm dev server
-    // (docs/stack/loi-thuong-gap.md R18). Lặp nhanh ở máy: tự chạy lệnh webServer ở trên ở một terminal, rồi
+    // (docs/stack/known-issues.md R18). Lặp nhanh ở máy: tự chạy lệnh webServer ở trên ở một terminal, rồi
     // E2E_REUSE_SERVER=1 pnpm e2e (không build lại). CI không đặt biến này nên luôn build mới.
     reuseExistingServer: process.env.E2E_REUSE_SERVER === "1",
     timeout: SERVER_START_TIMEOUT_MS,
