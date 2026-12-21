@@ -6,6 +6,12 @@ conflict**, **conflict thì xử lý đúng ý cả hai bên**. Quy trình nhán
 Bật chế độ nhóm: thêm `"lamNhom": true` vào `stack.json`. Khi đó mã yêu cầu lấy theo số issue (mục 2), `check-docs`
 không đòi mã YC có trong `docs/10`, `start` nhắc gắn issue.
 
+**Tự phát hiện:** workflow `.github/workflows/nhom.yml` (`scripts/phat-hien-nhom.mjs`) chạy khi có người được thêm
+vào repo, khi đẩy lên `staging` và hằng tuần. Repo có từ 2 người có quyền ghi, hoặc từ 2 tác giả commit khác nhau (bỏ
+bot) trong 90 ngày, mà chưa bật `lamNhom`, thì nó mở **một** issue nhãn `che-do-nhom` gán cho chủ dự án, kèm checklist
+chuyển đổi (bật `lamNhom`, chuyển dòng `đang làm` của `docs/10` sang issue, CODEOWNERS, bắt buộc duyệt). Chủ dự án
+quyết; đóng issue thì không bị nhắc lại. Xem ở máy, không mở issue: `node scripts/phat-hien-nhom.mjs --xem`.
+
 ## 1. Nhận việc
 
 Mỗi việc là một **GitHub issue**. Issue là chỗ duy nhất trả lời "việc này ai đang làm".

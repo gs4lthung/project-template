@@ -1,0 +1,32 @@
+name: Phát hiện làm nhóm
+
+# Dự án có người thứ 2 (thêm cộng tác viên, hoặc tác giả commit thứ 2 trên staging) mà stack.json chưa bật lamNhom
+# thì mở một issue nhắc chủ dự án chuyển sang chế độ nhóm (docs/17). Chỉ mở một lần: issue đã đóng thì không nhắc lại.
+on:
+  member:
+    types: [added]
+  push:
+    branches: [staging]
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Đủ lịch sử để đếm tác giả commit. Không ghim staging: dự án mới có thể chưa tạo nhánh đó.
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node scripts/phat-hien-nhom.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

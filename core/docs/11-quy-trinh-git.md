@@ -92,6 +92,7 @@ Loại: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Phạm vi: tên modu
 - Mọi PR và mỗi lần push chạy `commands.check` và build; E2E nếu dự án có.
 - Mọi PR chạy thêm: ranh giới tính năng (`check-boundaries`, chặn), truy vết tài liệu (`check-docs`, chặn), kích thước PR (`check-pr-size`, chỉ cảnh báo).
 - **Quét secret bằng gitleaks**: job riêng trong CI quét toàn bộ lịch sử git trên mỗi PR và mỗi lần push. GitHub secret scanning cần gói trả phí cho repo private, nên gitleaks là lớp quét chính.
+- **Phát hiện làm nhóm** (`nhom.yml`): repo có người thứ 2 mà chưa bật `lamNhom` thì mở một issue nhắc chủ dự án ([docs/17](./17-lam-viec-nhom.md)).
 - Deploy tự động (khi bật): đẩy lên `staging` → chạy migration rồi deploy staging; đẩy lên `main` → deploy production. Token deploy để trong GitHub Secrets, không bao giờ trong code. Chi tiết theo stack.
 
 ## 8. Claude trên GitHub (không tốn tiền API)
