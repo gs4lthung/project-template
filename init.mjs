@@ -61,7 +61,7 @@ const fail = (message) => {
   throw new InitError(message);
 };
 
-/** "Ultravel API" → "ultravel-api"; bỏ dấu tiếng Việt. */
+/** "Cửa hàng API" → "cua-hang-api"; bỏ dấu tiếng Việt. */
 function slugify(text) {
   return text
     .normalize("NFD")
@@ -72,7 +72,7 @@ function slugify(text) {
     .replace(/^-+|-+$/g, "");
 }
 
-/** "ultravel-api" → "UltravelApi"; phần bắt đầu bằng số giữ nguyên ("api-2" → "Api2"). */
+/** "cua-hang-api" → "CuaHangApi"; phần bắt đầu bằng số giữ nguyên ("api-2" → "Api2"). */
 export const pascalCase = (slug) =>
   slug
     .split("-")

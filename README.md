@@ -1,55 +1,54 @@
 # Template quy chuẩn dự án
 
-Bộ quy chuẩn làm việc (cho người và AI agent) đóng gói để dùng lại cho mọi dự án:
+Bộ quy chuẩn làm việc dùng chung cho người và AI agent (Claude Code), đóng gói để mọi dự án mới có sẵn từ ngày đầu:
+quy trình git, kiểm thử, bảo mật, tài liệu, và các hàng rào tự động để agent không làm sai.
 
-- **Lõi** (`core/`): không phụ thuộc công nghệ. Gồm `AGENTS.md` / `CLAUDE.md`, quy chuẩn code chung, nhật ký yêu cầu,
-  sổ tay lỗi, quy trình git (`scripts/git-flow.mjs`), bảo mật, hook git chặn đẩy thẳng `main`/`staging`, CI quét
-  secret bằng gitleaks, Dependabot, hook và skill `hoan-tat` cho Claude Code. Quy chuẩn kiểm thử (`docs/12`: unit/
-  integration/E2E, blackbox/whitebox, regression, smoke, bảo mật, hiệu năng) kèm skill `thiet-ke-test` lập bảng ca
-  test rồi viết test bằng công cụ của stack (`docs/stack/kiem-thu.md`). CI chặn PR có commit `fix` mà
-  không thêm test (`scripts/check-tests.mjs`, mẫu file test ở `stack.json` → `tests`); mutation test chạy hằng tuần.
-  Sổ quy tắc nghiệp vụ (`docs/14`, mã NV), ADR (`docs/quyet-dinh/`), quy chuẩn sơ đồ (`docs/15`: C4, deployment,
-  use case, domain, ERD, data flow, state, sequence, activity bằng Mermaid) kèm skill `so-do`; sơ đồ container và
-  deployment do stack vẽ sẵn (`docs/thiet-ke/`). CI kiểm mã NV/YC/ADR trong code có trong sổ (`scripts/check-docs.mjs`).
-  Lớp thi hành cho AI agent: deny rule trong `.claude/settings.json` (đẩy ép, đẩy thẳng `main`/`staging`,
-  `--no-verify`, gộp PR, đọc file env), hook Stop chạy `commands.stopCheck` trước khi agent dừng, hook pre-commit quét
-  secret, CI chặn xóa/skip test và comment tắt lint (`scripts/check-test-weakening.mjs`), script bật ruleset GitHub
-  (`scripts/bao-ve-nhanh.mjs`). Hướng dẫn sandbox và chạy không giám sát ở `docs/13` mục 14. Quy trình đặc tả →
-  code → review: skill `dac-ta` (đặc tả ngắn `docs/dac-ta/YC-<số>-*.md` có mục "Xong khi"), subagent `reviewer` (chỉ
-  đọc, đối chiếu diff với đặc tả, NV, bảo mật) và `verifier` (chạy thật, thu bằng chứng), mẫu PR có tầng rủi ro và bằng
-  chứng (`.github/pull_request_template.md`). `.github/CODEOWNERS` đánh dấu vùng rủi ro cao (init điền tài khoản
-  GitHub từ `gh` hoặc `--owner`); `bao-ve-nhanh.mjs --code-owners` bắt người phụ trách duyệt khi nhóm từ 2 người.
-  Claude trên GitHub (`.github/workflows/claude.yml`: nhãn `claude-review`, comment `@claude`) chạy bằng gói thuê bao,
-  không tốn tiền API (`docs/11` mục 8). `AGENTS.md` giữ ngắn (chỉ điều agent không tự suy ra được); quy tắc chi tiết
-  theo vùng file ở `.claude/rules/*.md` có `paths:`, Claude Code chỉ nạp khi đụng file khớp.
-- **Stack** (`stacks/<tên>/`): phần riêng của một công nghệ. Gồm lệnh, quy chuẩn kỹ thuật, khung code chạy được và CI.
+Template gồm hai phần:
+
+- **Lõi** (`core/`): không phụ thuộc công nghệ, dự án nào cũng nhận.
+- **Stack** (`stacks/<tên>/`): phần riêng của một công nghệ: lệnh, quy chuẩn kỹ thuật, khung code chạy được, CI.
+
+## Dự án nhận được gì
+
+| Nhóm               | Nội dung                                                                                                                             | Đọc thêm                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| Quy trình git      | Nhánh `feat/…` → `staging` → `main`, chỉ gộp qua PR. Lệnh `git-flow.mjs start` / `ship` / `release`. Hook và ruleset chặn đẩy thẳng  | `docs/11`               |
+| Kiểm thử           | Quy chuẩn unit, integration, E2E. CI chặn commit `fix` không kèm test, chặn xóa hay skip test. Mutation test hằng tuần               | `docs/12`               |
+| Bảo mật            | Checklist, quét secret (gitleaks, hook pre-commit), Dependabot, đánh dấu vùng rủi ro trong `CODEOWNERS`                              | `docs/13`               |
+| Tài liệu           | Nhật ký yêu cầu (mã YC), sổ quy tắc nghiệp vụ (mã NV), quyết định kỹ thuật (ADR). CI kiểm mã nhắc trong code có trong sổ             | `docs/10`, `docs/14`    |
+| Sơ đồ              | C4, ERD, sequence, state… bằng Mermaid, đi cùng code. Bản đẹp để trình bày bằng plugin diagram-design                                | `docs/15`               |
+| AI agent           | `AGENTS.md`, skill (đặc tả, thiết kế test, vẽ sơ đồ, hoàn tất), subagent review và kiểm chứng, lệnh bị cấm, hook kiểm trước khi dừng | `AGENTS.md`, `.claude/` |
+| Claude trên GitHub | Gắn nhãn `claude-review` để Claude review PR, hoặc comment `@claude`. Chạy bằng gói thuê bao, không tốn tiền API                     | `docs/11` mục 8         |
+| Làm nhóm           | Nhận việc qua issue, xem ai đang sửa chỗ nào, cách tránh và xử lý conflict. Tự mở issue nhắc khi dự án có người thứ 2                | `docs/17`               |
 
 ## Stack có sẵn
 
-| Stack               | Công nghệ                                                                                                                                                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nextjs-cloudflare` | Next.js (vinext) trên Cloudflare Workers, pnpm monorepo, TypeScript strict, Tailwind, Drizzle + Postgres, Vitest, Playwright                                                                                            |
-| `nextjs-npm`        | Một app Next.js (App Router), npm, TypeScript strict, Tailwind, Prettier, ESLint `strictTypeChecked`, Vitest, Playwright trên bản build. **Áp lên app có sẵn** (dự án mới: chạy `create-next-app` trước rồi `--target`) |
-| `rust-axum`         | Rust + Axum + SQLx (SQLite), clippy `-D warnings`, test gọi thẳng router, Docker; máy Windows thiếu MSVC thì cargo tự chạy trong Docker                                                                                 |
-| `dotnet-postgres`   | C# .NET 10: ASP.NET Core + EF Core + PostgreSQL, app Windows WPF, xUnit v3 + Testcontainers (PostgreSQL thật, cần Docker), Docker Compose + Caddy trên Ubuntu |
+| Stack               | Công nghệ                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `nextjs-cloudflare` | Next.js (vinext) trên Cloudflare Workers, pnpm monorepo, TypeScript, Tailwind, Drizzle + Postgres          |
+| `nextjs-npm`        | Một app Next.js (App Router) dùng npm, TypeScript, Tailwind. **Chỉ áp lên app có sẵn** (xem bên dưới)      |
+| `rust-axum`         | Rust + Axum + SQLx (SQLite), Docker. Máy Windows thiếu MSVC thì cargo tự chạy trong Docker                 |
+| `dotnet-postgres`   | C# .NET 10: ASP.NET Core + EF Core + PostgreSQL, app Windows WPF, Docker Compose + Caddy (test cần Docker) |
 
-Thêm stack khác (Python, Go…): xem `stacks/_mau/README.md`. Lõi không phải sửa.
+Cần công nghệ khác (Python, Go…): thêm stack theo `stacks/_mau/README.md`, không phải sửa lõi.
 
-## Dự án mới
+## Tạo dự án mới
 
-1. Trên GitHub bấm **Use this template** → tạo repo (private), rồi clone về.
-2. Dựng dự án tại chỗ (tự xóa phần riêng của template: `core/`, `stacks/`, `tools/`, `init.mjs`, CI kiểm stack):
+1. Trên GitHub bấm **Use this template** → tạo repo (nên để private) → clone về máy.
+2. Dựng dự án ngay trong thư mục vừa clone:
 
    ```bash
-   node init.mjs rust-axum --name "Ultravel API"                # tên mã tự suy ra: ultravel-api
-   node init.mjs rust-axum --name "Ultravel API" --slug uv-api  # hoặc tự đặt
+   node init.mjs <stack> --name "Tên dự án"                  # tên mã tự suy ra: ten-du-an
+   node init.mjs <stack> --name "Tên dự án" --slug <tên-mã>  # hoặc tự đặt tên mã
    ```
 
-   Stack `nextjs-npm` không có khung app: tạo app trước bằng `npx create-next-app@latest`, xóa `eslint.config.mjs`,
-   `next.config.ts` và `README.md` mặc định của nó, rồi init với `--target .`.
+   init tự xóa phần chỉ dùng cho template (`core/`, `stacks/`, `tools/`, `init.mjs`…).
 
-3. Chạy lệnh cài đặt và kiểm tra in ra ở cuối (ví dụ `pnpm install` → `pnpm check`), rồi commit đầu tiên.
-4. Tạo nhánh `staging` từ `main` và đẩy lên: mọi PR vào `staging` (docs/11).
+3. Chạy lệnh cài đặt và kiểm tra mà init in ra ở cuối (ví dụ `pnpm install` rồi `pnpm check`), commit lần đầu.
+4. Tạo nhánh `staging` từ `main` và đẩy lên. Từ đây mọi PR đều vào `staging`.
+
+**Riêng `nextjs-npm`:** tạo app trước bằng `npx create-next-app@latest`, xóa `eslint.config.mjs`, `next.config.ts`,
+`README.md` mặc định của nó, rồi chạy init với `--target .`.
 
 ## Áp lên dự án có sẵn
 
@@ -57,76 +56,74 @@ Thêm stack khác (Python, Go…): xem `stacks/_mau/README.md`. Lõi không ph�
 node init.mjs nextjs-cloudflare --name "Tên dự án" --target ../du-an-cu
 ```
 
-File đã có ở dự án đích **không bị ghi đè** (thêm `--force` để ghi đè). init in danh sách file bị bỏ qua để gộp tay,
-thường là `README.md`, cấu hình lint, CI. Tự gộp, không cần tay:
+- File đã có **không bị ghi đè** (thêm `--force` nếu muốn). init in danh sách file bỏ qua để bạn gộp tay, thường là
+  `README.md`, cấu hình lint, CI.
+- Tự gộp: `AGENTS.md` (nội dung cũ giữ ở cuối), `.gitignore`, `.gitattributes` (chỉ thêm dòng thiếu), `package.json`
+  (thêm script và gói còn thiếu, báo khóa khác chuẩn).
+- Sau đó: format cả dự án trong **một commit riêng** (ghi hash vào `.git-blame-ignore-revs`), xóa thư mục tự sinh
+  (`.next`, `target`…), chạy lệnh kiểm tra như máy mới clone rồi mới đẩy.
 
-- `AGENTS.md`: quy chuẩn đứng đầu, nội dung cũ giữ ở cuối (mục "Ghi chú riêng của dự án").
-- `.gitignore`, `.gitattributes`: chỉ thêm dòng còn thiếu (`/node_modules` và `node_modules/` coi là một).
-- `package.json` (stack Node có `packageJson` trong `stack.json`): thêm scripts/devDependencies còn thiếu; khóa đã có
-  mà khác chuẩn thì in ra để gộp tay. Khóa trong `packageJsonRequired` (lệnh `check`, phiên bản mà công cụ đòi) thì
-  luôn đặt, kèm danh sách đã đổi.
+## Cập nhật khi template có bản mới
 
-Sau đó: format toàn bộ trong **một commit riêng** và ghi hash vào `.git-blame-ignore-revs`; xóa thư mục tự sinh
-(`.next`, `target`…) rồi chạy `commands.check` như máy mới clone trước khi đẩy.
-
-## Cách hoạt động
-
-- `stack.json` ở gốc dự án là chỗ duy nhất khai báo lệnh (`commands.install`, `check`, `e2e`…) và công cụ chạy lên
-  từng file vừa sửa (`fileHooks`). Hook của Claude Code, hook git và skill đọc từ đây, không ghi cứng `pnpm`.
-- `AGENTS.md` của lõi có hai chỗ cắm `<!-- STACK:DOCS -->` và `<!-- STACK:RULES -->`; init điền bằng
-  `AGENTS.stack.md` của stack.
-- `dependabot.yml` và `gitignore` của stack được nối vào file của lõi; `docs/` của stack chép vào `docs/stack/`.
-- Token trong nội dung file: `{{TEN_DU_AN}}` → `--name`; `{{SLUG}}` → tên mã (`ultravel-api`, dùng cho tên gói,
-  image, service); `{{SLUG_SNAKE}}` → `ultravel_api` (tên crate, module); `{{SLUG_PASCAL}}` → `UltravelApi` (namespace, assembly .NET). Tên file chứa `__SLUG__` được đổi theo tên
-  mã (ví dụ `deploy/__SLUG__.service`). File nhị phân không bị đụng tới.
-
-## Kiểm stack
-
-```bash
-node tools/test-stack.mjs <stack>   # dựng vào thư mục tạm → install → format → check, như người dùng thật
-node --test tools/*.test.mjs        # test các hàm của init.mjs (gộp .gitignore, AGENTS.md…)
-```
-
-CI của repo này (`.github/workflows/template.yml`) chạy lệnh trên cho mọi stack khi push, khi mở PR và hằng tuần
-(phụ thuộc trôi phiên bản dù template không đổi). Thêm stack mới thì thêm vào ma trận của workflow. Stack chỉ áp lên
-dự án có sẵn thì khai báo cách tạo app trống trong `SCAFFOLDS` của script.
-
-## Giữ phiên bản mới
-
-```bash
-node tools/update-versions.mjs --check   # liệt kê action (SHA) và gói npm cũ trong khung của mọi stack
-node tools/update-versions.mjs           # nâng trong cùng major (dải ~ chỉ nâng bản vá), rồi chạy test-stack
-```
-
-Dependabot không làm được việc này: nó chỉ quét `.github/workflows` ở gốc, và `Cargo.toml` của khung có token. CI
-chạy `--check` hằng tuần; đỏ nghĩa là có bản mới, chạy lệnh nâng ở máy rồi đẩy. Bản major mới chỉ được liệt kê.
-Crate Rust trong khung chưa được kiểm: dự án đã dựng có Dependabot cargo riêng.
-
-## Cập nhật bộ quy chuẩn
-
-Sửa ở repo này, rồi với từng dự án đã dựng (trên một nhánh riêng, dự án đã commit sạch):
+Trong dự án đã dựng, trên một nhánh riêng, khi không còn thay đổi chưa commit:
 
 ```bash
 node ../project-template/update.mjs --target .
 ```
 
-init ghi `.template.json` (phiên bản template, stack, tên, file của dự án có từ trước). update dựng template ở phiên
-bản cũ và phiên bản hiện tại vào thư mục tạm rồi gộp ba bên từng file bằng `git merge-file`: file dự án chưa sửa thì
-nhận bản mới, đã sửa thì gộp (đụng cùng chỗ thì để dấu `<<<<<<<` và báo), file mới thì thêm. Không đụng README và
-`ownFiles`. Sau đó: `git diff` → sửa xung đột → format → check → commit.
+update gộp ba bên từng file: file bạn chưa sửa thì nhận bản mới, đã sửa thì gộp, đụng cùng chỗ thì để dấu
+`<<<<<<<` và báo. Không đụng `README.md` và file riêng của dự án. Xong thì `git diff` → sửa xung đột → format →
+kiểm tra → commit.
 
-- Repo tạo bằng "Use this template" có commit khác template nhưng cùng tree: update tự tìm commit gốc theo tree.
-- Dự án dựng trước khi có `.template.json`: tạo tay file này (`stack`, `name`, `slug`, `ownFiles`) rồi chạy với
-  `--from <commit template gần ngày áp>`.
+<details>
+<summary>Dự án dựng trước khi có <code>.template.json</code></summary>
+
+Tạo tay `.template.json` (`stack`, `name`, `slug`, `ownFiles`) rồi chạy update kèm
+`--from <commit template gần ngày áp>`. Repo tạo bằng "Use this template" không cần: update tự tìm commit gốc.
+
+</details>
 
 ## Báo lỗi, đề xuất tính năng
 
-Mở issue bằng mẫu **Báo lỗi** hoặc **Đề xuất tính năng** (`.github/ISSUE_TEMPLATE/`). Issue mới tự gắn `cho-duyet`;
-chủ repo đổi sang `da-duyet` khi đồng ý làm, hoặc đóng kèm lý do. Quy trình và cách mở PR: `.github/CONTRIBUTING.md`.
-Lỗ hổng bảo mật thì báo kín, không mở issue: `.github/SECURITY.md`. Các file này và `LICENSE` chỉ thuộc repo
-template: init xóa khi dựng dự án.
+- Mở issue bằng mẫu **Báo lỗi** hoặc **Đề xuất tính năng**. Issue mới gắn nhãn `cho-duyet`; chủ repo đổi sang
+  `da-duyet` khi đồng ý làm, hoặc đóng kèm lý do. Cách mở PR: [CONTRIBUTING](.github/CONTRIBUTING.md).
+- Lỗ hổng bảo mật: báo kín theo [SECURITY](.github/SECURITY.md), không mở issue công khai.
+
+## Phát triển template
+
+<details>
+<summary>Cách template hoạt động</summary>
+
+- `stack.json` ở gốc dự án là chỗ duy nhất khai báo lệnh (`commands.install`, `check`, `e2e`…) và công cụ chạy lên
+  từng file vừa sửa (`fileHooks`). Hook, skill, script đều đọc từ đây, không ghi cứng `pnpm` hay `cargo`.
+- `AGENTS.md` của lõi có chỗ cắm `<!-- STACK:DOCS -->` và `<!-- STACK:RULES -->`, init điền bằng `AGENTS.stack.md`
+  của stack. `dependabot.yml`, `gitignore` của stack nối vào file của lõi; `docs/` của stack chép vào `docs/stack/`.
+- Token trong file: `{{TEN_DU_AN}}` → `--name`; `{{SLUG}}` → `ten-du-an`; `{{SLUG_SNAKE}}` → `ten_du_an`;
+  `{{SLUG_PASCAL}}` → `TenDuAn`. Tên file chứa `__SLUG__` đổi theo tên mã. File nhị phân giữ nguyên.
+- init ghi `.template.json` (phiên bản template, stack, tên, file có từ trước) để update biết gộp từ đâu.
+
+</details>
+
+<details>
+<summary>Kiểm stack và giữ phiên bản mới</summary>
+
+```bash
+node --test tools/*.test.mjs             # test init, git-flow, các script kiểm tra
+node tools/test-stack.mjs <stack>        # dựng vào thư mục tạm → install → format → check, như người dùng thật
+node tools/update-versions.mjs --check   # liệt kê action và gói npm đã cũ trong khung của mọi stack
+node tools/update-versions.mjs           # nâng trong cùng major, rồi chạy test-stack
+```
+
+- CI (`.github/workflows/template.yml`) chạy test-stack cho mọi stack khi push, mở PR và hằng tuần, vì phụ thuộc tự
+  trôi phiên bản dù template không đổi. Thêm stack mới: thêm vào ma trận của workflow **và** vào danh sách check bắt
+  buộc của ruleset bảo vệ `main`.
+- Dependabot không quét được khung của stack, nên CI chạy `update-versions --check` hằng tuần: đỏ là có bản mới. Bản
+  major mới chỉ được liệt kê, không tự nâng.
+- Mọi thay đổi vào `main` đi qua PR, CI phải xanh.
+
+</details>
 
 ## License
 
-MIT-0 (MIT không bắt ghi nguồn), xem `LICENSE`: dùng, sửa, bán đều được, không cần giữ dòng bản quyền. Vì vậy
-init xóa `LICENSE` khi dựng dự án, chủ dự án tự chọn license riêng.
+[MIT-0](LICENSE): dùng, sửa, bán đều được, không cần ghi nguồn. init xóa `LICENSE` khi dựng dự án; mỗi dự án tự chọn
+license riêng.
