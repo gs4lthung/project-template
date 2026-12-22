@@ -1,11 +1,13 @@
-// Hook SessionStart (sau khi nén hội thoại): đưa lại *trạng thái việc đang làm* cho Claude để không mất mạch.
-// Không lặp lại quy tắc: Claude Code tự nạp lại CLAUDE.md (và AGENTS.md qua @import) sau khi nén, in thêm chỉ tốn
-// ngữ cảnh và nạp hai bản (tài liệu Memory của Claude Code). Phần nén mất là trạng thái: nhánh, yêu cầu đang làm,
-// file đang sửa, commit vừa làm.
+// Hook SessionStart (đầu phiên, sau /clear và sau khi nén hội thoại):
+// - Mọi lần: quy tắc của chủ dự án trong docs/16. CLAUDE.md và AGENTS.md được Claude Code tự nạp nên không in lại,
+//   nhưng docs/16 thì không, và quy tắc chỉ nằm ở đó hay bị quên (scripts/lib/so-thich.mjs).
+// - Sau khi nén: thêm *trạng thái việc đang làm* (nhánh, yêu cầu đang làm, file đang sửa, commit vừa làm), phần mà
+//   bản nén hay làm mất.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { issueFromBranch, requestId } from "../git-flow.mjs";
+import { readOwnerRules } from "../lib/so-thich.mjs";
 import { readStack, ROOT } from "../lib/stack.mjs";
 
 const MAX_FILES = 40;
@@ -45,7 +47,24 @@ const commits = git(["log", `-${RECENT_COMMITS}`, "--format=%h %s"])
   .split("\n")
   .filter(Boolean);
 
-const context = [
+/** Nguồn của sự kiện SessionStart (startup, clear, compact, resume), Claude Code gửi qua stdin dạng JSON. */
+function source() {
+  try {
+    return JSON.parse(readFileSync(0, "utf8")).source;
+  } catch {
+    return undefined;
+  }
+}
+
+const rules = readOwnerRules();
+const ownerRules = rules.length
+  ? [
+      "Quy tắc của chủ dự án (docs/16), áp dụng cho mọi việc trong phiên này, kể cả chữ trong commit, PR và câu trả lời:",
+      ...rules.map((rule) => `- ${rule}`),
+    ]
+  : [];
+
+const state = [
   "Hội thoại vừa được nén. Trạng thái hiện tại (đọc lại file trước khi sửa, không dựa vào trí nhớ):",
   "",
   `Nhánh: ${branch || "(HEAD rời)"}`,
@@ -58,7 +77,10 @@ const context = [
   "",
   "Commit gần nhất:",
   list(commits, RECENT_COMMITS, "(chưa có commit)"),
-].join("\n");
+];
+
+const context = [...(source() === "compact" ? [...state, ""] : []), ...ownerRules].join("\n");
+if (!context) process.exit(0);
 
 process.stdout.write(
   JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context } }),
