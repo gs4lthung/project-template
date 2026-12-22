@@ -96,7 +96,7 @@ function report({ errors, warnings }) {
   }
   for (const { file, message } of errors) {
     const where = file ? `${file}: ` : "";
-    console.error(annotate && file ? `::error file=${file}::${message}` : `✗ ${where}${message}`);
+    console.error(annotate && file ? `::error file=${file}::${message}` : `${where}${message}`);
   }
 }
 
@@ -109,7 +109,7 @@ function main() {
   const result = analyze(diffByFile(base), markers ? [...TEST_CASE, new RegExp(markers)] : TEST_CASE);
   report(result);
   if (!result.errors.length) {
-    console.log("✓ Không thấy test bị xóa, bị skip hay kiểm tra bị tắt.");
+    console.log("Không thấy test bị xóa, bị skip hay kiểm tra bị tắt.");
     return;
   }
   if (prBody().includes(SKIP_MARKER)) {
@@ -118,7 +118,7 @@ function main() {
   }
   console.error(
     [
-      `✗ ${result.errors.length} chỗ làm yếu kiểm tra so với ${base}. Sửa đúng gốc lỗi thay vì xóa, skip hay tắt kiểm tra.`,
+      `${result.errors.length} chỗ làm yếu kiểm tra so với ${base}. Sửa đúng gốc lỗi thay vì xóa, skip hay tắt kiểm tra.`,
       `Nếu có chủ đích (test trùng, luật không hợp), ghi "${SKIP_MARKER}" kèm lý do trong mô tả PR.`,
     ].join("\n"),
   );

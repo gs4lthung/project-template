@@ -135,7 +135,7 @@ const unique = (lines) => [...new Set(lines)];
 console.log(
   report.updates.length
     ? `${CHECK_ONLY ? "Cũ" : "Đã nâng"} (cùng major):\n  ${report.updates.join("\n  ")}`
-    : "✓ Mọi phiên bản trong cùng major đều mới nhất.",
+    : "Mọi phiên bản trong cùng major đều mới nhất.",
 );
 if (report.major.length) console.log(`Có major mới (xem tay, có thể phá vỡ):\n  ${unique(report.major).join("\n  ")}`);
 if (!CHECK_ONLY && report.updates.length)

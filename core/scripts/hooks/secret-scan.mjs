@@ -62,9 +62,9 @@ export function scanStagedSecrets() {
   const findings = [...findForbiddenFiles(), ...findSecretLines()];
   const gitleaksStatus = runGitleaks();
   if (findings.length === 0 && (gitleaksStatus === undefined || gitleaksStatus === 0)) return true;
-  if (findings.length) console.error(findings.map((finding) => `✗ ${finding}`).join("\n"));
+  if (findings.length) console.error(findings.map((finding) => `${finding}`).join("\n"));
   console.error(
-    "✗ Commit bị chặn vì có thể chứa secret. Gỡ secret khỏi file (đưa vào nơi lưu secret, docs/13 mục 8), " +
+    "Commit bị chặn vì có thể chứa secret. Gỡ secret khỏi file (đưa vào nơi lưu secret, docs/13 mục 8), " +
       "`git add` lại rồi commit. Dương tính giả: thêm `gitleaks:allow` vào cuối dòng.",
   );
   return false;

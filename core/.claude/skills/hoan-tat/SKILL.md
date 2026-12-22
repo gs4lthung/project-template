@@ -20,6 +20,7 @@ Mỗi lần kiểm tra và mỗi subagent đều tốn thời gian và token: ki
 - Tài liệu đi cùng code (`docs/15` mục 4, `docs/14`): quy tắc nghiệp vụ thêm/sửa đã vào `docs/14`; sơ đồ bị ảnh hưởng đã cập nhật (skill `so-do`); quyết định khó đảo ngược có ADR. `node scripts/check-docs.mjs` xanh (cũng chạy trong CI).
 - `commands.check` xanh trên trạng thái hiện tại (Stop hook đã chạy và không chặn thì coi là xanh, không chạy lại).
 - `commands.e2e` xanh nếu có sửa giao diện và dự án có khai báo lệnh này.
+- Diff, commit và nội dung PR sắp viết không trái dòng nào trong `docs/16-so-thich.md` (hook đầu phiên đã đưa các dòng đó vào ngữ cảnh). Đối chiếu từng nhóm, kể cả tầng Thấp không gọi `reviewer`.
 - Mọi yêu cầu làm trên nhánh này đã có trạng thái cuối trong `docs/10-nhat-ky-yeu-cau.md`, kể cả dòng YC của chính lần hoàn tất này. Dự án làm nhóm (`lamNhom` trong `stack.json`): bỏ bước này, yêu cầu là issue gắn ở tên nhánh, `ship` tự thêm `Closes #<issue>` vào PR (`docs/17`).
 - Review độc lập theo tầng rủi ro (định nghĩa tầng ở `.github/pull_request_template.md`; diff đụng đường dẫn trong `.github/CODEOWNERS` là Cao). Subagent có ngữ cảnh sạch nên bắt được lỗi người viết bỏ sót, nhưng mỗi lần gọi tốn gần bằng một phiên làm việc, nên chỉ gọi khi rủi ro đáng giá:
   - **Thấp** (giao diện, chữ, tài liệu, refactor đã có test phủ): không gọi subagent.

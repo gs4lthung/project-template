@@ -106,7 +106,7 @@ test("ai-dang-lam: tìm ra nhánh chưa gộp đang sửa hàm, kèm người l�
 test("ai-dang-lam: không ai đụng tới thì báo rõ", () => {
   const { dir, work } = setupRepos();
   try {
-    assert.match(whoIsWorking(work, "khongAiDung"), /✓ Không có nhánh hay issue đang mở nào đụng tới "khongAiDung"/);
+    assert.match(whoIsWorking(work, "khongAiDung"), /Không có nhánh hay issue đang mở nào đụng tới "khongAiDung"/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

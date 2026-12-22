@@ -14,7 +14,7 @@ const RULESET_NAME = "bao-ve-main-staging";
 function gh(args, input) {
   const result = spawnSync("gh", args, { cwd: ROOT, encoding: "utf8", input });
   if (result.error) {
-    console.error("✗ Cần GitHub CLI (gh): https://cli.github.com, rồi `gh auth login`.");
+    console.error("Cần GitHub CLI (gh): https://cli.github.com, rồi `gh auth login`.");
     process.exit(1);
   }
   return result;
@@ -67,7 +67,7 @@ function buildRuleset({ checks, codeOwners }) {
 function main() {
   const repo = gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]).stdout.trim();
   if (!repo) {
-    console.error("✗ Không xác định được repo GitHub (đã `git remote add origin` và `gh auth login` chưa?).");
+    console.error("Không xác định được repo GitHub (đã `git remote add origin` và `gh auth login` chưa?).");
     process.exit(1);
   }
   const list = gh(["api", `repos/${repo}/rulesets`, "--jq", `.[] | select(.name == "${RULESET_NAME}") | .id`]);
@@ -75,9 +75,9 @@ function main() {
     const plan = /Upgrade to GitHub Pro|403/.test(list.stderr);
     console.error(
       plan
-        ? "✗ Gói GitHub hiện tại không có ruleset cho repo private (cần GitHub Pro/Team hoặc repo public).\n" +
+        ? "Gói GitHub hiện tại không có ruleset cho repo private (cần GitHub Pro/Team hoặc repo public).\n" +
             "  Lớp chặn còn lại: hook pre-push ở máy và deny rule trong .claude/settings.json (docs/11 mục 5)."
-        : `✗ Không đọc được ruleset: ${list.stderr.trim()}`,
+        : `Không đọc được ruleset: ${list.stderr.trim()}`,
     );
     process.exit(1);
   }
@@ -89,11 +89,11 @@ function main() {
     : ["api", "-X", "POST", `repos/${repo}/rulesets`, "--input", "-"];
   const result = gh(args, body);
   if (result.status !== 0) {
-    console.error(`✗ Không ghi được ruleset: ${result.stderr.trim()}`);
+    console.error(`Không ghi được ruleset: ${result.stderr.trim()}`);
     process.exit(1);
   }
-  console.log(`✓ ${existingId ? "Đã cập nhật" : "Đã tạo"} ruleset "${RULESET_NAME}" cho main và staging của ${repo}.`);
-  if (codeOwners) console.log("✓ PR đụng vùng trong .github/CODEOWNERS cần người phụ trách duyệt.");
+  console.log(`${existingId ? "Đã cập nhật" : "Đã tạo"} ruleset "${RULESET_NAME}" cho main và staging của ${repo}.`);
+  if (codeOwners) console.log("PR đụng vùng trong .github/CODEOWNERS cần người phụ trách duyệt.");
 }
 
 main();

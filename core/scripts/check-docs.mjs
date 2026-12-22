@@ -93,10 +93,10 @@ function main() {
   }
 
   if (errors.length) {
-    console.error(`✗ Truy vết code ↔ tài liệu: ${errors.length} lỗi\n  ${errors.join("\n  ")}`);
+    console.error(`Truy vết code ↔ tài liệu: ${errors.length} lỗi\n  ${errors.join("\n  ")}`);
     process.exit(1);
   }
-  console.log(`✓ Truy vết code ↔ tài liệu: ${rules.size} quy tắc NV, mã nhắc trong code đều có trong sổ.`);
+  console.log(`Truy vết code ↔ tài liệu: ${rules.size} quy tắc NV, mã nhắc trong code đều có trong sổ.`);
 }
 
 main();

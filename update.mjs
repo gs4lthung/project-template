@@ -174,7 +174,7 @@ function printProjectChecks(project) {
   if (!results.length) return;
   console.log("\nKiểm tra của dự án với luật mới (CI chạy các kiểm tra này trên mọi PR):");
   for (const { script, ok, output } of results)
-    console.log(`  ${ok ? "✓" : "✗"} ${script}\n    ${output.replaceAll("\n", "\n    ")}`);
+    console.log(`  ${ok ? "OK  " : "LỖI "} ${script}\n    ${output.replaceAll("\n", "\n    ")}`);
   if (results.some(({ ok }) => !ok))
     console.log(
       "  Sửa các lỗi trên trong cùng lần cập nhật (thường là thêm README.md và dòng bản đồ cho thư mục tính năng).",
@@ -202,6 +202,6 @@ try {
   update({ target: values.target, from: values.from });
 } catch (error) {
   if (!(error instanceof InitError)) throw error;
-  console.error(`✗ ${error.message}`);
+  console.error(`${error.message}`);
   process.exit(1);
 }

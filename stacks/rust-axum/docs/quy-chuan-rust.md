@@ -33,7 +33,7 @@ File Rust dùng `snake_case` (bắt buộc của ngôn ngữ), thay cho `kebab-c
 
 ## 3. Lỗi
 
-- **Không `unwrap()`, `expect()`, `panic!`, chỉ số `[i]` có thể vượt** trong code chạy ở production. Ngoại lệ: `main.rs` lúc khởi động (cấu hình sai thì dừng ngay) và test. ⚠️ Bản release đặt `panic = "abort"`: một panic trong bất kỳ handler nào làm **cả tiến trình** dừng, mọi request đang chạy bị cắt.
+- **Không `unwrap()`, `expect()`, `panic!`, chỉ số `[i]` có thể vượt** trong code chạy ở production. Ngoại lệ: `main.rs` lúc khởi động (cấu hình sai thì dừng ngay) và test. Cảnh báo: Bản release đặt `panic = "abort"`: một panic trong bất kỳ handler nào làm **cả tiến trình** dừng, mọi request đang chạy bị cắt.
 - Hàm có thể lỗi trả `Result<T, E>` và dùng `?`. Mỗi module có lỗi riêng thì khai báo `enum` bằng `thiserror` (`ConfigError`, `AppError`), không dùng `String` hay `Box<dyn Error>` làm lỗi trong thư viện. `Box<dyn Error>` chỉ ở `main`.
 - Handler trả `Result<_, AppError>`. Lỗi thư viện (ví dụ `sqlx::Error`) vào `AppError` qua `#[from]`; lỗi nghiệp vụ là biến thể riêng (`NotFound`, `BadRequest(String)`, `Conflict`…). Cách ánh xạ sang HTTP: `quy-chuan-api.md` mục 3.
 - Không nuốt lỗi bằng `let _ = ...` hay `.ok()` khi lỗi có ý nghĩa. Bỏ qua có chủ đích thì comment lý do (ví dụ `.env` không bắt buộc).

@@ -30,7 +30,7 @@ function run(command, cwd) {
   console.log(`\n$ ${command}`);
   const result = spawnSync(command, { cwd, stdio: "inherit", shell: true });
   if (result.status !== 0) {
-    console.error(`✗ Lệnh lỗi (mã ${result.status ?? "?"}): ${command}`);
+    console.error(`Lệnh lỗi (mã ${result.status ?? "?"}): ${command}`);
     process.exit(1);
   }
 }
@@ -73,4 +73,4 @@ const { commands } = JSON.parse(readFileSync(path.join(project, "stack.json"), "
 const steps = [commands.install, commands.format, commands.check, commands.stopCheck];
 if (process.argv.includes("--e2e")) steps.push(commands.e2e);
 for (const step of steps.filter(Boolean)) run(step, project);
-console.log(`\n✓ Stack ${stack}: dựng, format và check đều xanh (${project})`);
+console.log(`\nStack ${stack}: dựng, format và check đều xanh (${project})`);

@@ -4,6 +4,8 @@ name: Test và truy vết
 # - Không xóa/skip test, không thêm comment tắt lint hay tắt kiểm tra kiểu để cho qua (docs/12 mục 9).
 # - Mã NV/YC/ADR nhắc trong code phải có trong sổ; quy tắc NV đang hiệu lực phải có test (docs/14).
 # - Tính năng không import vào bên trong tính năng khác (docs/06); PR lớn thì cảnh báo (docs/11 mục 2).
+# - Không icon hay emoji trong dòng mới, commit message và mô tả PR (docs/06 mục 7).
+# - Đổi code thì docs/10 đổi theo; README của tính năng không đổi theo thì cảnh báo (AGENTS.md "Định nghĩa xong").
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
@@ -43,6 +45,20 @@ jobs:
       - name: Ranh giới tính năng
         if: ${{ !cancelled() }}
         run: node scripts/check-boundaries.mjs
+      - name: Tài liệu đi cùng code
+        if: ${{ !cancelled() }}
+        run: node scripts/check-docs-updated.mjs "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+      # Mô tả PR đổi (sự kiện edited) cũng chạy lại, nên sửa chữ ký có emoji xong là xanh.
+      - name: Không icon hay emoji
+        if: ${{ !cancelled() }}
+        run: node scripts/check-no-icons.mjs "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
       - name: Kích thước PR (chỉ cảnh báo)
         if: ${{ !cancelled() }}
         run: node scripts/check-pr-size.mjs "origin/$BASE_REF"

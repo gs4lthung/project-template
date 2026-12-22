@@ -102,7 +102,7 @@
 
 ### 4.1 Tránh thác nước
 
-❌ Ba lượt tuần tự:
+Sai: Ba lượt tuần tự:
 
 ```ts
 const posts = await listPosts();
@@ -110,7 +110,7 @@ const places = await listPlaces();
 const stats = await getStats();
 ```
 
-✅ Một lượt:
+Đúng: Một lượt:
 
 ```ts
 const [posts, places, stats] = await Promise.all([listPosts(), listPlaces(), getStats()]);

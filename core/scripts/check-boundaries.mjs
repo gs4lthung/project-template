@@ -51,11 +51,11 @@ function main() {
   }
   if (errors.length) {
     console.error(
-      `✗ Ranh giới tính năng: ${errors.length} lỗi. Export thứ cần dùng qua phần công khai của tính năng kia, hoặc chuyển nó xuống chỗ dùng chung (docs/06).\n  ${errors.join("\n  ")}`,
+      `Ranh giới tính năng: ${errors.length} lỗi. Export thứ cần dùng qua phần công khai của tính năng kia, hoặc chuyển nó xuống chỗ dùng chung (docs/06).\n  ${errors.join("\n  ")}`,
     );
     process.exit(1);
   }
-  console.log("✓ Ranh giới tính năng: không có import vào bên trong tính năng khác.");
+  console.log("Ranh giới tính năng: không có import vào bên trong tính năng khác.");
 }
 
 main();
