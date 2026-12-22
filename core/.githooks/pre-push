@@ -12,7 +12,7 @@ while read -r _local_ref local_sha remote_ref remote_sha; do
         continue
       fi
       branch="${remote_ref#refs/heads/}"
-      echo "✗ Không đẩy thẳng lên '$branch'. Làm trên nhánh riêng (node scripts/git-flow.mjs start) rồi mở PR (node scripts/git-flow.mjs ship), xem docs/11." >&2
+      echo "Không đẩy thẳng lên '$branch'. Làm trên nhánh riêng (node scripts/git-flow.mjs start) rồi mở PR (node scripts/git-flow.mjs ship), xem docs/11." >&2
       exit 1
       ;;
   esac

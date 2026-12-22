@@ -344,10 +344,10 @@ function init({ stack, name, slug: slugOption, owner: ownerOption, target, force
   if (inPlace) removeTemplateFiles();
 
   const { commands } = stackConfig;
-  console.log(`✓ Đã dựng "${name}" với stack ${stack} tại ${target}`);
+  console.log(`Đã dựng "${name}" với stack ${stack} tại ${target}`);
   if (skipped.length) console.log(`! Bỏ qua ${skipped.length} file đã có (gộp tay):\n  ${skipped.join("\n  ")}`);
   const { conflicts, changed } = packageResult;
-  if (changed.length) console.log(`✓ package.json đã nâng (stack bắt buộc):\n  ${changed.join("\n  ")}`);
+  if (changed.length) console.log(`package.json đã nâng (stack bắt buộc):\n  ${changed.join("\n  ")}`);
   if (conflicts.length)
     console.log(`! package.json khác chuẩn ở ${conflicts.length} chỗ (gộp tay):\n  ${conflicts.join("\n  ")}`);
   if (owner === OWNER_PLACEHOLDER)
@@ -388,7 +388,7 @@ function main() {
     }
   } catch (error) {
     if (!(error instanceof InitError)) throw error;
-    console.error(`✗ ${error.message}`);
+    console.error(`${error.message}`);
     process.exit(1);
   }
 }

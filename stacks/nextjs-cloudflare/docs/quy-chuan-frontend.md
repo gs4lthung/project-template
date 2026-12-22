@@ -8,8 +8,8 @@ Frontend thường rối khi lớn dần vì 4 nguyên nhân: **state đặt sai
 
 | Loại                                  | Mặc định                                        | Chỉ dùng khi                                                                 |
 | ------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Server Component**                  | ✅ Mọi trang, layout, danh sách, bảng, chi tiết |                                                                              |
-| **Client Component** (`"use client"`) | ❌                                              | Cần state, sự kiện (onClick, onChange), hook trình duyệt, hiệu ứng tương tác |
+| **Server Component**                  | Mọi trang, layout, danh sách, bảng, chi tiết    |                                                                              |
+| **Client Component** (`"use client"`) | Không                                           | Cần state, sự kiện (onClick, onChange), hook trình duyệt, hiệu ứng tương tác |
 
 - Đặt `"use client"` ở **lá** của cây component, càng nhỏ càng tốt. Ví dụ: chỉ nút "Thêm vào giỏ" là client, cả thẻ sản phẩm vẫn là server.
 - Client Component **không** import code chỉ chạy ở server (`@app/db`, `lib/session`, `cloudflare:workers`).
@@ -57,8 +57,8 @@ app/**/page.tsx         Tầng 4. Ghép trang: lấy dữ liệu, sắp xếp c�
 
 - **Composition thay vì cấu hình:**
   ```tsx
-  // ❌ <Card title="..." showFooter showIcon iconColor="red" footerAlign="right" />
-  // ✅ <Card><CardHeader>…</CardHeader><CardFooter>…</CardFooter></Card>
+  // Sai: <Card title="..." showFooter showIcon iconColor="red" footerAlign="right" />
+  // Đúng: <Card><CardHeader>…</CardHeader><CardFooter>…</CardFooter></Card>
   ```
 - **Biến thể dùng `cva`**, không dùng nhiều props boolean: `variant="danger"` thay cho `isDanger isLarge`.
 - Props là kiểu dữ liệu **hẹp**: `order: Pick<Order, "code" | "status">`.

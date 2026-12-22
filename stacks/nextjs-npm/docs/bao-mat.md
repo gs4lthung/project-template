@@ -26,9 +26,9 @@
 - **Tham số URL** đọc an toàn, giá trị lạ thì bỏ qua hoặc `notFound()`, không lỗi 500:
 
 ```ts
-// ❌
+// Sai
 const page = Number(searchParams.trang);
-// ✅
+// Đúng
 const page = parsePage(searchParams.trang); // hàm thuần ở lib/, giới hạn 1..MAX_PAGE
 ```
 

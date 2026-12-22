@@ -9,13 +9,13 @@
 - Server action theo thứ tự: kiểm quyền → Zod → đọc DB → hàm thuần ở core → ghi trong transaction → `audit()` → `revalidatePath`.
 
 ```ts
-// ❌ Kiểm tra quyền sau khi đã đọc dữ liệu
+// Sai: Kiểm tra quyền sau khi đã đọc dữ liệu
 export async function lockAccountAction(_prev: ActionResult | null, formData: FormData) {
   const account = await loadAccount(getDb(), String(formData.get("id")));
   // ...
 }
 
-// ✅
+// Đúng
 export async function lockAccountAction(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const admin = await requireAdmin();
   const parsed = lockSchema.safeParse(formToObject(formData));
@@ -36,11 +36,11 @@ export async function lockAccountAction(_prev: ActionResult | null, formData: Fo
 - **Tham số URL** đọc an toàn, giá trị lạ thì bỏ qua chứ không lỗi 500:
 
 ```ts
-// ❌
+// Sai
 const q = searchParams.q as string;
 const page = Number(searchParams.trang);
 
-// ✅
+// Đúng
 const q = firstParam(searchParams.q)?.slice(0, MAX_PARAM_LENGTH);
 const page = parsePage(searchParams.trang); // giới hạn 1..MAX_PAGE
 ```
@@ -110,9 +110,9 @@ Header đặt qua `headers()` trong `apps/<app>/next.config.ts` (đổi file nà
 - **Đối tượng lỗi của Drizzle** (`DrizzleQueryError`) có message `Failed query: ... params: ...`, **chứa giá trị tham số**. Log lỗi DB chỉ ghi tên lỗi và mã SQLSTATE:
 
 ```ts
-// ❌
+// Sai
 console.error("createOrderAction failed", error);
-// ✅
+// Đúng
 console.error("createOrderAction failed", error instanceof Error ? error.name : "unknown");
 ```
 

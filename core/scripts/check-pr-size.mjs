@@ -58,7 +58,7 @@ function main() {
   if (features.length > maxFeatures)
     warnings.push(`chạm ${features.length} tính năng (ngưỡng ${maxFeatures}): ${features.join(", ")}`);
   if (!warnings.length) {
-    console.log(`✓ Kích thước PR: ${lines} dòng code, ${features.length} tính năng.`);
+    console.log(`Kích thước PR: ${lines} dòng code, ${features.length} tính năng.`);
     return;
   }
   const message = `PR lớn: ${warnings.join("; ")}. Nên tách theo lát cắt hoặc theo tính năng để review được kỹ (docs/11 mục 2).`;

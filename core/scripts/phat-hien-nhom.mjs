@@ -129,7 +129,7 @@ function tryGh(args) {
 
 function main() {
   if (readStack()?.lamNhom) {
-    console.log("✓ stack.json đã bật lamNhom: không cần kiểm.");
+    console.log("stack.json đã bật lamNhom: không cần kiểm.");
     return;
   }
   const repo = tryGh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
@@ -140,7 +140,7 @@ function main() {
 
   console.log(`Người có quyền ghi: ${logins.length}. Tác giả commit trong ${DAYS} ngày: ${authors.count}.`);
   if (logins.length < 2 && authors.count < 2) {
-    console.log("✓ Dự án một người: giữ chế độ hiện tại.");
+    console.log("Dự án một người: giữ chế độ hiện tại.");
     return;
   }
   if (process.argv.includes("--xem") || !repo) {
@@ -148,7 +148,7 @@ function main() {
     return;
   }
   if (tryGh(["issue", "list", "--state", "all", "--label", LABEL, "--json", "number", "--jq", ".[0].number"])) {
-    console.log(`✓ Đã có issue nhãn ${LABEL} (mở hoặc đã đóng): không mở thêm.`);
+    console.log(`Đã có issue nhãn ${LABEL} (mở hoặc đã đóng): không mở thêm.`);
     return;
   }
   tryGh(["label", "create", LABEL, "--color", "5319E7", "--description", "Chuyển dự án sang chế độ làm nhóm"]);
@@ -165,7 +165,7 @@ function main() {
     "--body",
     issueBody({ logins, authors, rows, owner }),
   ]);
-  console.log(`✓ Đã mở issue: ${url}`);
+  console.log(`Đã mở issue: ${url}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

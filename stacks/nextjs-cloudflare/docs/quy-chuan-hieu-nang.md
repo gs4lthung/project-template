@@ -131,7 +131,7 @@ Mọi thứ trên đường này cộng vào TTFB. Việc không ảnh hưởng 
 
 ### 4.2 Tránh thác nước
 
-❌ Ba lượt tuần tự:
+Sai: Ba lượt tuần tự:
 
 ```ts
 const latest = await listLatestItems(db, now);
@@ -139,7 +139,7 @@ const categories = await listCategoriesWithCounts(db, now);
 const stats = await getStats(db, now);
 ```
 
-✅ Một lượt:
+Đúng: Một lượt:
 
 ```ts
 const [latest, categories, stats] = await Promise.all([
@@ -175,9 +175,9 @@ const [latest, categories, stats] = await Promise.all([
 **Tham số ổn định cho Hyperdrive.** Hyperdrive cache theo câu truy vấn **và giá trị tham số**. Truyền thời điểm hiện tại chính xác tới mili giây làm mọi truy vấn khác nhau, cache không bao giờ trúng.
 
 ```ts
-// ❌
+// Sai
 sql`... ${items.expiresAt} > ${now.toISOString()}::timestamptz ...`;
-// ✅ làm tròn xuống theo phút (hàm thuần ở core, có test)
+// Đúng: làm tròn xuống theo phút (hàm thuần ở core, có test)
 const at = toCacheMinute(now);
 sql`... ${items.expiresAt} > ${at.toISOString()}::timestamptz ...`;
 ```

@@ -180,7 +180,7 @@ function claimIssue(issue, takeOver) {
     const mentions = others.map((login) => `@${login}`).join(", ");
     capture("gh", ["issue", "comment", String(issue), "--body", `@${me} nhận lại việc này từ ${mentions}.`]);
   }
-  console.log(`✓ Đã nhận issue #${issue}: ${data.title}`);
+  console.log(`Đã nhận issue #${issue}: ${data.title}`);
   return data.title;
 }
 
@@ -213,7 +213,7 @@ function start(args) {
   } else {
     run("git", ["switch", "-c", branch, INTEGRATION_BRANCH]);
   }
-  console.log(`✓ Đang ở nhánh ${branch} (tách từ ${INTEGRATION_BRANCH})`);
+  console.log(`Đang ở nhánh ${branch} (tách từ ${INTEGRATION_BRANCH})`);
   if (issue) {
     console.log(
       `  Mã yêu cầu: ${requestId(issue)}. Có commit đầu tiên thì chạy "ship --draft" để cả nhóm thấy bạn đang sửa gì.`,
@@ -302,7 +302,7 @@ function ship(args) {
   }
   const existing = openPrUrl({ head: branch, base: INTEGRATION_BRANCH });
   if (existing) {
-    console.log(`✓ Đã cập nhật PR: ${existing}`);
+    console.log(`Đã cập nhật PR: ${existing}`);
     return;
   }
   git("fetch", "origin", INTEGRATION_BRANCH);
@@ -409,7 +409,7 @@ function whoIsWorking(args) {
     : [];
 
   if (!hits.length && !issues.length) {
-    console.log(`✓ Không có nhánh hay issue đang mở nào đụng tới "${keyword}".`);
+    console.log(`Không có nhánh hay issue đang mở nào đụng tới "${keyword}".`);
     return;
   }
   for (const hit of hits) {
@@ -431,7 +431,7 @@ function release() {
   if (!hasGh()) fail("Cần GitHub CLI (gh) để mở PR phát hành.");
   const existing = openPrUrl({ head: INTEGRATION_BRANCH, base: PRODUCTION_BRANCH });
   if (existing) {
-    console.log(`✓ Đã có PR phát hành đang mở: ${existing}`);
+    console.log(`Đã có PR phát hành đang mở: ${existing}`);
     return;
   }
   run("gh", [
@@ -460,7 +460,7 @@ function main() {
     handler(rest);
   } catch (error) {
     if (!(error instanceof FlowError)) throw error;
-    console.error(`✗ ${error.message}`);
+    console.error(`${error.message}`);
     process.exit(1);
   }
 }

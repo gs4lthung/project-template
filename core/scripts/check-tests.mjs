@@ -43,11 +43,11 @@ function main() {
   }
   const fixes = lines(git("log", "--format=%s", `${base}..HEAD`)).filter((subject) => FIX_COMMIT.test(subject));
   if (!fixes.length) {
-    console.log("✓ Không có commit fix: không bắt buộc test regression.");
+    console.log("Không có commit fix: không bắt buộc test regression.");
     return;
   }
   if (touchesTests({ base, tests })) {
-    console.log(`✓ ${fixes.length} commit fix, có thêm/sửa test.`);
+    console.log(`${fixes.length} commit fix, có thêm/sửa test.`);
     return;
   }
   if (prBody().includes(SKIP_MARKER)) {
@@ -56,7 +56,7 @@ function main() {
   }
   console.error(
     [
-      `✗ Có commit fix nhưng không thêm/sửa test nào so với ${base}:`,
+      `Có commit fix nhưng không thêm/sửa test nào so với ${base}:`,
       ...fixes.map((subject) => `  - ${subject}`),
       "Thêm test tái hiện lỗi (docs/12 mục 5). Bản sửa không test được (sửa chữ, cấu hình) thì ghi",
       `"${SKIP_MARKER}" kèm lý do trong mô tả PR.`,

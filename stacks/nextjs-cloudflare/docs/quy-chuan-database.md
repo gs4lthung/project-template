@@ -100,14 +100,14 @@ await db.transaction(async (tx) => {
 
 ### 6.1 Đọc rồi mới ghi (race condition, TOCTOU)
 
-❌ Hai người cùng bấm "Duyệt", cả hai đọc thấy `pending`, cả hai ghi:
+Sai: Hai người cùng bấm "Duyệt", cả hai đọc thấy `pending`, cả hai ghi:
 
 ```ts
 const order = await getOrder(db, id);
 if (order.status === "pending") await db.update(orders).set({ status: "approved" }).where(eq(orders.id, id));
 ```
 
-✅ Đưa điều kiện vào câu `UPDATE`, rồi kiểm tra số dòng:
+Đúng: Đưa điều kiện vào câu `UPDATE`, rồi kiểm tra số dòng:
 
 ```ts
 const updated = await tx
@@ -124,8 +124,8 @@ if (updated.length === 0) return failure("Đơn đã được người khác x�
 
 ### 6.2 Mất cập nhật bộ đếm (lost update)
 
-❌ Đọc `view_count`, cộng 1 trong code, ghi lại.
-✅ Tăng trong SQL: `.set({ viewCount: sql\`${items.viewCount} + 1\` })`. Gộp theo ngày bằng `INSERT ... ON CONFLICT DO UPDATE SET count = count + 1`.
+Sai: Đọc `view_count`, cộng 1 trong code, ghi lại.
+Đúng: Tăng trong SQL: `.set({ viewCount: sql\`${items.viewCount} + 1\` })`. Gộp theo ngày bằng `INSERT ... ON CONFLICT DO UPDATE SET count = count + 1`.
 
 ### 6.3 Gửi trùng (bấm hai lần, gửi lại form, webhook gọi lặp)
 
@@ -134,8 +134,8 @@ if (updated.length === 0) return failure("Đơn đã được người khác x�
 
 ### 6.4 Truy vấn N+1
 
-❌ Lặp qua 20 đơn, mỗi đơn thêm một truy vấn lấy khách hàng → 21 lượt đi về qua Hyperdrive.
-✅ `innerJoin` / `leftJoin`, `db.query.orders.findMany({ with: { customer: true } })`, hoặc gom id rồi truy vấn một lần bằng `inArray`.
+Sai: Lặp qua 20 đơn, mỗi đơn thêm một truy vấn lấy khách hàng → 21 lượt đi về qua Hyperdrive.
+Đúng: `innerJoin` / `leftJoin`, `db.query.orders.findMany({ with: { customer: true } })`, hoặc gom id rồi truy vấn một lần bằng `inArray`.
 
 ### 6.5 Phân trang
 

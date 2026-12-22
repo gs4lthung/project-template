@@ -8,8 +8,8 @@ Frontend thường rối khi lớn dần vì 4 nguyên nhân: **state đặt sai
 
 | Loại                                  | Mặc định                                       | Chỉ dùng khi                                                         |
 | ------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
-| **Server Component**                  | ✅ Mọi trang, layout, khối nội dung, danh sách |                                                                      |
-| **Client Component** (`"use client"`) | ❌                                             | Cần state, sự kiện (onClick, onChange), API trình duyệt, chuyển động |
+| **Server Component**                  | Mọi trang, layout, khối nội dung, danh sách    |                                                                      |
+| **Client Component** (`"use client"`) | Không                                          | Cần state, sự kiện (onClick, onChange), API trình duyệt, chuyển động |
 
 - Đặt `"use client"` ở **lá**, càng nhỏ càng tốt. Ví dụ: chỉ nút "Sao chép mã" là client, cả thẻ ưu đãi vẫn là server.
 - Client Component **không** import code chỉ chạy ở server (helper đọc secret, gọi API có khóa). Đánh dấu module đó bằng `import "server-only"`.
