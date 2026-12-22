@@ -12,9 +12,8 @@ const DEFAULT_BASE = "origin/staging";
 // Emoji và ký hiệu hình: khối emoji (cờ, mặt cười, đồ vật), ký hiệu khác và dingbat (dấu tích U+2713, dấu nhân U+2717,
 // U+2705, U+274C, cảnh báo U+26A0, ngôi sao U+2605), mũi tên và hình khối emoji (U+2B06, U+2B50), đồng hồ và nút phát
 // (U+231A, U+23F0), bộ chọn kiểu emoji (U+FE0F), phím số emoji (U+20E3). Viết dạng mã để file này không tự chặn mình.
-const ICON =
-  /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{231A}\u{231B}\u{23E9}-\u{23FA}\u{FE0F}\u{20E3}]/u;
-const ICONS = new RegExp(ICON.source, "gu");
+// Hai ký tự cuối là ký tự ghép: đặt ngoài lớp ký tự (ESLint no-misleading-character-class).
+const ICONS = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{231A}\u{231B}\u{23E9}-\u{23FA}]|\u{FE0F}|\u{20E3}/gu;
 // File nhị phân hay tự sinh: không phải chữ người viết.
 const IGNORED_FILE = /(?:^|\/)(?:package-lock\.json|pnpm-lock\.yaml|yarn\.lock|Cargo\.lock|packages\.lock\.json)$/;
 
